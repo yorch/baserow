@@ -403,12 +403,6 @@ until you make a model available to Kuma and select it under **AI features**; se
 
 | Name                         | Description                                                                                                                                                                          | Defaults          |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------- |
-| SENTRY\_DSN                  | If provided, will instantiate Sentry SDK for error monitoring for both Frontend and Backend.                                                                                         | "" (empty string) |
-| SENTRY\_BACKEND\_DSN         | If provided, will instantiate Sentry SDK for the backend with this DSN. It will override SENTRY\_DSN                                                                                 | "" (empty string) |
-| SENTRY\_TRACES\_SAMPLE\_RATE | The sample rate for Sentry performance tracing (transactions), shared by the backend and frontend. A float between 0 and 1, where 0 disables tracing and 1 traces every transaction. | 0.01              |
-| SENTRY\_REPLAYS\_ON\_ERROR\_SAMPLE\_RATE | The frontend sample rate for saving a Sentry session replay when an error occurs. A float between 0 and 1, where 0 disables error replays and 1 saves a replay for every error. | 0.1               |
-| SENTRY\_MONITOR\_BEAT\_TASKS | Automatically create Sentry cron monitors for the celery beat periodic tasks, so missed or failed runs are reported. Only used when Sentry is enabled for the backend. Note that every periodic task gets its own cron monitor, which can count towards your Sentry quota. | true              |
-| SENTRY\_EXCLUDE\_BEAT\_TASKS | Comma separated list of regexes matched against the beat schedule entry names to exclude them from the cron monitors. Baserow's periodic tasks are unnamed beat entries, so their entry names end with `()`, e.g. `baserow.core.usage.tasks.run_calculate_storage()`. Use a pattern like `baserow\.core\.usage\.tasks\.run_calculate_storage.*`. | "" (empty string) |
 | BASEROW\_OSS\_ONLY           | If not empty, it will only start the MIT licensed open source version, without premium and enterprise.                                                                               | "" (empty string) |
 | BASEROW\_INTEGRATIONS\_ALLOW\_PRIVATE\_ADDRESS | If set to `true` (or `1`, `yes`, `on`) turns off the address checks on outgoing HTTP requests. Any other value, including `false`, keeps them on. Without it, a URL that resolves to a private, loopback or other internal address, or that uses a port other than 80, 443, 8000, 8080 or 8443, is refused with "Invalid URL". Applies to the HTTP request service in the Application Builder, automations and button fields, to agent HTTP actions and to MCP servers. It also lets a button field's Send email action use an SMTP server on a private address. Enabling it is a security risk: anyone who can edit an HTTP request can send requests to any address and port your server can reach. There is no allowlist; it allows all of them or none. An agent HTTP action whose host the AI model picks keeps the checks on whatever this is set to: it only reaches public IPv4 addresses on ports 80, 443, 8000, 8080 or 8443, and never through an outbound proxy (`HTTP_PROXY`/`HTTPS_PROXY`), so on an installation that needs a proxy to reach the internet such an action can't be sent. An action whose host the builder typed follows this setting. Not to be confused with BASEROW\_WEBHOOKS\_ALLOW\_PRIVATE\_ADDRESS, which only applies to database webhooks. | "" (empty string) |
 | BASEROW\_INTEGRATIONS\_HTTP\_MAX\_RESPONSE\_BYTES | The most an HTTP request service will read of an answer, in bytes. It is read while the body arrives, so an endpoint cannot decide how much memory a worker spends, and a small compressed answer that unpacks into a huge one is stopped too. Used by the Application Builder, automations and button fields. Set it to 0 to read the answer whole, with only the timeout bounding it. | 33554432 |
@@ -570,19 +564,6 @@ domain than your Baserow, you need to make sure CORS is configured correctly.
 | BASEROW\_PLUGIN\_URLS                          | A comma separated list of plugin urls to install on startup.                                                                             |                                                                               |
 | BASEROW\_DISABLE\_PLUGIN\_INSTALL\_ON\_STARTUP | When set to any non-empty values no automatic startup check and/or install of plugins will be run. Disables the above two env variables. |
 | BASEROW\_PLUGIN\_DIR                           | **INTERNAL** Sets the folder where the Baserow plugin scripts look for plugins.                                                          | In the all-in-one image `/baserow/data/plugins`, otherwise `/baserow/plugins` |
-
-### Posthog configuration
-
-| Name                       | Description                                                     | Defaults |
-| -------------------------- | --------------------------------------------------------------- | -------- |
-| POSTHOG\_PROJECT\_API\_KEY | Set this to your Posthog project API key for product analytics. |          |
-| POSTHOG\_HOST              | Set this to your Posthog host for product analytics.            |          |
-
-Published applications don't store anything from Posthog in the browser of their
-visitors and only send anonymous page views, using the
-[cookieless tracking](https://posthog.com/docs/privacy/cookieless-tracking) of Posthog.
-It must be enabled in the settings of your Posthog project, otherwise Posthog discards
-the page views of published applications.
 
 Grouped aggregation data sources in Dashboard and Application Builder can save a bucket
 limit, including the Other bucket. `BASEROW_PREMIUM_GROUPED_AGGREGATE_SERVICE_MAX_AGG_BUCKETS`

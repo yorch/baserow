@@ -26,12 +26,6 @@ class UpdateViewPublicAdminActionType(ActionType):
         ),
         VIEW_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "view_id",
-        "table_id",
-        "database_id",
-        "public",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -83,11 +77,6 @@ class RotateViewSlugAdminActionType(ActionType):
         _('Admin "%(user_email)s" (%(user_id)s) rotated the public slug URL '),
         VIEW_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "view_id",
-        "table_id",
-        "database_id",
-    ]
 
     @dataclasses.dataclass
     class Params:

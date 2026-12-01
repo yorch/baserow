@@ -162,10 +162,6 @@ def test_configuration_update_records_full_snapshots_and_ignores_noop_drafts(
         "original_values": original_values,
         "new_values": {**original_values, "instructions": "Line 1\nLine 2"},
     }
-    assert UpdateAgentConfigurationActionType.get_analytics_properties(params) == {
-        "agent_id": agent.id,
-        "changed_fields": ["instructions"],
-    }
     round_tripped = UpdateAgentConfigurationActionType.serialized_to_params(
         json.loads(json.dumps(params))
     )
@@ -229,10 +225,6 @@ def test_configuration_audit_snapshots_record_normalized_values(
         "anthropic",
         None,
     )
-    assert UpdateAgentConfigurationActionType.get_analytics_properties(params) == {
-        "agent_id": agent.id,
-        "changed_fields": ["instructions", "provider_type", "model_identifier"],
-    }
 
 
 @pytest.mark.django_db
@@ -287,10 +279,6 @@ def test_configuration_audit_snapshots_record_identity_assignment_replacement_an
             if index == 1
             else ["run_as_subject_type", "run_as_subject_id"]
         )
-        assert UpdateAgentConfigurationActionType.get_analytics_properties(params) == {
-            "agent_id": agent.id,
-            "changed_fields": changed_fields,
-        }
     agent.refresh_from_db()
     assert (agent.run_as_subject_type, agent.run_as_subject_id) == (None, None)
 
@@ -329,10 +317,6 @@ def test_configuration_audit_snapshots_record_tools_and_ignore_reordered_lists(
         "ask_first_tools": ["create_database"],
     }
     assert configuration.allowed_tools == params["new_values"]["allowed_tools"]
-    assert UpdateAgentConfigurationActionType.get_analytics_properties(params) == {
-        "agent_id": agent.id,
-        "changed_fields": ["allowed_tools", "ask_first_tools"],
-    }
 
     action_type_registry.get_by_type(UpdateAgentConfigurationActionType).do(
         user, agent.id, allowed_tools=[]
@@ -1026,17 +1010,6 @@ def test_newly_allowed_change_tools_ask_first_unless_set_explicitly(
         ask_first_tools_after({"allowed_tools": allowed_tools, "ask_first_tools": []})
         == []
     )
-    assert [
-        UpdateAgentConfigurationActionType.get_analytics_properties(call.args[1])[
-            "changed_fields"
-        ]
-        for call in registered.call_args_list
-    ] == [
-        ["allowed_tools", "ask_first_tools"],
-        ["ask_first_tools"],
-        ["allowed_tools", "ask_first_tools"],
-        ["ask_first_tools"],
-    ]
 
 
 @pytest.mark.django_db
@@ -1264,10 +1237,6 @@ def test_reasoning_effort_change_is_recorded(data_fixture, mocker):
     params = registered.call_args.args[1]
     assert params["original_values"]["reasoning_effort"] is None
     assert params["new_values"]["reasoning_effort"] == "low"
-    assert UpdateAgentConfigurationActionType.get_analytics_properties(params) == {
-        "agent_id": agent.id,
-        "changed_fields": ["reasoning_effort"],
-    }
 
 
 def agent_with_pending_tools(configured_agent, user):

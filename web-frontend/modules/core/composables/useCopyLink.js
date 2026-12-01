@@ -2,7 +2,6 @@ import { useStore } from 'vuex'
 import { useNuxtApp } from '#app'
 
 import { copyToClipboard } from '@baserow/modules/core/utils/clipboard'
-import { captureTemplateEvent } from '@baserow/modules/core/utils/templateAnalytics'
 
 /**
  * Copies a template link, then shows the `Copied` component, or an error toast
@@ -10,17 +9,13 @@ import { captureTemplateEvent } from '@baserow/modules/core/utils/templateAnalyt
  */
 export function useCopyLink() {
   const store = useStore()
-  const { $i18n, $posthog } = useNuxtApp()
+  const { $i18n } = useNuxtApp()
 
   /**
    * @param {string} url The link to copy.
    * @param {object} copied The `Copied` component shown once the link is copied.
-   * @param {object} template The template the link opens.
-   * @param {object} [options]
-   * @param {string} [options.source] Where the link was copied from. The copy is
-   *   captured only with a source.
    */
-  async function copyLink(url, copied, template, { source = null } = {}) {
+  async function copyLink(url, copied) {
     try {
       await copyToClipboard(url)
     } catch {
@@ -31,9 +26,6 @@ export function useCopyLink() {
       return
     }
     copied?.show()
-    if (source) {
-      captureTemplateEvent($posthog, 'link_copied', template, { source })
-    }
   }
 
   return { copyLink }

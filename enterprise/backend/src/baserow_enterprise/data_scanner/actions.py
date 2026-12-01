@@ -18,7 +18,6 @@ class CreateDataScanActionType(ActionType):
         _("Create data scan"),
         _('Data scan "%(scan_name)s" (%(scan_id)s) created'),
     )
-    analytics_params = ["scan_id"]
 
     @dataclasses.dataclass
     class Params:
@@ -45,7 +44,6 @@ class UpdateDataScanActionType(ActionType):
         _("Update data scan"),
         _('Data scan "%(scan_name)s" (%(scan_id)s) updated'),
     )
-    analytics_params = ["scan_id"]
 
     @dataclasses.dataclass
     class Params:
@@ -72,7 +70,6 @@ class DeleteDataScanActionType(ActionType):
         _("Delete data scan"),
         _('Data scan "%(scan_name)s" (%(scan_id)s) deleted'),
     )
-    analytics_params = ["scan_id"]
 
     @dataclasses.dataclass
     class Params:

@@ -28,7 +28,7 @@ from baserow.core.generative_ai.generative_ai_model_types import (
 from baserow.core.generative_ai.registries import generative_ai_model_type_registry
 from baserow.core.generative_ai.xai import XAI_BASE_URL, XaiChatProvider
 from baserow.core.generative_ai.zai import ZaiChatProvider
-from baserow.test_utils.sentry import make_openai_stream_error, raised_from
+from baserow.test_utils.provider_errors import make_openai_stream_error, raised_from
 from baserow_premium.fields.ai_file import AIFile
 
 

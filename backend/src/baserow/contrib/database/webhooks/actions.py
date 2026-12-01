@@ -24,13 +24,6 @@ class CreateWebhookActionType(ActionType):
         ),
         TABLE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "webhook_id",
-        "webhook_request_method",
-        "table_id",
-        "database_id",
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -92,13 +85,6 @@ class DeleteWebhookActionType(ActionType):
         ),
         TABLE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "webhook_id",
-        "webhook_request_method",
-        "table_id",
-        "database_id",
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -156,14 +142,6 @@ class UpdateWebhookActionType(ActionType):
         ),
         TABLE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "webhook_id",
-        "webhook_request_method",
-        "original_webhook_request_method",
-        "table_id",
-        "database_id",
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:

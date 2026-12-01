@@ -46,13 +46,11 @@ export const routes = [
         name: 'reset-password',
         path: '/reset-password/:token',
         file: path.resolve(__dirname, 'pages/resetPassword.vue'),
-        meta: { preventPageViewTracking: true },
       },
       {
         name: 'change-email',
         path: '/change-email/:token',
         file: path.resolve(__dirname, 'pages/changeEmail.vue'),
-        meta: { preventPageViewTracking: true },
       },
       {
         name: 'verify-email-address',
@@ -158,14 +156,12 @@ export const routes = [
     name: 'workspace-invitation',
     path: '/workspace-invitation/:token',
     file: path.resolve(__dirname, 'pages/workspaceInvitation.vue'),
-    meta: { preventPageViewTracking: true },
   },
   {
     name: 'invitation-link',
     // Only the characters a link code can have, the same as the backend URL.
     path: '/invite/:slug([-\\w]+)',
     file: path.resolve(__dirname, 'pages/invitationLink.vue'),
-    meta: { preventPageViewTracking: true },
   },
 
   {
@@ -177,7 +173,6 @@ export const routes = [
     name: 'template-private-link',
     path: '/template/:slug/private-link/:token([0-9a-f]{64})',
     file: path.resolve(__dirname, 'pages/templatePrivateLink.vue'),
-    meta: { preventPageViewTracking: true },
   },
   {
     name: 'health-check',

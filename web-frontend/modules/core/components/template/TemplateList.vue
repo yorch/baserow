@@ -118,7 +118,6 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useNuxtApp } from '#app'
 
 import { escapeRegExp } from '@baserow/modules/core/utils/string'
-import { createTemplateSearchTracker } from '@baserow/modules/core/utils/templateAnalytics'
 import {
   getCategoryName,
   sortCategories,
@@ -145,7 +144,7 @@ const props = defineProps({
 
 const emit = defineEmits(['selected'])
 
-const { $i18n, $priorityBus, $posthog } = useNuxtApp()
+const { $i18n, $priorityBus } = useNuxtApp()
 
 const searchInput = ref(null)
 const search = ref('')
@@ -190,17 +189,7 @@ const visibleCategories = computed(() => {
     .filter((category) => category.templates.length > 0)
 })
 
-const trackSearch = createTemplateSearchTracker($posthog, 'official')
-
-watch(visibleCategories, (categories) => {
-  const found = new Set(
-    categories.flatMap(({ templates }) => templates.map(({ id }) => id))
-  )
-  trackSearch(search.value, found.size)
-})
-
 function select(template) {
-  trackSearch.flush()
   emit('selected', template)
 }
 

@@ -27,8 +27,6 @@ class AutomaticSnapshotScheduleActionType(ActionType):
     as actions so that they're recorded in the audit log.
     """
 
-    analytics_params = ["workspace_id", "application_id", "schedule_id"]
-
     @classmethod
     def scope(cls, workspace_id: int) -> ActionScopeStr:
         return WorkspaceActionScopeType.value(workspace_id)
@@ -45,7 +43,6 @@ class CreateWorkspaceAutomaticSnapshotScheduleActionType(
             '"%(group_name)s" (%(group_id)s).'
         ),
     )
-    analytics_params = ["workspace_id", "schedule_id"]
 
     @dataclasses.dataclass
     class Params:
@@ -92,7 +89,6 @@ class UpdateWorkspaceAutomaticSnapshotScheduleActionType(
             '"%(group_name)s" (%(group_id)s).'
         ),
     )
-    analytics_params = ["workspace_id", "schedule_id"]
 
     @dataclasses.dataclass
     class Params:
@@ -144,7 +140,6 @@ class DeleteWorkspaceAutomaticSnapshotScheduleActionType(
             '"%(group_name)s" (%(group_id)s).'
         ),
     )
-    analytics_params = ["workspace_id", "schedule_id"]
 
     @dataclasses.dataclass
     class Params:
