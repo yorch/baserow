@@ -180,7 +180,6 @@ import {
   AudioFilePreview,
   VideoFilePreview,
   PDFBrowserFilePreview,
-  GoogleDocFilePreview,
 } from '@baserow/modules/database/filePreviewTypes'
 
 import {
@@ -984,7 +983,6 @@ export default defineNuxtPlugin({
     $registry.register('preview', new AudioFilePreview(context))
     $registry.register('preview', new VideoFilePreview(context))
     $registry.register('preview', new PDFBrowserFilePreview(context))
-    $registry.register('preview', new GoogleDocFilePreview(context))
 
     $registry.register('viewAggregation', new MinViewAggregationType(context))
     $registry.register('viewAggregation', new MaxViewAggregationType(context))

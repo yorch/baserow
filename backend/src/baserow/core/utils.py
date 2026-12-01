@@ -38,7 +38,6 @@ from django.db.models import ForeignKey, ManyToManyField, Model
 from django.db.models.fields import NOT_PROVIDED
 from django.db.transaction import get_connection
 
-from loguru import logger
 from requests.utils import guess_json_utf
 
 from baserow.contrib.database.db.schema import optional_atomic
@@ -1185,11 +1184,9 @@ def find_intermediate_order(
 
 def exception_capturer(e):
     """
-    Logs the exception. Kept as a single place to report handled exceptions that
-    shouldn't break the caller.
+    Hook for handled exceptions that shouldn't break the caller. It intentionally
+    does nothing because every caller already logs the exception itself.
     """
-
-    logger.opt(exception=e).error("Handled exception: {}", e)
 
 
 def transaction_on_commit_if_not_already(func):

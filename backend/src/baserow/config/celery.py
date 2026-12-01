@@ -147,7 +147,7 @@ def recover_from_open_db_transaction(sender, **kwargs):
 
     queue = _get_task_queue(sender)
     message = f"Celery task {sender.name} finished with an open database transaction"
-    logger.warning(f"{message} on {', '.join(open_transactions)}.")
+    logger.error(f"{message} on {', '.join(open_transactions)}.")
     task_open_transaction_counter.add(1, {"task_name": sender.name, "queue": queue})
 
 

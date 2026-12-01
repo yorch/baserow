@@ -163,11 +163,6 @@ const props = defineProps({
     required: false,
     default: () => [],
   },
-  source: {
-    type: String,
-    required: false,
-    default: null,
-  },
 })
 
 // `outdated` tells that the template was updated since it was shown, and must
@@ -363,9 +358,7 @@ function workspaceCreated(workspace) {
 }
 
 function copyTemplateLink() {
-  return copyLink(copyLinkItem.value.url, copiedRef.value, props.template, {
-    source: props.source,
-  })
+  return copyLink(copyLinkItem.value.url, copiedRef.value)
 }
 
 function hideContext() {
@@ -383,7 +376,7 @@ async function downloadTemplate() {
   }
   const template = props.template
   const onOutdated = () => emit('outdated')
-  if (await download(template, { onOutdated, source: props.source })) {
+  if (await download(template, { onOutdated })) {
     hideContext()
   }
 }

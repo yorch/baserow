@@ -100,14 +100,13 @@
   overflow: hidden;
   border: solid 2px transparent;
 
-  @include rounded($rounded);
+  width: 48px;
+  height: 48px;
+  line-height: 44px;
+  text-align: center;
+  color: $palette-neutral-400;
 
-  img {
-    display: block;
-    width: 160px;
-    height: 90px;
-    object-fit: cover;
-  }
+  @include rounded($rounded);
 
   &.guided-tour-video-modal__thumbnail--active {
     border-color: $white;

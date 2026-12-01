@@ -92,23 +92,4 @@ describe('Preview component', () => {
 
     expect(wrapper.element).toMatchSnapshot()
   })
-
-  test('Office preview', async () => {
-    const wrapper = await mountComponent(
-      {
-        mimeType:
-          'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        url: 'https://baserow.iapplication/vnd.openxmlformats-officedocument.wordprocessingml.documento/file.xlsx',
-      },
-      {
-        fallback: '<div class="default"/>',
-      }
-    )
-    expect(wrapper.element).toMatchSnapshot()
-
-    const button = wrapper.find('.preview__select-buttons button:first-child')
-    await button.trigger('click')
-
-    expect(wrapper.element).toMatchSnapshot()
-  })
 })

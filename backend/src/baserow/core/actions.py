@@ -727,6 +727,8 @@ class InstallTemplateActionType(UndoableActionType):
         template_id: int
         template_name: str
         installed_application_ids: List[int]
+        # Only kept to deserialize the actions that were registered by an earlier
+        # version, they are not populated anymore.
         template_type: Optional[str] = None
         template_slug: Optional[str] = None
         is_own: Optional[bool] = None
@@ -781,7 +783,6 @@ class InstallTemplateActionType(UndoableActionType):
             template.family_id,
             template.name,
             [app.id for app in installed_applications],
-            **UserTemplateHandler().get_install_analytics_properties(template, user),
         )
         cls.register_action(
             user, params, scope=cls.scope(workspace.id), workspace=workspace

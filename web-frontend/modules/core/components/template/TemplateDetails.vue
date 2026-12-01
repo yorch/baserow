@@ -98,7 +98,6 @@
               :applications="applications"
               :copy-link-kind="copyLinkKind"
               :latest="ownerActions || isOwner"
-              :source="source"
               @installed="installed"
               @outdated="emit('outdated')"
             >
@@ -268,16 +267,6 @@ const props = defineProps({
   },
   loadErrorHandler: {
     type: Function,
-    required: false,
-    default: null,
-  },
-  source: {
-    type: String,
-    required: false,
-    default: null,
-  },
-  tab: {
-    type: String,
     required: false,
     default: null,
   },
