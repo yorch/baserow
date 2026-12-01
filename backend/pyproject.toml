@@ -107,10 +107,10 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://baserow.io"
-"Bug Tracker" = "https://github.com/baserow/baserow/issues/"
+"Bug Tracker" = "https://github.com/yorch/baserow/issues/"
 Documentation = "https://baserow.io/user-docs"
 Support = "https://community.baserow.io/"
-Changelog = "https://github.com/baserow/baserow/blob/develop/changelog.md"
+Changelog = "https://github.com/yorch/baserow/blob/develop/changelog.md"
 
 [project.scripts]
 baserow = "baserow.manage:main"

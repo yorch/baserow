@@ -77,12 +77,12 @@ global:
 
 ## Baserow application image version
 ## ref: https://hub.docker.com/r/baserow/baserow/tags/
-## @param image.repository [default: baserow/baserow] Baserow image repository
+## @param image.repository [default: ghcr.io/yorch/baserow/baserow] Baserow image repository
 ## @param image.tag Baserow image tag, overrides global.baserow.image.tag when set (immutable tags are recommended)
 ## @param image.pullPolicy Baserow image pull policy
 ##
 image:
-  repository: baserow/baserow # Docker image repository
+  repository: ghcr.io/yorch/baserow/baserow # Docker image repository
   tag: "" # Docker image tag, falls back to global.baserow.image.tag
   pullPolicy: IfNotPresent # Image pull policy
 
