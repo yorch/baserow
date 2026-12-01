@@ -1,27 +1,4 @@
-#
-# Copyright 2020, Jack Linke
-#    Licensed under the Apache License, Version 2.0 (the "License");
-#    you may not use this file except in compliance with the License.
-#    You may obtain a copy of the License at
-#
-#        http://www.apache.org/licenses/LICENSE-2.0
-#
-#    Unless required by applicable law or agreed to in writing, software
-#    distributed under the License is distributed on an "AS IS" BASIS,
-#    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-#    See the License for the specific language governing permissions and
-#    limitations under the License.
-#
-# Copyright (c) 2019-present Baserow B.V.
-#    Modifications licensed according to the LICENSE file in the root of this
-#    repository.
-#
-# This file contains modified Apache 2.0 licensed code from the highly useful
-# https://github.com/OmenApps/django-postgresql-dag/ project. Specifically the
-# Recursive CTE used to search for circular references. The modifications made change
-# this query so it works with our own database models and structure.
-#
-
+from collections import defaultdict, deque
 from typing import TYPE_CHECKING, Iterable
 
 from django.conf import settings
@@ -62,75 +39,125 @@ def get_all_field_dependencies_for_fields(
     """
     Same as `get_all_field_dependencies`, but for several fields in one query.
 
-    This function uses a recursive CTE to traverse the field dependency graph and return
-    all field ids that are reachable from each given field id. If a circular dependency
-    is detected, a CircularFieldDependencyError is raised.
+    The query only collects the dependency edges that can be reached from the given
+    fields. Walking them, counting the depth and spotting cycles is then done in
+    memory, which keeps the work linear in the number of edges, however many paths
+    lead to the same field.
 
     :param fields: The fields to get dependencies for.
     :return: The ids of the fields each given field depends on, by given field id.
     :raises CircularFieldDependencyError: If a circular dependency is detected.
     """
 
+    field_ids = list({field.pk for field in fields})
+    if not field_ids:
+        return {}
+
+    graph = _load_reachable_dependency_graph(field_ids)
+    max_depth = settings.MAX_FIELD_REFERENCE_DEPTH
+    return {
+        field_id: _dependencies_within_depth(graph, field_id, max_depth)
+        for field_id in field_ids
+    }
+
+
+def _load_reachable_dependency_graph(field_ids: list[int]) -> dict[int, list[int]]:
+    """
+    Loads, in a single query, every dependency edge on a path that starts at one of
+    the given fields. Only the databases the fields live in are looked at, since
+    dependencies never cross databases.
+
+    :return: For every field with dependencies, the ids it depends on.
+    """
+
     from baserow.contrib.database.fields.models import Field
 
-    field_ids = list({field.pk for field in fields})
-    deps_by_field_id = {field_id: set() for field_id in field_ids}
-    if not field_ids:
-        return deps_by_field_id
-
-    filtered_field_dependencies = FieldDependency.objects.filter(
+    edges_in_database = FieldDependency.objects.filter(
         dependant_id__table__database_id__in=Field.objects_and_trash.filter(
             pk__in=field_ids
         )
         .order_by()
         .values("table__database_id")
     )
-    sql, params = filtered_field_dependencies.query.get_compiler(
+    edges_sql, edges_params = edges_in_database.query.get_compiler(
         connection=connection
     ).as_sql()
 
-    # Only pk_name and a table name get formatted in, no user controllable input, safe.
-    # fmt: off
-    raw_query = (
-        f"""
-        WITH RECURSIVE dependencies AS ({sql}),
-        traverse(root_id, id, depth, path, is_circular) AS (
-            SELECT
-                dependant_id,
-                dependency_id,
-                1,
-                ARRAY[dependant_id, dependency_id],
-                FALSE
-            FROM dependencies
+    # The edges table name and the filter come from the ORM, the ids are parameters.
+    # `UNION` drops rows already seen, so every edge is produced at most once and the
+    # recursion stops by itself, cycles included.
+    sql = f"""
+        WITH RECURSIVE edges AS ({edges_sql}),
+        reachable(dependant_id, dependency_id) AS (
+            SELECT dependant_id, dependency_id
+            FROM edges
             WHERE dependant_id = ANY(%s)
 
-            UNION ALL
+            UNION
 
-            SELECT
-                traverse.root_id,
-                d.dependency_id,
-                traverse.depth + 1,
-                path || d.dependency_id,
-                d.dependency_id = ANY(path) OR traverse.is_circular -- detect circularity
-            FROM traverse
-            INNER JOIN dependencies d ON d.dependant_id = traverse.id
-            WHERE NOT traverse.is_circular -- stop recursion when a cycle is found
+            SELECT e.dependant_id, e.dependency_id
+            FROM edges e
+            INNER JOIN reachable r ON e.dependant_id = r.dependency_id
         )
-        SELECT DISTINCT root_id, id, is_circular
-        FROM traverse
-        WHERE depth <= %s;
-        """  # noqa: S608
-    )
-    # fmt: on
+        SELECT dependant_id, dependency_id FROM reachable
+    """  # noqa: S608
 
+    graph: dict[int, list[int]] = defaultdict(list)
     with connection.cursor() as cursor:
-        cursor.execute(
-            raw_query, (*params, field_ids, settings.MAX_FIELD_REFERENCE_DEPTH)
-        )
-        for root_id, dep_id, is_circular in cursor.fetchall():
-            if is_circular:
-                raise CircularFieldDependencyError()
-            elif dep_id is not None:  # Avoid broken references
-                deps_by_field_id[root_id].add(dep_id)
+        cursor.execute(sql, (*edges_params, field_ids))
+        for dependant_id, dependency_id in cursor.fetchall():
+            if dependency_id is not None:  # Skip broken references.
+                graph[dependant_id].append(dependency_id)
+    return graph
 
-    return deps_by_field_id
+
+def _dependencies_within_depth(
+    graph: dict[int, list[int]], root: int, max_depth: int
+) -> set[int]:
+    """
+    :return: All ids reachable from `root` in at most `max_depth` steps.
+    :raises CircularFieldDependencyError: If following those steps leads back to a
+        field that was already passed on the way.
+    """
+
+    distance = {root: 0}
+    queue = deque([root])
+    while queue:
+        node = queue.popleft()
+        if distance[node] >= max_depth:
+            continue
+        for neighbour in graph.get(node, ()):
+            if neighbour not in distance:
+                distance[neighbour] = distance[node] + 1
+                queue.append(neighbour)
+
+    def steps_from(node):
+        return graph.get(node, ()) if distance[node] < max_depth else ()
+
+    _raise_if_cycle(distance, steps_from)
+    return set(distance) - {root}
+
+
+def _raise_if_cycle(nodes, steps_from) -> None:
+    """Depth first search with explicit state, so deep chains can't overflow the
+    interpreter's stack."""
+
+    on_path, finished = set(), set()
+    for start in nodes:
+        if start in finished:
+            continue
+        on_path.add(start)
+        stack = [(start, iter(steps_from(start)))]
+        while stack:
+            node, remaining = stack[-1]
+            for neighbour in remaining:
+                if neighbour in on_path:
+                    raise CircularFieldDependencyError()
+                if neighbour not in finished:
+                    on_path.add(neighbour)
+                    stack.append((neighbour, iter(steps_from(neighbour))))
+                    break
+            else:
+                stack.pop()
+                on_path.discard(node)
+                finished.add(node)

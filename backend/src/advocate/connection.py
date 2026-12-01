@@ -1,71 +1,73 @@
-import ipaddress
+"""
+Opening of sockets, and the urllib3 connections built on it.
+
+The destination is resolved exactly once per connection attempt. The records
+are filtered with the validator and the socket connects to one of the records
+that passed, never to the name again, so a DNS answer that changes between a
+check and a connect can't redirect the request. urllib3 still hands the
+original hostname to the HTTP layer, which is what keeps the Host header, SNI
+and certificate verification pointing at the name the caller used.
+"""
+
 import socket
+import sys
 import time
-from socket import timeout as SocketTimeout
 
 from urllib3.connection import HTTPConnection, HTTPSConnection
-from urllib3.exceptions import ConnectTimeoutError
+from urllib3.exceptions import (
+    ConnectTimeoutError,
+    NameResolutionError,
+    NewConnectionError,
+)
 from urllib3.util.connection import _set_socket_options
-from urllib3.util.connection import create_connection as old_create_connection
 
-from . import addrvalidator
+from .addrvalidator import AddrValidator
 from .exceptions import UnacceptableAddressException
 
-
-def advocate_getaddrinfo(host, port, get_canonname=False):
-    addrinfo = socket.getaddrinfo(
-        host,
-        port,
-        0,
-        socket.SOCK_STREAM,
-        0,
-        # We need what the DNS client sees the hostname as, correctly handles
-        # IDNs and tricky things like `private.foocorp.org\x00.google.com`.
-        # All IDNs will be converted to punycode.
-        socket.AI_CANONNAME if get_canonname else 0,
-    )
-    return fix_addrinfo(addrinfo)
-
-
-def fix_addrinfo(records):
-    """
-    Propagate the canonname across records and parse IPs
-
-    I'm not sure if this is just the behaviour of `getaddrinfo` on Linux, but
-    it seems like only the first record in the set has the canonname field
-    populated.
-    """
-
-    def fix_record(record, canonname):
-        sa = record[4]
-        sa = (ipaddress.ip_address(sa[0]),) + sa[1:]
-        return record[0], record[1], record[2], canonname, sa
-
-    canonname = None
-    if records:
-        # Apparently the canonical name is only included in the first record?
-        # Add it to all of them.
-        assert len(records[0]) == 5
-        canonname = records[0][3]
-    return tuple(fix_record(x, canonname) for x in records)
+__all__ = (
+    "UnacceptableAddressException",
+    "attempt_timeout",
+    "validating_create_connection",
+    "ValidatingHTTPConnection",
+    "ValidatingHTTPSConnection",
+)
 
 
 def attempt_timeout(timeout, deadline):
     """
     The timeout for one connect attempt: `timeout`, cut down to what is left
-    until `deadline`, a `time.monotonic()` value. Every address a host resolves
-    to is tried in turn, so without this each would get the whole timeout.
+    until `deadline` (a `time.monotonic()` value). Hosts can have several
+    addresses that are tried in turn, so each one only gets what remains.
+
+    :raises socket.timeout: When the deadline has already passed.
     """
 
     remaining = deadline - time.monotonic()
     if remaining <= 0:
-        raise SocketTimeout("The connection deadline has passed.")
+        raise socket.timeout("The connection deadline has passed.")
     if isinstance(timeout, (int, float)) and timeout < remaining:
         return timeout
     return remaining
 
 
-# Lifted from requests' urllib3, which in turn lifted it from `socket.py`. Oy!
+def _resolve(host, port, with_canonical_name):
+    flags = socket.AI_CANONNAME if with_canonical_name else 0
+    try:
+        records = socket.getaddrinfo(host, port, 0, socket.SOCK_STREAM, 0, flags)
+    except (UnicodeError, ValueError) as exc:
+        # Embedded NULs and labels that can't be encoded never name a host
+        # that was meant.
+        raise UnacceptableAddressException(host) from exc
+    if not records:
+        raise OSError("getaddrinfo returned no records")
+    # Only the first record carries the canonical name.
+    canonical_name = records[0][3]
+    return [
+        (family, kind, proto, canonical_name, sockaddr)
+        for family, kind, proto, _, sockaddr in records
+    ]
+
+
 def validating_create_connection(
     address,
     timeout=socket._GLOBAL_DEFAULT_TIMEOUT,
@@ -74,134 +76,95 @@ def validating_create_connection(
     validator=None,
     deadline=None,
 ):
-    """Connect to *address* and return the socket object.
+    """
+    `socket.create_connection` that only ever connects to addresses the
+    validator accepts.
 
-    Convenience function.  Connect to *address* (a 2-tuple ``(host,
-    port)``) and return the socket object.  Passing the optional
-    *timeout* parameter will set the timeout on the socket instance
-    before attempting to connect.  If no *timeout* is supplied, the
-    global default timeout setting returned by :func:`getdefaulttimeout`
-    is used.  If *source_address* is set it must be a tuple of (host, port)
-    for the socket to bind as a source address before making the connection.
-    An host of '' or port 0 tells the OS to use the default. If *deadline*
-    is set, no attempt waits past it.
+    :param address: A `(host, port)` tuple.
+    :param timeout: The socket timeout of each attempt.
+    :param source_address: Optional `(host, port)` to bind to first.
+    :param socket_options: Options to set on the socket before connecting.
+    :param validator: The `AddrValidator` to apply, a default one if omitted.
+    :param deadline: A `time.monotonic()` value no attempt may wait past.
+    :return: The connected socket.
+    :raises UnacceptableAddressException: If no address of the host is allowed.
+    :raises OSError: If every allowed address failed, the last error.
     """
 
     host, port = address
-    # We can skip asking for the canon name if we're not doing hostname-based
-    # blacklisting.
-    need_canonname = False
-    if validator.hostname_blacklist:
-        need_canonname = True
-        # We check both the non-canonical and canonical hostnames so we can
-        # catch both of these:
-        # CNAME from nonblacklisted.com -> blacklisted.com
-        # CNAME from blacklisted.com -> nonblacklisted.com
-        if not validator.is_hostname_allowed(host):
-            raise UnacceptableAddressException(host)
+    validator = validator or AddrValidator()
 
-    err = None
-    addrinfo = advocate_getaddrinfo(host, port, get_canonname=need_canonname)
-    if addrinfo:
-        if validator.autodetect_local_addresses:
-            local_addresses = addrvalidator.determine_local_addresses()
-        else:
-            local_addresses = []
-        for res in addrinfo:
-            # Are we allowed to connect with this result?
-            if not validator.is_addrinfo_allowed(
-                res,
-                _local_addresses=local_addresses,
-            ):
-                continue
-            af, socktype, proto, canonname, sa = res
-            # Unparse the validated IP
-            sa = (sa[0].exploded,) + sa[1:]
-            sock = None
-            try:
-                sock = socket.socket(af, socktype, proto)
+    check_names = bool(validator.hostname_blacklist)
+    # Both the requested and the canonical name are checked, to catch a
+    # CNAME pointing in either direction.
+    if check_names and not validator.is_hostname_allowed(host):
+        raise UnacceptableAddressException(host)
 
-                # If provided, set socket level options before connecting.
-                # This is the only addition urllib3 makes to this function.
-                _set_socket_options(sock, socket_options)
+    records = _resolve(host, port, check_names)
+    local_addresses = validator.current_local_addresses()
+    allowed = [r for r in records if validator.is_addrinfo_allowed(r, local_addresses)]
+    if not allowed:
+        raise UnacceptableAddressException(address)
 
-                if deadline is not None:
-                    sock.settimeout(attempt_timeout(timeout, deadline))
-                elif timeout is not socket._GLOBAL_DEFAULT_TIMEOUT:
-                    sock.settimeout(timeout)
-                if source_address:
-                    sock.bind(source_address)
-                sock.connect(sa)
-                return sock
-
-            except socket.error as _:
-                err = _
-                if sock is not None:
-                    sock.close()
-                    sock = None
-
-        if err is None:
-            # If we got here, none of the results were acceptable
-            err = UnacceptableAddressException(address)
-    if err is not None:
-        raise err
-    else:
-        raise socket.error("getaddrinfo returns an empty list")
+    last_error = None
+    for family, kind, proto, _name, sockaddr in allowed:
+        sock = None
+        try:
+            sock = socket.socket(family, kind, proto)
+            _set_socket_options(sock, socket_options)
+            if deadline is not None:
+                sock.settimeout(attempt_timeout(timeout, deadline))
+            elif timeout is not socket._GLOBAL_DEFAULT_TIMEOUT:
+                sock.settimeout(timeout)
+            if source_address:
+                sock.bind(source_address)
+            sock.connect(sockaddr)
+            return sock
+        except OSError as exc:
+            last_error = exc
+            if sock is not None:
+                sock.close()
+    raise last_error
 
 
-# TODO: Is there a better way to add this to multiple classes with different
-# base classes? I tried a mixin, but it used the base method instead.
-def _validating_new_conn(self):
-    """Establish a socket connection and set nodelay settings on it.
+class _ValidatedConnectionMixin:
+    """Swaps urllib3's socket creation for the validating one."""
 
-    :return: New socket connection.
-    """
-    extra_kw = {}
-    if self.source_address:
-        extra_kw["source_address"] = self.source_address
+    def __init__(self, *args, validator=None, **kwargs):
+        self._validator = validator
+        super().__init__(*args, **kwargs)
 
-    if self.socket_options:
-        extra_kw["socket_options"] = self.socket_options
-
-    try:
-        # Hack around HTTPretty's patched sockets
-        # TODO: some better method of hacking around it that checks if we
-        # _would have_ connected to a private addr?
-        conn_func = validating_create_connection
-        if socket.getaddrinfo.__module__.startswith("httpretty"):
-            conn_func = old_create_connection
-        else:
-            extra_kw["validator"] = self._validator
-            extra_kw["deadline"] = getattr(self, "connect_deadline", None)
-
-        conn = conn_func((self.host, self.port), self.timeout, **extra_kw)
-
-    except SocketTimeout:
-        raise ConnectTimeoutError(
-            self,
-            "Connection to %s timed out. (connect timeout=%s)"
-            % (self.host, self.timeout),
-        )
-
-    return conn
+    def _new_conn(self):
+        try:
+            sock = validating_create_connection(
+                (self._dns_host, self.port),
+                self.timeout,
+                source_address=self.source_address,
+                socket_options=self.socket_options,
+                validator=self._validator,
+                deadline=getattr(self, "connect_deadline", None),
+            )
+        except socket.gaierror as exc:
+            raise NameResolutionError(self.host, self, exc) from exc
+        except socket.timeout as exc:
+            raise ConnectTimeoutError(
+                self,
+                f"Connection to {self.host} timed out. "
+                f"(connect timeout={self.timeout})",
+            ) from exc
+        except UnacceptableAddressException:
+            raise
+        except OSError as exc:
+            raise NewConnectionError(
+                self, f"Failed to establish a new connection: {exc}"
+            ) from exc
+        sys.audit("http.client.connect", self, self.host, self.port)
+        return sock
 
 
-# Don't silently break if the private API changes across urllib3 versions
-assert hasattr(HTTPConnection, "_new_conn")
-assert hasattr(HTTPSConnection, "_new_conn")
+class ValidatingHTTPConnection(_ValidatedConnectionMixin, HTTPConnection):
+    pass
 
 
-class ValidatingHTTPConnection(HTTPConnection):
-    _new_conn = _validating_new_conn
-
-    def __init__(self, *args, **kwargs):
-        self._validator = kwargs.pop("validator")
-        HTTPConnection.__init__(self, *args, **kwargs)
-
-
-class ValidatingHTTPSConnection(HTTPSConnection):
-    _new_conn = _validating_new_conn
-
-    def __init__(self, *args, **kwargs):
-        self._validator = kwargs.pop("validator")
-        HTTPSConnection.__init__(self, *args, **kwargs)
+class ValidatingHTTPSConnection(_ValidatedConnectionMixin, HTTPSConnection):
+    pass
