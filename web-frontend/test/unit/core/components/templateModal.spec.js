@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { TestApp } from '@baserow/test/helpers/testApp'
 import { heldBack } from '@baserow/test/helpers/heldBack'
-import { providePosthog } from '@baserow/test/helpers/posthog'
 import TemplateModal from '@baserow/modules/core/components/template/TemplateModal'
 import InfiniteScroll from '@baserow/modules/core/components/helpers/InfiniteScroll'
 import { TEMPLATE_MODERATION } from '@baserow/modules/core/composables/useTemplateModeration'
@@ -329,22 +328,6 @@ describe('TemplateModal navigation', () => {
       ).toMatchObject({ source: previewSource, tab: 'official' })
     }
   )
-
-  it('captures the opening only once the list is loaded', async () => {
-    const posthog = providePosthog(testApp.nuxtApp)
-    testApp.dontFailOnErrorResponses()
-    testApp.mock.resetHandlers()
-    testApp.mock.onGet('/templates/').replyOnce(500)
-    testApp.mock.onGet('/templates/').reply(200, categories)
-    const wrapper = await mountAndShow()
-
-    await wrapper.vm.show()
-    await flushPromises()
-
-    expect(posthog.capture.mock.calls).toEqual([
-      ['template_browser_opened', { source: null, tab: 'official' }],
-    ])
-  })
 
   it('opens a linked template when the list cannot be loaded', async () => {
     testApp.mock.resetHandlers()

@@ -1,5 +1,4 @@
 import { BaserowPlugin } from '@baserow/modules/core/plugins'
-import ChatwootSupportSidebarWorkspace from '@baserow_enterprise/components/ChatwootSupportSidebarWorkspace'
 import AuditLogSidebarWorkspace from '@baserow_enterprise/components/AuditLogSidebarWorkspace'
 import MemberRolesApplicationContextItem from '@baserow_enterprise/components/member-roles/MemberRolesApplicationContextItem'
 import MemberRolesTableContextItem from '@baserow_enterprise/components/member-roles/MemberRolesTableContextItem'
@@ -34,9 +33,6 @@ export class EnterprisePlugin extends BaserowPlugin {
   getSidebarWorkspaceMenuComponents(workspace, menu) {
     if (menu === 'settings') {
       return [AuditLogSidebarWorkspace]
-    }
-    if (menu === 'help' && !this.app.$config.public.baserowDisableSupport) {
-      return [ChatwootSupportSidebarWorkspace]
     }
     return []
   }

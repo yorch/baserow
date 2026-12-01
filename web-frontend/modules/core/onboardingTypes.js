@@ -1,9 +1,5 @@
 import { Registerable } from '@baserow/modules/core/registry'
 
-import UserPreview from '@baserow/modules/core/components/onboarding/UserPreview'
-import MoreStep from '@baserow/modules/core/components/onboarding/MoreStep'
-import AuthService from '@baserow/modules/core/services/auth'
-
 export class OnboardingType extends Registerable {
   /**
    * The order in which the onboarding step must be. Note that if the complete
@@ -118,42 +114,5 @@ export class OnboardingType extends Registerable {
    */
   async getCancelModal() {
     return null
-  }
-}
-
-export class MoreOnboardingType extends OnboardingType {
-  static getType() {
-    return 'more'
-  }
-
-  getOrder() {
-    return 10000
-  }
-
-  getFormComponent() {
-    return MoreStep
-  }
-
-  getPreviewComponent() {
-    return UserPreview
-  }
-
-  canSkip() {
-    return true
-  }
-
-  async complete(data, responses) {
-    const moreData = data[this.getType()]
-    const share = moreData?.share
-
-    if (share) {
-      await AuthService(this.app.$client).shareOnboardingDetailsWithBaserow(
-        moreData.team,
-        'undefined',
-        'undefined',
-        moreData.country,
-        moreData.how
-      )
-    }
   }
 }

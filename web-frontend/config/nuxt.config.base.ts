@@ -59,6 +59,8 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-11-15',
   // Nuxt 4 defaults to srcDir "app/"; keep v3-style layout (app.vue and modules at project root).
   srcDir: '.',
+  // Never send anonymous usage data to the Nuxt team.
+  telemetry: false,
   alias: {
     '@baserow': '',
   },
@@ -68,7 +70,7 @@ export default defineNuxtConfig({
       version: pkg.version,
     },
   },
-  modules: [...baserow.modules, '@nuxtjs/i18n', '@sentry/nuxt/module'],
+  modules: [...baserow.modules, '@nuxtjs/i18n'],
   i18n: {
     strategy: 'no_prefix',
     customRoutes: 'meta',
@@ -133,7 +135,6 @@ export default defineNuxtConfig({
         '@vue/devtools-kit',
         'vuex',
         'vuejs3-datepicker',
-        'posthog-js',
         'flush-promises', // CJS
         'papaparse', // CJS
         'mitt',
@@ -210,7 +211,6 @@ export default defineNuxtConfig({
         'chartjs-adapter-moment',
         'xlsx',
         '@tiptap/pm/transform',
-        '@sentry/core',
         'lodash/isObject',
       ],
     },
