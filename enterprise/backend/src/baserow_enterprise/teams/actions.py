@@ -31,10 +31,6 @@ class CreateTeamActionType(ActionType):
         _("Create team"),
         _('Team "%(name)s" (%(team_id)s) created.'),
     )
-    analytics_params = [
-        "team_id",
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -88,12 +84,6 @@ class UpdateTeamActionType(ActionType):
         _("Update team"),
         _('Team "%(name)s" (%(team_id)s) updated.'),
     )
-    analytics_params = [
-        "team_id",
-        "workspace_id",
-        "original_default_role_uid",
-        "default_role_uid",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -165,9 +155,6 @@ class DeleteTeamActionType(ActionType):
         _("Delete team"),
         _('Team "%(team_name)s" (%(team_id)s) deleted.'),
     )
-    analytics_params = [
-        "team_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -205,11 +192,6 @@ class CreateTeamSubjectActionType(ActionType):
     description = ActionTypeDescription(
         _("Create team subject"), _("Subject (%(subject_id)s) created"), TEAM_CONTEXT
     )
-    analytics_params = [
-        "team_id",
-        "subject_id",
-        "subject_subject_type_natural_key",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -265,12 +247,6 @@ class DeleteTeamSubjectActionType(ActionType):
         _("Subject (%(subject_id)s) deleted"),
         TEAM_CONTEXT,
     )
-    analytics_params = [
-        "team_id",
-        "subject_id",
-        "subject_subject_id",
-        "subject_subject_type_natural_key",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -320,10 +296,6 @@ class CreateTeamInvitationActionType(ActionType):
         _('Invitation created for "%(email)s" to join the workspace'),
         TEAM_CONTEXT,
     )
-    analytics_params = [
-        "team_id",
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -370,10 +342,6 @@ class DeleteTeamInvitationActionType(ActionType):
         _('Invitation (%(invitation_id)s) for "%(email)s" revoked'),
         TEAM_CONTEXT,
     )
-    analytics_params = [
-        "team_id",
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -421,11 +389,6 @@ class CreateTeamInvitationLinkActionType(ActionType):
         _('Invitation link "%(name)s" (%(invitation_link_id)s) created'),
         TEAM_CONTEXT,
     )
-    analytics_params = [
-        "invitation_link_id",
-        "team_id",
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -475,12 +438,6 @@ class UpdateTeamInvitationLinkActionType(ActionType):
         ),
         TEAM_CONTEXT,
     )
-    analytics_params = [
-        "invitation_link_id",
-        "team_id",
-        "workspace_id",
-        "password_change",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -552,11 +509,6 @@ class DeleteTeamInvitationLinkActionType(ActionType):
         _('Invitation link "%(name)s" (%(invitation_link_id)s) deleted'),
         TEAM_CONTEXT,
     )
-    analytics_params = [
-        "invitation_link_id",
-        "team_id",
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:

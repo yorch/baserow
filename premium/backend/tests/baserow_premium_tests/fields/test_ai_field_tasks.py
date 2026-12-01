@@ -8,7 +8,7 @@ import pytest
 from baserow.contrib.database.fields.handler import FieldHandler
 from baserow.contrib.database.rows.handler import RowHandler
 from baserow.core.generative_ai.exceptions import GenerativeAIPromptError
-from baserow.test_utils.sentry import make_openai_error, raised_from
+from baserow.test_utils.provider_errors import make_openai_error, raised_from
 from baserow_premium.fields.models import AIFieldScheduledUpdate
 from baserow_premium.fields.tasks import (
     generate_scheduled_ai_field_generation,

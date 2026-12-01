@@ -27,11 +27,6 @@ class CreateFieldRuleActionType(UndoableActionType):
         _('Table "%(table_name)s": created "%(rule_type)s" field rule'),
         TABLE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "database_id",
-        "table_id",
-        "rule_type",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -111,11 +106,6 @@ class UpdateFieldRuleActionType(UndoableActionType):
         _('Table "%(table_name)s": updated "%(rule_type)s" field rule [%(rule_id)s]'),
         TABLE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "database_id",
-        "table_id",
-        "rule_type",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -189,11 +179,6 @@ class DeleteFieldRuleActionType(UndoableActionType):
         _('Table "%(table_name)s": deleted "%(rule_type)s" field rule [%(rule_id)s]'),
         TABLE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "database_id",
-        "table_id",
-        "rule_type",
-    ]
 
     @dataclasses.dataclass
     class Params:

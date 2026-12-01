@@ -1,5 +1,5 @@
 import os
-from contextlib import nullcontext, suppress
+from contextlib import contextmanager, nullcontext, suppress
 from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
@@ -834,12 +834,15 @@ def test_create_user_template_job_cancel_is_kept_when_content_is_tracked_after_i
 def test_create_user_template_job_cancel_accepted_as_it_starts_is_noticed(data_fixture):
     source = create_source(data_fixture)
 
+    @contextmanager
     def cancel_as_the_worker_starts(user):
         # After the worker checked for a cancellation, before it saves STARTED.
         JobHandler.cancel_job(CreateUserTemplateJob.objects.get())
+        yield
 
     with patch(
-        "baserow.core.jobs.tasks.setup_user_in_sentry", cancel_as_the_worker_starts
+        "baserow.core.jobs.tasks.setup_user_in_baggage_and_spans",
+        cancel_as_the_worker_starts,
     ):
         job = start_job(source["user"], source["workspace"], [source["database"]])
 

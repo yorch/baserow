@@ -9,7 +9,6 @@ from baserow.config.celery import app
 from baserow.core.jobs.constants import JOB_CANCELLED
 from baserow.core.jobs.exceptions import JobCancelled
 from baserow.core.jobs.registries import job_type_registry
-from baserow.core.sentry import setup_user_in_sentry
 from baserow.core.telemetry.utils import setup_user_in_baggage_and_spans
 
 
@@ -39,8 +38,6 @@ def run_async_job(self, job_id: int):
     job_type = job_type_registry.get_by_model(job)
 
     with setup_user_in_baggage_and_spans(job.user):
-        setup_user_in_sentry(job.user)
-
         # A job type that sets `lock_on_cancel` checks the locked row too, and only
         # the state is saved, so that a cancellation isn't overwritten.
         with transaction.atomic():

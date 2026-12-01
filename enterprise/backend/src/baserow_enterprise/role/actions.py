@@ -39,9 +39,6 @@ class BatchAssignRoleActionType(ActionType):
         'Role %(role_uid)s assigned to subject type "%(subject_type_name)s" (%(subject_id)s) '
         'on scope type "%(scope_type_name)s" (%(scope_id)s).'
     )
-    analytics_params = [
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -148,11 +145,6 @@ class CreateScopedInvitationActionType(ActionType):
             "(%(scope_id)s)."
         ),
     )
-    analytics_params = [
-        "workspace_id",
-        "role_uid",
-        "scope_type_name",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -213,12 +205,6 @@ class UpdateScopedInvitationActionType(ActionType):
             "(%(group_id)s) changed from %(original_role_uid)s to %(role_uid)s."
         ),
     )
-    analytics_params = [
-        "workspace_id",
-        "role_uid",
-        "original_role_uid",
-        "scope_type_name",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -283,11 +269,6 @@ class DeleteScopedInvitationActionType(ActionType):
             "(%(group_id)s) revoked."
         ),
     )
-    analytics_params = [
-        "workspace_id",
-        "role_uid",
-        "scope_type_name",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -342,12 +323,6 @@ class CreateScopedInvitationLinkActionType(ActionType):
             "(%(scope_id)s)."
         ),
     )
-    analytics_params = [
-        "invitation_link_id",
-        "workspace_id",
-        "role_uid",
-        "scope_type_name",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -410,14 +385,6 @@ class UpdateScopedInvitationLinkActionType(ActionType):
             '"%(name)s" as %(role_uid)s.'
         ),
     )
-    analytics_params = [
-        "invitation_link_id",
-        "workspace_id",
-        "role_uid",
-        "original_role_uid",
-        "scope_type_name",
-        "password_change",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -497,12 +464,6 @@ class DeleteScopedInvitationLinkActionType(ActionType):
             "(%(scope_id)s) deleted."
         ),
     )
-    analytics_params = [
-        "invitation_link_id",
-        "workspace_id",
-        "role_uid",
-        "scope_type_name",
-    ]
 
     @dataclasses.dataclass
     class Params:

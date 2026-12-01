@@ -5,6 +5,8 @@ from typing import Any, Dict, List
 
 from django.db import transaction
 
+from loguru import logger
+
 from baserow.contrib.builder.elements.models import Element
 from baserow.contrib.builder.pages.models import Page
 from baserow.core.graph.handler import BaseGraphHandler
@@ -62,7 +64,7 @@ class PageHealingHandler:
     actually exist — every corruption class `heal_corrupted_graph` repairs
     (orphans, stale points, self-references, dangling references, cycles,
     converging references, invalid children edges, non-default next outputs
-    and detached points) and its Sentry reporting.
+    and detached points) and its logging.
 
     Kept separate from `PageHandler` and `ElementHandler` so the day-to-day
     CRUD surfaces stay readable; `PageHandler.heal_corrupted_graph` is the
@@ -413,66 +415,25 @@ class PageHealingHandler:
         graph_patch: Dict[str, Any],
     ) -> None:
         """
-        Surface a graph reconciliation in Sentry so we know it happened. Drift means
-        the page graph diverged from the DB — typically element rows written or
-        hard-deleted by older code during a non-zero-downtime deploy — and has now
-        been repaired. Reported at "warning" level (it signals an upstream
-        inconsistency, even though it's self-corrected), with the counts, ids and
-        the applied patch.
+        Log a graph reconciliation. Drift means the page graph diverged from the DB,
+        typically element rows written or hard-deleted by older code during a
+        non-zero-downtime deploy, and has now been repaired.
         """
 
-        import sentry_sdk
-
-        with sentry_sdk.new_scope() as scope:
-            scope.set_context(
-                "graph_heal",
-                {
-                    "page_id": page.id,
-                    "builder_id": page.builder_id,
-                    "shared": page.shared,
-                    "healed_element_count": len(drift.orphan_ids),
-                    "healed_element_ids": sorted(drift.orphan_ids),
-                    "pruned_stale_count": len(drift.stale_ids),
-                    "pruned_stale_ids": sorted(drift.stale_ids),
-                    "stripped_self_reference_count": len(drift.self_ref_ids),
-                    "stripped_self_reference_ids": sorted(drift.self_ref_ids),
-                    "stripped_dangling_reference_count": len(drift.dangling_ids),
-                    "stripped_dangling_reference_ids": sorted(drift.dangling_ids),
-                    "stripped_cycle_reference_count": len(drift.cycle_ref_pairs),
-                    "stripped_cycle_reference_pairs": sorted(drift.cycle_ref_pairs),
-                    "stripped_converging_reference_count": len(
-                        drift.converging_ref_pairs
-                    ),
-                    "stripped_converging_reference_pairs": sorted(
-                        drift.converging_ref_pairs
-                    ),
-                    "repaired_invalid_children_edge_count": len(
-                        drift.invalid_children_pairs
-                    ),
-                    "repaired_invalid_children_edges": sorted(
-                        drift.invalid_children_pairs
-                    ),
-                    "merged_non_default_next_edge_count": len(
-                        drift.non_default_next_pairs
-                    ),
-                    "merged_non_default_next_edges": sorted(
-                        drift.non_default_next_pairs
-                    ),
-                    "reattached_detached_count": len(reattached_ids),
-                    "reattached_detached_ids": sorted(reattached_ids),
-                    "graph_patch": graph_patch,
-                },
-            )
-            sentry_sdk.capture_message(
-                f"Healed {len(drift.orphan_ids)} orphan element(s), pruned "
-                f"{len(drift.stale_ids)} stale point(s), stripped "
-                f"{len(drift.self_ref_ids)} self-reference(s), stripped "
-                f"{len(drift.dangling_ids)} dangling reference(s), stripped "
-                f"{len(drift.cycle_ref_pairs)} cycle reference(s), stripped "
-                f"{len(drift.converging_ref_pairs)} converging reference(s), repaired "
-                f"{len(drift.invalid_children_pairs)} invalid children edge(s), merged "
-                f"{len(drift.non_default_next_pairs)} non-default next output(s) and "
-                f"re-attached {len(reattached_ids)} detached point(s) in the graph "
-                f"of builder page {page.id}.",
-                level="warning",
-            )
+        logger.warning(
+            "Healed {} orphan element(s), pruned {} stale point(s), stripped {} "
+            "self-reference(s), stripped {} dangling reference(s), stripped {} cycle "
+            "reference(s), stripped {} converging reference(s), repaired {} invalid "
+            "children edge(s), merged {} non-default next output(s) and re-attached "
+            "{} detached point(s) in the graph of builder page {}.",
+            len(drift.orphan_ids),
+            len(drift.stale_ids),
+            len(drift.self_ref_ids),
+            len(drift.dangling_ids),
+            len(drift.cycle_ref_pairs),
+            len(drift.converging_ref_pairs),
+            len(drift.invalid_children_pairs),
+            len(drift.non_default_next_pairs),
+            len(reattached_ids),
+            page.id,
+        )

@@ -45,7 +45,6 @@ class UpdateMCPServerToolsActionType(ActionType):
         _('Tools of MCP server "%(integration_name)s" (%(integration_id)s) updated'),
         MCP_SERVER_ACTION_CONTEXT,
     )
-    analytics_params = ["integration_id", "application_id"]
 
     @dataclass
     class Params:
@@ -99,7 +98,6 @@ class ConnectMCPServerAccountActionType(ActionType):
         ),
         MCP_SERVER_ACTION_CONTEXT,
     )
-    analytics_params = ["integration_id", "application_id"]
 
     @dataclass
     class Params:
@@ -142,7 +140,6 @@ class DisconnectMCPServerAccountActionType(ActionType):
         ),
         MCP_SERVER_ACTION_CONTEXT,
     )
-    analytics_params = ["integration_id", "application_id"]
 
     @dataclass
     class Params:

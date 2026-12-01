@@ -39,7 +39,6 @@ class CreateAgentChannelActionType(AgentChannelActionType):
             "(%(agent_id)s)."
         ),
     )
-    analytics_params = ["agent_id", "channel_type"]
 
     @dataclass
     class Params:
@@ -80,7 +79,6 @@ class UpdateAgentChannelActionType(AgentChannelActionType):
         _("Update agent channel"),
         _("Channel (%(channel_id)s) updated in agent (%(agent_id)s)."),
     )
-    analytics_params = ["agent_id", "channel_type", "changed_fields"]
 
     @dataclass
     class Params:
@@ -131,7 +129,6 @@ class DeleteAgentChannelActionType(AgentChannelActionType):
         _("Delete agent channel"),
         _("Channel (%(channel_id)s) deleted in agent (%(agent_id)s)."),
     )
-    analytics_params = ["agent_id", "channel_type"]
 
     @dataclass
     class Params:

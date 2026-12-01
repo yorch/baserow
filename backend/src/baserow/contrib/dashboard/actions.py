@@ -27,7 +27,6 @@ class RotateDashboardSlugActionType(UndoableActionType):
         _("Dashboard public URL slug rotated"),
         DASHBOARD_ACTION_CONTEXT,
     )
-    analytics_params = ["dashboard_id"]
 
     @dataclass
     class Params:
@@ -83,7 +82,6 @@ class UpdateDashboardSharingActionType(UndoableActionType):
         _("Sharing settings updated"),
         DASHBOARD_ACTION_CONTEXT,
     )
-    analytics_params = ["dashboard_id"]
 
     @dataclass
     class Params:

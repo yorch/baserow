@@ -36,8 +36,7 @@ class InvalidFormulaContextContent(RuntimeFormulaException):
 
 def formula_exception_handler(e):
     """
-    Attempts to send formula errors to sentry in non debug mode and logs errors. In
-    debug mode raises the exception.
+    Logs formula errors in non debug mode. In debug mode raises the exception.
 
     :param e: The exception to report.
     """

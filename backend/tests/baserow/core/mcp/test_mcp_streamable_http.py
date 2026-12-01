@@ -10,7 +10,6 @@ from httpx import ASGITransport, AsyncClient
 
 from baserow.core.mcp import (
     BaserowMCPServer,
-    connection_properties,
     current_endpoint,
     current_key,
 )
@@ -531,91 +530,3 @@ def test_get_endpoint_resolves_grants_by_id_only(data_fixture):
     assert grant.key is None
     assert get(current_key, manual.key).id == manual.id
     assert get(current_endpoint, grant).id == grant.id
-
-
-@pytest.mark.django_db(transaction=True)
-def test_initialize_is_captured_as_connected(data_fixture):
-    from unittest.mock import patch
-
-    endpoint = data_fixture.create_mcp_endpoint()
-    with patch("baserow.core.posthog.capture_user_event") as mock_capture:
-        init = _post(INIT, auth=endpoint.key)
-        _post(LIST, auth=endpoint.key)
-
-    assert init.status_code == 200
-    mock_capture.assert_called_once_with(
-        endpoint.user,
-        "mcp_connected",
-        {
-            "endpoint_id": endpoint.id,
-            "transport": "streamable_http",
-            "auth": "key_header",
-        },
-        workspace=endpoint.workspace,
-    )
-
-
-@pytest.mark.django_db(transaction=True)
-def test_oauth_calls_are_captured_with_the_app(client, api_client, data_fixture):
-    from unittest.mock import patch
-
-    from tests.baserow.core.mcp.oauth.helpers import cimd_client
-
-    user, token = data_fixture.create_user_and_token()
-    workspace = data_fixture.create_workspace(user=user)
-    client_id = cimd_client(client, client_name="Claude")
-    tokens = obtain_tokens(client, api_client, token, workspace, client_id=client_id)
-
-    with patch("baserow.core.posthog.capture_user_event") as mock_capture:
-        _post(INIT, tokens["access_token"])
-        _post(_call("list_databases"), tokens["access_token"])
-
-    oauth = {
-        "endpoint_id": tokens["endpoint_id"],
-        "transport": "streamable_http",
-        "auth": "oauth",
-        "client_name": "Claude",
-        "client_host": "claude.ai",
-    }
-    assert [(c.args[1], c.args[2]) for c in mock_capture.call_args_list] == [
-        ("mcp_connected", oauth),
-        ("mcp_tool_called", {**oauth, "tool": "list_databases", "success": True}),
-    ]
-
-
-@pytest.mark.django_db
-def test_connection_properties_tell_transport_auth_and_app_apart(data_fixture):
-    user = data_fixture.create_user()
-    workspace = data_fixture.create_workspace(user=user)
-    key = data_fixture.create_mcp_endpoint(user=user, workspace=workspace)
-    cimd = data_fixture.create_mcp_endpoint(
-        user=user,
-        workspace=workspace,
-        name="Claude",
-        oauth_client_id="https://claude.ai/oauth/client.json",
-    )
-    dcr = data_fixture.create_mcp_endpoint(
-        user=user, workspace=workspace, name="Cursor", oauth_client_id="a1b2c3"
-    )
-
-    def over_mcp(endpoint):
-        ctx = current_endpoint.set(endpoint)
-        try:
-            return connection_properties(endpoint)
-        finally:
-            current_endpoint.reset(ctx)
-
-    assert connection_properties(key) == {"transport": "sse", "auth": "key_url"}
-    assert over_mcp(key) == {"transport": "streamable_http", "auth": "key_header"}
-    assert over_mcp(cimd) == {
-        "transport": "streamable_http",
-        "auth": "oauth",
-        "client_name": "Claude",
-        "client_host": "claude.ai",
-    }
-    assert over_mcp(dcr) == {
-        "transport": "streamable_http",
-        "auth": "oauth",
-        "client_name": "Cursor",
-        "client_host": None,
-    }

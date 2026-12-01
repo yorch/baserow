@@ -22,13 +22,6 @@ class CreateRowCommentActionType(ActionType):
         _("Comment (%(comment_id)s) has been added to row (%(row_id)s)"),
         TABLE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "comment_id",
-        "row_id",
-        "table_id",
-        "database_id",
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -97,13 +90,6 @@ class UpdateRowCommentActionType(ActionType):
         _("Comment (%(comment_id)s) has been updated in row (%(row_id)s)"),
         TABLE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "comment_id",
-        "row_id",
-        "table_id",
-        "database_id",
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -179,13 +165,6 @@ class DeleteRowCommentActionType(ActionType):
         _("Comment (%(comment_id)s) has been deleted from row (%(row_id)s)"),
         TABLE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "comment_id",
-        "row_id",
-        "table_id",
-        "database_id",
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:

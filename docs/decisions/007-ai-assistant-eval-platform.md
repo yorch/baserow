@@ -60,10 +60,8 @@ and makes footprint, licensing, and integration quality decisive.
   drift between dev and team.
 - **Compose profile**: Phoenix runs under `ai-evals`, separate from `ai`
   (assistant prerequisites), so using the assistant never requires Phoenix.
-- **Off by default, additive to PostHog**: `BASEROW_ASSISTANT_PHOENIX_URL`
-  empty disables the export entirely; PostHog LLM analytics stays the
-  production path (dual export is a config-only change — see
-  [AI assistant tracing](../development/ai-assistant-tracing.md)).
+- **Off by default**: `BASEROW_ASSISTANT_PHOENIX_URL` empty disables the
+  export entirely (see [AI assistant tracing](../development/ai-assistant-tracing.md)).
 - **Auth**: team instances enable Phoenix auth; ingest authenticates with a
   system API key via `BASEROW_ASSISTANT_PHOENIX_API_KEY`.
 - **Dependencies** are dev-group only (`openinference-instrumentation-pydantic-ai`,

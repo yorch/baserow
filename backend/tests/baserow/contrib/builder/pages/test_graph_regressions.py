@@ -1175,7 +1175,7 @@ def test_corruption_prevented_attempted_producers_leave_graph_consistent(
 
 
 # =========================================
-# -- Service wiring and Sentry reporting --
+# -- Service wiring and heal logging --
 # =========================================
 
 
@@ -1196,8 +1196,8 @@ def test_heal_corrupted_graph_service_returns_patch_and_persists(data_fixture):
 
 
 @pytest.mark.django_db
-@patch("sentry_sdk.capture_message")
-def test_heal_corrupted_graph_reports_to_sentry(capture_message_mock, data_fixture):
+@patch("baserow.contrib.builder.pages.healing_handler.logger")
+def test_heal_corrupted_graph_logs_a_warning(logger_mock, data_fixture):
     user = data_fixture.create_user()
     page = data_fixture.create_builder_page(user=user)
     data_fixture.create_builder_heading_element(page=page)
@@ -1205,15 +1205,15 @@ def test_heal_corrupted_graph_reports_to_sentry(capture_message_mock, data_fixtu
 
     PageHandler().heal_corrupted_graph(page)
 
-    capture_message_mock.assert_called_once()
-    # The message reports how many elements were healed, at warning level.
-    assert "1 orphan" in capture_message_mock.call_args[0][0]
-    assert capture_message_mock.call_args.kwargs["level"] == "warning"
+    logger_mock.warning.assert_called_once()
+    # The message reports how many elements were healed.
+    assert "orphan element(s)" in logger_mock.warning.call_args[0][0]
+    assert logger_mock.warning.call_args[0][1] == 1
 
 
 @pytest.mark.django_db
-@patch("sentry_sdk.capture_message")
-def test_heal_reports_pruned_stale_points_to_sentry(capture_message_mock, data_fixture):
+@patch("baserow.contrib.builder.pages.healing_handler.logger")
+def test_heal_logs_pruned_stale_points(logger_mock, data_fixture):
     user = data_fixture.create_user()
     page = data_fixture.create_builder_page(user=user)
 
@@ -1224,23 +1224,21 @@ def test_heal_reports_pruned_stale_points_to_sentry(capture_message_mock, data_f
 
     PageHandler().heal_corrupted_graph(page)
 
-    capture_message_mock.assert_called_once()
-    assert "1 stale" in capture_message_mock.call_args[0][0]
-    assert capture_message_mock.call_args.kwargs["level"] == "warning"
+    logger_mock.warning.assert_called_once()
+    assert "stale point(s)" in logger_mock.warning.call_args[0][0]
+    assert logger_mock.warning.call_args[0][2] == 1
 
 
 @pytest.mark.django_db
-@patch("sentry_sdk.capture_message")
-def test_heal_corrupted_graph_does_not_report_when_consistent(
-    capture_message_mock, data_fixture
-):
+@patch("baserow.contrib.builder.pages.healing_handler.logger")
+def test_heal_corrupted_graph_does_not_log_when_consistent(logger_mock, data_fixture):
     user = data_fixture.create_user()
     page = data_fixture.create_builder_page(user=user)
     data_fixture.create_builder_heading_element(page=page)
 
     PageHandler().heal_corrupted_graph(page)
 
-    capture_message_mock.assert_not_called()
+    logger_mock.warning.assert_not_called()
 
 
 # ---------------------------------------------------------------------------
