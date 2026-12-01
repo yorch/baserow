@@ -84,7 +84,6 @@ import {
   UserTemplateBlockedNotificationType,
   UserTemplateUnblockedNotificationType,
 } from '@baserow/modules/core/notificationTypes'
-import { MoreOnboardingType } from '@baserow/modules/core/onboardingTypes'
 import { SidebarGuidedTourType } from '@baserow/modules/core/guidedTourTypes'
 import { TOTPAuthType } from '@baserow/modules/core/twoFactorAuthTypes'
 import { CloudflareTurnstileCaptchaProviderType } from '@baserow/modules/core/captchaProviderTypes'
@@ -503,8 +502,6 @@ export default defineNuxtPlugin({
       'captchaProvider',
       new CloudflareTurnstileCaptchaProviderType(context)
     )
-
-    registry.register('onboarding', new MoreOnboardingType(context))
 
     registry.register('guidedTour', new SidebarGuidedTourType(context))
   },

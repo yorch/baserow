@@ -119,7 +119,6 @@ import { useStore } from 'vuex'
 import { useNuxtApp, useRouter, useRuntimeConfig } from '#app'
 
 import { notifyIf } from '@baserow/modules/core/utils/error'
-import { captureTemplateEvent } from '@baserow/modules/core/utils/templateAnalytics'
 import { signedInUserCheck } from '@baserow/modules/core/utils/auth'
 import { useUserTemplateDownload } from '@baserow/modules/core/composables/useUserTemplateDownload'
 import {
@@ -179,7 +178,7 @@ const slots = useSlots()
 const store = useStore()
 const router = useRouter()
 const config = useRuntimeConfig()
-const { $client, $hasPermission, $i18n, $posthog, $registry } = useNuxtApp()
+const { $client, $hasPermission, $i18n, $registry } = useNuxtApp()
 const { copyLink } = useCopyLink()
 
 const moreButton = ref(null)
@@ -315,11 +314,6 @@ async function goToLogin() {
 
 async function use() {
   const template = props.template
-  const source = props.source
-  const capture = (name, properties) =>
-    source &&
-    captureTemplateEvent($posthog, name, template, { ...properties, source })
-  capture('install_clicked', { signed_in: isAuthenticated.value })
   if (!isAuthenticated.value) {
     await goToLogin()
     return
@@ -352,10 +346,6 @@ async function use() {
     if (!isSameUser()) {
       return
     }
-    capture('install_failed', {
-      stage: 'request',
-      error_code: error.handler?.code ?? 'unknown',
-    })
     notifyIf(error, 'template')
     // Another revision was made public, or the owner updated the template in
     // another tab, since it was shown. Nothing was installed.

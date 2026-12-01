@@ -1620,37 +1620,6 @@
     "failedTryAgain": "Try again",
     "failedSkip": "Skip onboarding"
   },
-  "moreStep": {
-    "title": "Tell us a bit more",
-    "how": "How did you hear about us?",
-    "howSearchEngine": "Search engine (Google/Bing)",
-    "howSocialMedia": "Social media",
-    "howOnlineAds": "Online ads",
-    "howContent": "Content (blog/newsletter/video)",
-    "howReviewSite": "Review site / marketplace",
-    "howFriend": "From a friend",
-    "howColleague": "From a colleague",
-    "howEvent": "Event or webinar",
-    "howSales": "Sales outreach",
-    "howOther": "Other",
-    "country": "Country",
-    "share": "I'm okay with sharing this with the Baserow team"
-  },
-  "teamStep": {
-    "description": "Which team are you on?",
-    "marketingTeam": "Marketing",
-    "productAndDesignTeam": "Product & Design",
-    "engineeringTeam": "Engineering",
-    "operationsTeam": "Operations",
-    "itAndSupportTeam": "IT & Support",
-    "hrAndLegalTeam": "HR & Legal",
-    "financeTeam": "Finance",
-    "creativeProductionTeam": "Creative Production",
-    "salesAndAccountManagementTeam": "Sales & Account Management",
-    "customerServiceTeam": "Customer Service",
-    "manufacturingTeam": "Manufacturing",
-    "otherPersonalTeam": "Other / Personal"
-  },
   "colorInput": {
     "default": "Default"
   },
