@@ -1,29 +1,104 @@
 name: Publish Release Images
 
+# Triggered when a git tag is pushed. The amd64 images were already built and
+# tested by the CI Pipeline (ci.yml) for the tagged commit and pushed to GHCR as
+# `<image>:ci-tested-<sha>`. This workflow builds the matching arm64 images and
+# publishes multi-arch manifests with the release tags, all on GHCR using only
+# the built-in GITHUB_TOKEN.
+#
+# Tag mapping (leading "v" is stripped):
+#   1.2.3       -> 1.2.3, 1.2, latest
+#   1.2.3-rc1   -> 1.2.3-rc1 (pre-releases never move `latest` or `1.2`)
+#   other names -> the sanitised tag name only
+
 on:
   push:
     tags:
       - "*"
 
+permissions:
+  contents: read
+
 env:
   REGISTRY: ghcr.io
-  IMAGE_REPO: ${{ github.repository }}
-  RELEASE_DOCKER_REGISTRY: ${{ secrets.RELEASE_DOCKER_REGISTRY }}
-  RELEASE_DOCKER_REPOSITORY: ${{ secrets.RELEASE_DOCKER_REPOSITORY }}
-  RELEASE_DOCKER_USERNAME: ${{ secrets.RELEASE_DOCKER_USERNAME }}
-  RELEASE_DOCKER_PASSWORD: ${{ secrets.RELEASE_DOCKER_PASSWORD }}
   CI_TESTED_TAG_SUFFIX: ci-tested-${{ github.sha }}
 
 jobs:
+  prepare:
+    name: Compute release tags and verify CI-tested images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    outputs:
+      tags: ${{ steps.tags.outputs.tags }}
+    steps:
+      - name: Lowercase image repository
+        run: echo "IMAGE_REPO=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - name: Compute release tags
+        id: tags
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          # Docker tags only allow [A-Za-z0-9_.-] and cannot start with . or -
+          VERSION="$(printf '%s' "$VERSION" | sed -e 's/[^A-Za-z0-9_.-]/-/g' -e 's/^[.-]*//')"
+          if [[ -z "$VERSION" ]]; then
+            echo "::error::Cannot derive a Docker tag from git tag '$GITHUB_REF_NAME'"
+            exit 1
+          fi
+
+          TAGS="$VERSION"
+          if [[ "$VERSION" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            TAGS="$VERSION ${BASH_REMATCH[1]}.${BASH_REMATCH[2]} latest"
+          fi
+          echo "Release tags: $TAGS"
+          echo "tags=$TAGS" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify the CI-tested amd64 images exist for this commit
+        run: |
+          missing=0
+          for image in backend web-frontend baserow cloudron; do
+            ref="${REGISTRY}/${IMAGE_REPO}/${image}:${CI_TESTED_TAG_SUFFIX}"
+            if docker buildx imagetools inspect "$ref" > /dev/null 2>&1; then
+              echo "Found $ref"
+            else
+              echo "::error::Missing $ref"
+              missing=1
+            fi
+          done
+          if [[ "$missing" == "1" ]]; then
+            echo "::error::The tagged commit ${GITHUB_SHA} has no CI-tested images. Tag a commit that went through the CI Pipeline on develop or master (or run it via workflow_dispatch on that commit first)."
+            exit 1
+          fi
+
+  # ==========================================================================
+  # backend
+  # ==========================================================================
+
   build-backend-arm64-release-image:
     name: Build backend arm64 image (GHCR)
     runs-on: ubuntu-24.04-arm
+    needs:
+      - prepare
     permissions:
       contents: read
       packages: write
     steps:
       - name: Checkout code at tag
         uses: actions/checkout@v4
+
+      - name: Lowercase image repository
+        run: echo "IMAGE_REPO=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -49,14 +124,20 @@ jobs:
           cache-to: type=inline
 
   publish-backend-release-tagged-image:
-    name: Publish backend:${{ github.ref_name }} (multi-arch)
+    name: Publish backend release tags (multi-arch)
     runs-on: ubuntu-latest
     needs:
+      - prepare
       - build-backend-arm64-release-image
     permissions:
       contents: read
-      packages: read
+      packages: write
+    env:
+      TAGS: ${{ needs.prepare.outputs.tags }}
     steps:
+      - name: Lowercase image repository
+        run: echo "IMAGE_REPO=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -67,38 +148,34 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Log in to Release Docker Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.RELEASE_DOCKER_REGISTRY }}
-          username: ${{ env.RELEASE_DOCKER_USERNAME }}
-          password: ${{ env.RELEASE_DOCKER_PASSWORD }}
-
-      - name: Create multi-arch backend:${{ github.ref_name }} in release registry
+      - name: Create multi-arch backend release tags
         run: |
-          AMD64=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/backend:${{ env.CI_TESTED_TAG_SUFFIX }}
-          ARM64=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/backend:${{ env.CI_TESTED_TAG_SUFFIX }}-arm64
-          TARGET=${{ env.RELEASE_DOCKER_REPOSITORY }}/backend:${{ github.ref_name }}
-          LATEST=${{ env.RELEASE_DOCKER_REPOSITORY }}/backend:latest
+          IMAGE="${REGISTRY}/${IMAGE_REPO}/backend"
+          AMD64="${IMAGE}:${CI_TESTED_TAG_SUFFIX}"
+          ARM64="${IMAGE}:${CI_TESTED_TAG_SUFFIX}-arm64"
+          TAG_ARGS=()
+          for tag in $TAGS; do TAG_ARGS+=(-t "${IMAGE}:${tag}"); done
+          echo "Publishing tags [$TAGS] from $AMD64 + $ARM64"
+          docker buildx imagetools create "${TAG_ARGS[@]}" "$AMD64" "$ARM64"
 
-          echo "Creating multi-arch image:"
-          echo "  $TARGET"
-          echo "  $LATEST"
-          echo "from:"
-          echo "  $AMD64"
-          echo "  $ARM64"
-
-          docker buildx imagetools create -t "$TARGET" -t "$LATEST" "$AMD64" "$ARM64"
+  # ==========================================================================
+  # web-frontend
+  # ==========================================================================
 
   build-webfrontend-arm64-release-image:
     name: Build web-frontend arm64 image (GHCR)
     runs-on: ubuntu-24.04-arm
+    needs:
+      - prepare
     permissions:
       contents: read
       packages: write
     steps:
       - name: Checkout code at tag
         uses: actions/checkout@v4
+
+      - name: Lowercase image repository
+        run: echo "IMAGE_REPO=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -124,14 +201,20 @@ jobs:
           cache-to: type=inline
 
   publish-webfrontend-release-tagged-image:
-    name: Publish web-frontend:${{ github.ref_name }} (multi-arch)
+    name: Publish web-frontend release tags (multi-arch)
     runs-on: ubuntu-latest
     needs:
+      - prepare
       - build-webfrontend-arm64-release-image
     permissions:
       contents: read
-      packages: read
+      packages: write
+    env:
+      TAGS: ${{ needs.prepare.outputs.tags }}
     steps:
+      - name: Lowercase image repository
+        run: echo "IMAGE_REPO=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -142,28 +225,19 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Log in to Release Docker Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.RELEASE_DOCKER_REGISTRY }}
-          username: ${{ env.RELEASE_DOCKER_USERNAME }}
-          password: ${{ env.RELEASE_DOCKER_PASSWORD }}
-
-      - name: Create multi-arch web-frontend:${{ github.ref_name }} in release registry
+      - name: Create multi-arch web-frontend release tags
         run: |
-          AMD64=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/web-frontend:${{ env.CI_TESTED_TAG_SUFFIX }}
-          ARM64=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/web-frontend:${{ env.CI_TESTED_TAG_SUFFIX }}-arm64
-          TARGET=${{ env.RELEASE_DOCKER_REPOSITORY }}/web-frontend:${{ github.ref_name }}
-          LATEST=${{ env.RELEASE_DOCKER_REPOSITORY }}/web-frontend:latest
+          IMAGE="${REGISTRY}/${IMAGE_REPO}/web-frontend"
+          AMD64="${IMAGE}:${CI_TESTED_TAG_SUFFIX}"
+          ARM64="${IMAGE}:${CI_TESTED_TAG_SUFFIX}-arm64"
+          TAG_ARGS=()
+          for tag in $TAGS; do TAG_ARGS+=(-t "${IMAGE}:${tag}"); done
+          echo "Publishing tags [$TAGS] from $AMD64 + $ARM64"
+          docker buildx imagetools create "${TAG_ARGS[@]}" "$AMD64" "$ARM64"
 
-          echo "Creating multi-arch image:"
-          echo "  $TARGET"
-          echo "  $LATEST"
-          echo "from:"
-          echo "  $AMD64"
-          echo "  $ARM64"
-
-          docker buildx imagetools create --debug -t "$TARGET" -t "$LATEST" "$AMD64" "$ARM64"
+  # ==========================================================================
+  # baserow (all-in-one)
+  # ==========================================================================
 
   build-all-in-one-arm64-release-image:
     name: Build baserow (all-in-one) arm64 image (GHCR)
@@ -177,6 +251,9 @@ jobs:
     steps:
       - name: Checkout code at tag
         uses: actions/checkout@v4
+
+      - name: Lowercase image repository
+        run: echo "IMAGE_REPO=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -205,14 +282,20 @@ jobs:
           cache-to: type=inline
 
   publish-all-in-one-release-tagged-image:
-    name: Publish baserow:${{ github.ref_name }} (multi-arch)
+    name: Publish baserow release tags (multi-arch)
     runs-on: ubuntu-latest
     needs:
+      - prepare
       - build-all-in-one-arm64-release-image
     permissions:
       contents: read
-      packages: read
+      packages: write
+    env:
+      TAGS: ${{ needs.prepare.outputs.tags }}
     steps:
+      - name: Lowercase image repository
+        run: echo "IMAGE_REPO=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -223,28 +306,19 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Log in to Release Docker Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.RELEASE_DOCKER_REGISTRY }}
-          username: ${{ env.RELEASE_DOCKER_USERNAME }}
-          password: ${{ env.RELEASE_DOCKER_PASSWORD }}
-
-      - name: Create multi-arch baserow:${{ github.ref_name }} in release registry
+      - name: Create multi-arch baserow release tags
         run: |
-          AMD64=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/baserow:${{ env.CI_TESTED_TAG_SUFFIX }}
-          ARM64=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/baserow:${{ env.CI_TESTED_TAG_SUFFIX }}-arm64
-          TARGET=${{ env.RELEASE_DOCKER_REPOSITORY }}/baserow:${{ github.ref_name }}
-          LATEST=${{ env.RELEASE_DOCKER_REPOSITORY }}/baserow:latest
+          IMAGE="${REGISTRY}/${IMAGE_REPO}/baserow"
+          AMD64="${IMAGE}:${CI_TESTED_TAG_SUFFIX}"
+          ARM64="${IMAGE}:${CI_TESTED_TAG_SUFFIX}-arm64"
+          TAG_ARGS=()
+          for tag in $TAGS; do TAG_ARGS+=(-t "${IMAGE}:${tag}"); done
+          echo "Publishing tags [$TAGS] from $AMD64 + $ARM64"
+          docker buildx imagetools create "${TAG_ARGS[@]}" "$AMD64" "$ARM64"
 
-          echo "Creating multi-arch image:"
-          echo "  $TARGET"
-          echo "  $LATEST"
-          echo "from:"
-          echo "  $AMD64"
-          echo "  $ARM64"
-
-          docker buildx imagetools create -t "$TARGET" -t "$LATEST" "$AMD64" "$ARM64"
+  # ==========================================================================
+  # cloudron
+  # ==========================================================================
 
   build-cloudron-arm64-release-image:
     name: Build cloudron arm64 image (GHCR)
@@ -257,6 +331,9 @@ jobs:
     steps:
       - name: Checkout code at tag
         uses: actions/checkout@v4
+
+      - name: Lowercase image repository
+        run: echo "IMAGE_REPO=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -284,14 +361,20 @@ jobs:
           cache-to: type=inline
 
   publish-cloudron-release-tagged-image:
-    name: Publish cloudron:${{ github.ref_name }} (multi-arch)
+    name: Publish cloudron release tags (multi-arch)
     runs-on: ubuntu-latest
     needs:
+      - prepare
       - build-cloudron-arm64-release-image
     permissions:
       contents: read
-      packages: read
+      packages: write
+    env:
+      TAGS: ${{ needs.prepare.outputs.tags }}
     steps:
+      - name: Lowercase image repository
+        run: echo "IMAGE_REPO=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -302,23 +385,12 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Log in to Release Docker Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.RELEASE_DOCKER_REGISTRY }}
-          username: ${{ env.RELEASE_DOCKER_USERNAME }}
-          password: ${{ env.RELEASE_DOCKER_PASSWORD }}
-
-      - name: Create multi-arch cloudron:${{ github.ref_name }} in release registry
+      - name: Create multi-arch cloudron release tags
         run: |
-          AMD64=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/cloudron:${{ env.CI_TESTED_TAG_SUFFIX }}
-          ARM64=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/cloudron:${{ env.CI_TESTED_TAG_SUFFIX }}-arm64
-          TARGET=${{ env.RELEASE_DOCKER_REPOSITORY }}/cloudron:${{ github.ref_name }}
-
-          echo "Creating multi-arch image:"
-          echo "  $TARGET"
-          echo "from:"
-          echo "  $AMD64"
-          echo "  $ARM64"
-
-          docker buildx imagetools create -t "$TARGET" "$AMD64" "$ARM64"
+          IMAGE="${REGISTRY}/${IMAGE_REPO}/cloudron"
+          AMD64="${IMAGE}:${CI_TESTED_TAG_SUFFIX}"
+          ARM64="${IMAGE}:${CI_TESTED_TAG_SUFFIX}-arm64"
+          TAG_ARGS=()
+          for tag in $TAGS; do TAG_ARGS+=(-t "${IMAGE}:${tag}"); done
+          echo "Publishing tags [$TAGS] from $AMD64 + $ARM64"
+          docker buildx imagetools create "${TAG_ARGS[@]}" "$AMD64" "$ARM64"

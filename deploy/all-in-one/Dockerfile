@@ -1,8 +1,8 @@
 ARG UID="9999"
 ARG GID="9999"
 
-ARG BACKEND_IMAGE=baserow/backend
-ARG WEBFRONTEND_IMAGE=baserow/web-frontend
+ARG BACKEND_IMAGE=ghcr.io/yorch/baserow/backend
+ARG WEBFRONTEND_IMAGE=ghcr.io/yorch/baserow/web-frontend
 ARG CADDY_VERSION=2.11.7
 # hadolint ignore=DL3006
 FROM ${BACKEND_IMAGE} AS backend_image

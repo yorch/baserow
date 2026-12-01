@@ -21,7 +21,7 @@ run it all on your own server.
   [Vue.js](https://vuejs.org/) and [PostgreSQL](https://www.postgresql.org/).
 
 ```bash
-docker run -v baserow_data:/baserow/data -p 80:80 -p 443:443 baserow/baserow:3.0.0
+docker run -v baserow_data:/baserow/data -p 80:80 -p 443:443 ghcr.io/yorch/baserow/baserow:3.0.0
 ```
 
 ## Quick Reference
@@ -58,7 +58,7 @@ docker run \
   -p 80:80 \
   -p 443:443 \
   --restart unless-stopped \
-  baserow/baserow:3.0.0
+  ghcr.io/yorch/baserow/baserow:3.0.0
 ```
 
 * Change `BASEROW_PUBLIC_URL` to `https://YOUR_DOMAIN` or `http://YOUR_IP` to enable
@@ -81,7 +81,7 @@ docker run \
 
 ## Image Feature Overview
 
-The `baserow/baserow:3.0.0` image by default runs all of Baserow's various services in
+The `ghcr.io/yorch/baserow/baserow:3.0.0` image by default runs all of Baserow's various services in
 a single container for maximum ease of use.
 
 > This image is designed for simple single server deployments or simple container
@@ -89,7 +89,7 @@ a single container for maximum ease of use.
 >
 > If you are instead looking for images which are better suited for horizontal
 > scaling (e.g. when using [K8S](./install-with-k8s.md)) then please instead use our
-> [baserow/backend and baserow/web-frontend](./install-with-docker-compose.md) images
+> [ghcr.io/yorch/baserow/backend and ghcr.io/yorch/baserow/web-frontend](./install-with-docker-compose.md) images
 > instead which deploy each Baserow service in its own container independently.
 
 A quick summary of its features are:
@@ -133,7 +133,7 @@ docker run \
   -d \
   --name baserow_version_REPLACE_WITH_NEW_VERSION \
   # YOUR STANDARD ARGS HERE
-  baserow/baserow:REPLACE_WITH_LATEST_VERSION
+  ghcr.io/yorch/baserow/baserow:REPLACE_WITH_LATEST_VERSION
 ```
 
 5. Baserow will automatically upgrade itself on startup, follow the logs to monitor it:
@@ -260,7 +260,7 @@ docker run \
   -p 80:80 \
   -p 443:443 \
   --restart unless-stopped \
-  baserow/baserow:3.0.0
+  ghcr.io/yorch/baserow/baserow:3.0.0
 ```
 
 ### Behind a reverse proxy already handling ssl
@@ -273,7 +273,7 @@ docker run \
   -v baserow_data:/baserow/data \
   -p 80:80 \
   --restart unless-stopped \
-  baserow/baserow:3.0.0
+  ghcr.io/yorch/baserow/baserow:3.0.0
 ```
 
 ### On a nonstandard HTTP port
@@ -286,7 +286,7 @@ docker run \
   -v baserow_data:/baserow/data \
   -p 3001:80 \
   --restart unless-stopped \
-  baserow/baserow:3.0.0
+  ghcr.io/yorch/baserow/baserow:3.0.0
 ```
 
 ### With an external PostgresSQL server
@@ -305,7 +305,7 @@ docker run \
   -p 80:80 \
   -p 443:443 \
   --restart unless-stopped \
-  baserow/baserow:3.0.0
+  ghcr.io/yorch/baserow/baserow:3.0.0
 ```
 
 ### With an external Redis server
@@ -326,7 +326,7 @@ docker run \
   -p 80:80 \
   -p 443:443 \
   --restart unless-stopped \
-  baserow/baserow:3.0.0
+  ghcr.io/yorch/baserow/baserow:3.0.0
 ```
 
 ### With an external email server
@@ -346,7 +346,7 @@ docker run \
   -p 80:80 \
   -p 443:443 \
   --restart unless-stopped \
-  baserow/baserow:3.0.0
+  ghcr.io/yorch/baserow/baserow:3.0.0
 ```
 
 ### With a Postgresql server running on the same host as the Baserow docker container
@@ -384,7 +384,7 @@ docker run \
   -v baserow_data:/baserow/data \
   -p 80:80 \
   -p 443:443 \
-  baserow/baserow:3.0.0
+  ghcr.io/yorch/baserow/baserow:3.0.0
 ```
 
 ### Supply secrets using files
@@ -411,7 +411,7 @@ docker run \
   -v baserow_data:/baserow/data \
   -p 80:80 \
   -p 443:443 \
-  baserow/baserow:3.0.0
+  ghcr.io/yorch/baserow/baserow:3.0.0
 ```
 
 ### Start just the embedded database
@@ -424,7 +424,7 @@ docker run -it \
   --name baserow \
   -p 5432:5432 \
   -v baserow_data:/baserow/data \
-  baserow/baserow:3.0.0 \
+  ghcr.io/yorch/baserow/baserow:3.0.0 \
   start-only-db
 # Now get the password from
 docker exec -it baserow cat /baserow/data/.pgpass
@@ -456,18 +456,18 @@ docker run -it \
   --rm \
   --name baserow \
   -v baserow_data:/baserow/data \
-  baserow/baserow:3.0.0 \
+  ghcr.io/yorch/baserow/baserow:3.0.0 \
   backend-cmd-with-db manage dbshell
 ```
 
 ## Stateless Deployment for Horizontal Scaling
 
 This image can also be configured to deploy Baserow in a horizontally scalable way.
-We recommend you first consider using our `baserow/backend` and `baserow/web-frontend`
+We recommend you first consider using our `ghcr.io/yorch/baserow/backend` and `ghcr.io/yorch/baserow/web-frontend`
 single service per container images
 on [K8S](./install-with-k8s.md)/[Helm](install-with-helm.md).
 However, if you just want to easily horizontally scale Baserow on something like
-AWS ECS or Google Cloud Run then the `baserow/baserow` can be used.
+AWS ECS or Google Cloud Run then the `ghcr.io/yorch/baserow/baserow` can be used.
 
 ### Prerequisites
 
@@ -579,19 +579,19 @@ the command below.
 
 ```bash
 # First read the help message for this command
-docker run -it --rm -v baserow_data:/baserow/data baserow/baserow:3.0.0 \
+docker run -it --rm -v baserow_data:/baserow/data ghcr.io/yorch/baserow/baserow:3.0.0 \
    backend-cmd-with-db backup --help
 
 # Stop Baserow instance
 docker stop baserow
 
 # The command below backs up Baserow to the backups folder in the baserow_data volume:
-docker run -it --rm -v baserow_data:/baserow/data baserow/baserow:3.0.0 \
+docker run -it --rm -v baserow_data:/baserow/data ghcr.io/yorch/baserow/baserow:3.0.0 \
    backend-cmd-with-db backup -f /baserow/data/backups/backup.tar.gz
 
 # Or backup to a file on your host instead run something like:
 docker run -it --rm -v baserow_data:/baserow/data -v $PWD:/baserow/host \
-   baserow/baserow:3.0.0 backend-cmd-with-db backup -f /baserow/host/backup.tar.gz
+   ghcr.io/yorch/baserow/baserow:3.0.0 backend-cmd-with-db backup -f /baserow/host/backup.tar.gz
 ```
 
 ### Restore only Baserow's Postgres Database
@@ -607,13 +607,13 @@ docker stop baserow
 docker run -it --rm \
   -v old_baserow_data_volume_containing_the_backup_tar_gz:/baserow/old_data \
   -v new_baserow_data_volume_to_restore_into:/baserow/data \
-  baserow/baserow:3.0.0 backend-cmd-with-db restore -f /baserow/old_data/backup.tar.gz
+  ghcr.io/yorch/baserow/baserow:3.0.0 backend-cmd-with-db restore -f /baserow/old_data/backup.tar.gz
 
 # Or to restore from a file on your host instead run something like:
 docker run -it --rm \
   -v baserow_data:/baserow/data -v \
   $(pwd):/baserow/host \
-  baserow/baserow:3.0.0 backend-cmd-with-db restore -f /baserow/host/backup.tar.gz
+  ghcr.io/yorch/baserow/baserow:3.0.0 backend-cmd-with-db restore -f /baserow/host/backup.tar.gz
 ```
 
 ## Running healthchecks on Baserow
@@ -664,7 +664,7 @@ docker run \
   -p 80:80 \
   -p 443:443 \
   --restart unless-stopped \
-  baserow/baserow:3.0.0
+  ghcr.io/yorch/baserow/baserow:3.0.0
 ```
 
 Or you can just store it directly in the volume at `baserow_data/env` meaning it will be
@@ -673,7 +673,7 @@ loaded whenever you mount in this data volume.
 ### Building your own image from Baserow
 
 ```dockerfile
-FROM baserow/baserow:3.0.0
+FROM ghcr.io/yorch/baserow/baserow:3.0.0
 
 # Any .sh files found in /baserow/supervisor/env/ will be sourced and loaded at startup
 # useful for storing your own environment variable overrides.
