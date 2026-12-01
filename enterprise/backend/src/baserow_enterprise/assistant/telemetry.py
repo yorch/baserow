@@ -49,7 +49,6 @@ from opentelemetry.sdk.trace.sampling import ALWAYS_ON
 from opentelemetry.trace import SpanKind
 from pydantic_ai.exceptions import ContentFilterError, ModelHTTPError
 
-from baserow.core.posthog import get_posthog_client
 from baserow_enterprise.assistant.models import AssistantChat
 
 # ---------------------------------------------------------------------------
@@ -66,15 +65,7 @@ def _uuid() -> str:
 
 
 def _posthog_capture(distinct_id: str, event: str, properties: dict, **kwargs):
-    """Send a single event to PostHog with standardised error handling."""
-
-    posthog_client = get_posthog_client()
-    try:
-        posthog_client.capture(
-            distinct_id=distinct_id, event=event, properties=properties, **kwargs
-        )
-    except Exception:
-        pass
+    """PostHog was removed from Baserow, so events are dropped."""
 
 
 # ---------------------------------------------------------------------------
@@ -474,7 +465,7 @@ def setup_instrumentation():
 
     from django.conf import settings as django_settings
 
-    posthog_enabled = getattr(django_settings, "POSTHOG_ENABLED", False)
+    posthog_enabled = False
     phoenix_url = getattr(django_settings, "BASEROW_ASSISTANT_PHOENIX_URL", "")
     if not posthog_enabled and not phoenix_url:
         return
@@ -733,11 +724,6 @@ class PosthogTracingCallback:
             properties["$ai_error"] = _error_message(exception)
             properties["$ai_error_type"] = type(exception).__name__
         self._capture_event("$ai_trace", timestamp=start_time, properties=properties)
-
-        try:
-            get_posthog_client().flush()
-        except Exception:
-            pass
 
     def _resolve_outcome(
         self,

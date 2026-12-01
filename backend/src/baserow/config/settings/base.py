@@ -1973,7 +1973,6 @@ BASEROW_PERSONAL_VIEW_LOWEST_ROLE_ALLOWED = (
 )
 
 LICENSE_AUTHORITY_CHECK_TIMEOUT_SECONDS = 10
-ADDITIONAL_INFORMATION_TIMEOUT_SECONDS = 10
 
 MAX_NUMBER_CALENDAR_DAYS = 45
 
@@ -1996,10 +1995,6 @@ PG_FULLTEXT_SEARCH_CONFIG = os.getenv("BASEROW_PG_SEARCH_CONFIG", "simple")
 PG_FULLTEXT_SEARCH_UPDATE_DATA_THROTTLE_SECONDS = float(
     os.getenv("BASEROW_PG_FULLTEXT_SEARCH_UPDATE_DATA_THROTTLE_SECONDS", 2)  # seconds
 )
-
-POSTHOG_PROJECT_API_KEY = os.getenv("POSTHOG_PROJECT_API_KEY", "")
-POSTHOG_HOST = os.getenv("POSTHOG_HOST") or None
-POSTHOG_ENABLED = bool(POSTHOG_PROJECT_API_KEY)
 
 BASEROW_BUILDER_DOMAINS = os.getenv("BASEROW_BUILDER_DOMAINS", None)
 BASEROW_BUILDER_DOMAINS = (
@@ -2037,99 +2032,6 @@ BASEROW_LAZY_LOADED_LIBRARIES = [
     "openpyxl",
     "numpy",
 ]
-
-
-SENTRY_BACKEND_DSN = os.getenv("SENTRY_BACKEND_DSN")
-SENTRY_DSN = SENTRY_BACKEND_DSN or os.getenv("SENTRY_DSN")
-
-if SENTRY_DSN:
-    import sentry_sdk
-    import sentry_sdk.integrations as _sentry_integrations
-    from loguru import logger
-    from sentry_sdk.integrations.celery import CeleryIntegration
-    from sentry_sdk.integrations.django import DjangoIntegration
-    from sentry_sdk.scrubber import DEFAULT_DENYLIST, EventScrubber
-
-    from baserow.core.sentry import before_send, redact_private_link_tokens
-    from baserow.core.sentry_transport import ConsoleSentryTransport
-
-    # Exclude integrations whose module-level imports are incompatible:
-    # - pydantic_ai: sentry-sdk patches ToolManager._call_tool which was
-    #   removed in pydantic-ai >= 1.x (now execute_tool_call)
-
-    _sentry_integrations._AUTO_ENABLING_INTEGRATIONS[:] = [
-        entry
-        for entry in _sentry_integrations._AUTO_ENABLING_INTEGRATIONS
-        if "pydantic_ai" not in entry
-    ]
-
-    SENTRY_DENYLIST = DEFAULT_DENYLIST + [
-        "username",
-        "email",
-        "name",
-        # OAuth token endpoint form fields; the denylist only matches exact keys.
-        "code",
-        "code_verifier",
-        "refresh_token",
-        "access_token",
-        TEMPLATE_PRIVATE_LINK_TOKEN_HEADER.lower(),
-        "private_link_token",
-    ]
-    sentry_transport = None
-
-    if SENTRY_DSN == "fake":
-        logger.info(
-            "[SENTRY] Using fake backend Sentry DSN, events will be logged to the "
-            "console."
-        )
-        SENTRY_DSN = "https://public@example.invalid/1"
-        sentry_transport = ConsoleSentryTransport()
-
-    # Sample rate for performance tracing (transactions), disabled when the console transport is used
-    # (fake DSN in dev) to avoid spamming transaction envelopes to the console.
-    sentry_traces_sample_rate = (
-        0 if sentry_transport else float(os.getenv("SENTRY_TRACES_SAMPLE_RATE", 0.01))
-    )
-
-    # Auto-create Sentry cron monitors for celery beat tasks. Beat dispatches tasks
-    # with sentry-monitor-* headers and workers send the check-ins, so both processes
-    # need this integration; they all load these settings. Disabled with the console
-    # transport (fake DSN in dev) to avoid spamming check-in envelopes to the console.
-    sentry_monitor_beat_tasks = not sentry_transport and str_to_bool(
-        os.getenv("SENTRY_MONITOR_BEAT_TASKS") or "true"
-    )
-    # Validate patterns here: sentry-sdk matches them unguarded on every beat
-    # dispatch, so one invalid regex would stop all periodic tasks from being sent.
-    sentry_exclude_beat_tasks = []
-    for task in (os.getenv("SENTRY_EXCLUDE_BEAT_TASKS") or "").split(","):
-        task = task.strip()
-        if not task:
-            continue
-        try:
-            re.compile(task)
-            sentry_exclude_beat_tasks.append(task)
-        except re.error:
-            logger.warning(f"[SENTRY] Ignoring invalid exclude beat task: {task}")
-
-    sentry_sdk.init(
-        dsn=SENTRY_DSN,
-        integrations=[
-            DjangoIntegration(signals_spans=False, middleware_spans=False),
-            CeleryIntegration(
-                monitor_beat_tasks=sentry_monitor_beat_tasks,
-                exclude_beat_tasks=sentry_exclude_beat_tasks,
-            ),
-        ],
-        traces_sample_rate=sentry_traces_sample_rate,
-        send_default_pii=False,
-        before_send=before_send,
-        before_send_transaction=redact_private_link_tokens,
-        event_scrubber=EventScrubber(recursive=True, denylist=SENTRY_DENYLIST),
-        environment=os.getenv("SENTRY_ENVIRONMENT", ""),
-        transport=sentry_transport,
-    )
-else:
-    BASEROW_LAZY_LOADED_LIBRARIES.append("sentry_sdk")
 
 
 def _parse_int_pairs(env_name: str, default: str) -> tuple[tuple[int, int], ...]:

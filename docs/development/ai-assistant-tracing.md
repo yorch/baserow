@@ -32,10 +32,7 @@ start — the same storage backend the team instance uses.
 | `BASEROW_ASSISTANT_PHOENIX_URL` | Phoenix base URL. Empty (default) disables the export entirely. |
 | `BASEROW_ASSISTANT_PHOENIX_API_KEY` | Only needed for auth-enabled instances (see below). Sent as `Authorization: Bearer` on trace ingest. |
 
-Phoenix export runs **alongside** PostHog LLM analytics, not instead of it:
-when both are configured the same spans feed both. Production keeps exporting
-to PostHog; pointing it additionally at the team Phoenix instance is a
-config-only change.
+Phoenix is the only supported export target for the assistant spans.
 
 ## Reading a trace
 

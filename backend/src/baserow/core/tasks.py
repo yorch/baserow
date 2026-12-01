@@ -31,10 +31,7 @@ from .trash.tasks import (
     setup_period_trash_tasks,
 )
 from .usage.tasks import run_calculate_storage
-from .user.tasks import (
-    check_pending_account_deletion,
-    share_onboarding_details_with_baserow,
-)
+from .user.tasks import check_pending_account_deletion
 from .user_templates.tasks import (
     delete_files_of_removed_user_templates,
     delete_orphaned_user_template_workspaces,
@@ -131,7 +128,6 @@ __all__ = [
     "check_pending_account_deletion",
     "delete_expired_snapshots",
     "initialize_otel",
-    "share_onboarding_details_with_baserow",
     "mark_item_viewed",
     "clean_up_stale_last_viewed_items",
     "setup_periodic_last_viewed_tasks",

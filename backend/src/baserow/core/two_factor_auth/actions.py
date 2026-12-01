@@ -22,9 +22,6 @@ class ConfigureTwoFactorAuthActionType(ActionType):
             " two-factor authentication."
         ),
     )
-    analytics_params = [
-        "user_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -71,9 +68,6 @@ class DisableTwoFactorAuthActionType(ActionType):
         _("Disable two-factor authentication"),
         _('User "%(user_email)s" (%(user_id)s) disabled two-factor authentication.'),
     )
-    analytics_params = [
-        "user_id",
-    ]
 
     @dataclasses.dataclass
     class Params:

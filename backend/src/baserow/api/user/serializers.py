@@ -555,26 +555,3 @@ class TokenBlacklistSerializer(serializers.Serializer):
 
 class DashboardSerializer(serializers.Serializer):
     workspace_invitations = UserWorkspaceInvitationSerializer(many=True)
-
-
-class ShareOnboardingDetailsWithBaserowSerializer(serializers.Serializer):
-    team = serializers.CharField(
-        help_text="The team that the user has chosen during the onboarding.",
-        required=True,
-    )
-    role = serializers.CharField(
-        help_text="The role that the user has chosen during the onboarding",
-        required=True,
-    )
-    size = serializers.CharField(
-        help_text="The company size that the user has chosen during the onboarding.",
-        required=True,
-    )
-    country = serializers.CharField(
-        help_text="The country that the user has chosen during the onboarding.",
-        required=True,
-    )
-    how = serializers.CharField(
-        help_text="How the user found Baserow.",
-        required=True,
-    )

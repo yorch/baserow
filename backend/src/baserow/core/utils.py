@@ -38,6 +38,7 @@ from django.db.models import ForeignKey, ManyToManyField, Model
 from django.db.models.fields import NOT_PROVIDED
 from django.db.transaction import get_connection
 
+from loguru import logger
 from requests.utils import guess_json_utf
 
 from baserow.contrib.database.db.schema import optional_atomic
@@ -1183,12 +1184,12 @@ def find_intermediate_order(
 
 
 def exception_capturer(e):
-    try:
-        from sentry_sdk import capture_exception
+    """
+    Logs the exception. Kept as a single place to report handled exceptions that
+    shouldn't break the caller.
+    """
 
-        capture_exception(e)
-    except ImportError:
-        pass
+    logger.opt(exception=e).error("Handled exception: {}", e)
 
 
 def transaction_on_commit_if_not_already(func):

@@ -25,12 +25,6 @@ class SubmitAbuseReportActionType(ActionType):
             "(%(resource_id)s) was reported for abuse by %(reporter_email)s"
         ),
     )
-    analytics_params = [
-        "resource_type",
-        "resource_id",
-        "workspace_id",
-        "abuse_report_id",
-    ]
 
     @dataclasses.dataclass
     class Params:

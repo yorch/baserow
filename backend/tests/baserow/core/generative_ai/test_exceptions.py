@@ -12,7 +12,7 @@ from baserow.core.generative_ai.exceptions import (
     get_user_friendly_error_message,
     is_provider_fault,
 )
-from baserow.test_utils.sentry import (
+from baserow.test_utils.provider_errors import (
     make_openai_connection_error,
     make_openai_error,
     make_openai_stream_error,

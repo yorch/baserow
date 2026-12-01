@@ -27,10 +27,6 @@ class ImportDatabaseFromAirtableActionType(ActionType):
         ),
         WORKSPACE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "installed_application_id",
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:

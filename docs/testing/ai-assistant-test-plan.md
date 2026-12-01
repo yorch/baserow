@@ -106,20 +106,7 @@ Test that the agent retains multi-turn context:
 Also test a longer conversation (3+ turns) to verify the compaction doesn't
 lose essential context.
 
-### 6. Manual: Telemetry / PostHog traces
-
-Requires PostHog configured (`POSTHOG_PROJECT_API_KEY`, `POSTHOG_HOST` etc.):
-
-1. Send a few messages exercising different tools
-2. Go to PostHog > LLM Analytics > Traces
-3. Verify:
-   - Each conversation turn appears as a `$ai_trace`
-   - Tool calls appear as `$ai_span` children
-   - LLM generations appear as `$ai_generation` with model name, token counts,
-     latency
-   - Input/output content is captured (not empty)
-
-### 7. Manual: Knowledge base (search_user_docs)
+### 6. Manual: Knowledge base (search_user_docs)
 
 Requires an embeddings server and synced KB (look at [ai-assistant.md](../installation/ai-assistant.md) for more info). Verify:
 
@@ -130,7 +117,7 @@ Requires an embeddings server and synced KB (look at [ai-assistant.md](../instal
 - Ask a question about the agent's own tools (e.g. "What tools do you have?")
   -> agent should NOT search docs, should answer from its own knowledge
 
-### 8. Manual: Do vs. Describe
+### 7. Manual: Do vs. Describe
 
 Verify the agent acts rather than describes:
 
@@ -140,13 +127,13 @@ Verify the agent acts rather than describes:
   tools available for this meta-question) or search docs
 - After creating something, the agent should navigate to it to show the result
 
-### 9. Manual: Cancellation
+### 8. Manual: Cancellation
 
 1. Send a long-running request (e.g. "Create a table with 10 fields")
 2. Click cancel mid-execution
 3. Verify the stream stops cleanly without error toasts
 
-### 10. Manual: Error handling
+### 9. Manual: Error handling
 
 - Misconfigure the LLM API key and try to chat -> should show a clear error,
   not a stack trace

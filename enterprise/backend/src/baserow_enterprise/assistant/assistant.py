@@ -37,13 +37,7 @@ from baserow.core.chat_runs.constants import (
 )
 from baserow.core.chat_runs.models import ChatRunStatus
 from baserow.core.chat_runs.types import ChatRunOutcome
-from baserow.core.generative_ai.exceptions import (
-    ignore_provider_faults_in_sentry,
-    is_provider_fault,
-)
 from baserow.core.models import Workspace
-from baserow.core.sentry import was_sent_to_sentry
-from baserow.core.utils import exception_capturer
 from baserow_enterprise.assistant.action_memory import get_verified_tool_outcomes
 from baserow_enterprise.assistant.agents import main_agent, title_agent
 from baserow_enterprise.assistant.deps import (
@@ -457,10 +451,7 @@ class Assistant:
         """
 
         try:
-            with (
-                ignore_provider_faults_in_sentry(),
-                capture_run_messages() as run_messages,
-            ):
+            with capture_run_messages() as run_messages:
                 self._agent_messages = run_messages
                 try:
                     with self._telemetry.trace(
@@ -503,10 +494,6 @@ class Assistant:
                 self._chat.id,
                 type(exc).__name__,
             )
-            # Loguru logs don't reach Sentry. The AI client integration of Sentry
-            # may already have sent the provider's error.
-            if not is_provider_fault(exc) and not was_sent_to_sentry(exc):
-                exception_capturer(exc)
             queue.put_nowait(exc)
         finally:
             queue.put_nowait(None)
@@ -873,8 +860,7 @@ class BackgroundAssistant(Assistant):
         """
 
         try:
-            with ignore_provider_faults_in_sentry():
-                title = await self._generate_chat_title(prompt)
+            title = await self._generate_chat_title(prompt)
         except Exception as exc:
             logger.warning(
                 "Could not generate title for chat {} ({})",

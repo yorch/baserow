@@ -28,7 +28,6 @@ class CreateAgentTriggerActionType(ActionType):
             "(%(agent_id)s)."
         ),
     )
-    analytics_params = ["agent_id", "trigger_type"]
 
     @dataclass
     class Params:
@@ -118,7 +117,6 @@ class UpdateAgentTriggerActionType(ActionType):
         _("Update agent trigger"),
         _("Trigger (%(trigger_id)s) updated in agent (%(agent_id)s)."),
     )
-    analytics_params = ["agent_id", "trigger_type", "changed_fields"]
 
     @dataclass
     class Params:
@@ -226,7 +224,6 @@ class DeleteAgentTriggerActionType(ActionType):
         _("Delete agent trigger"),
         _("Trigger (%(trigger_id)s) deleted in agent (%(agent_id)s)."),
     )
-    analytics_params = ["agent_id", "trigger_type"]
 
     @dataclass
     class Params:
