@@ -1,7 +1,7 @@
 # Baserow's Standalone Backend Image
 
 This image runs only the Baserow Backend service and is intended for use by advanced 
-users. Please instead use the `baserow/baserow` image if you want a simpler setup.
+users. Please instead use the `ghcr.io/yorch/baserow/baserow` image if you want a simpler setup.
 
 Please see our [Install using Standalone Images](https://baserow.io/docs/installation/install-using-standalone-images)
 guide for more details.

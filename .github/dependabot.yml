@@ -26,3 +26,26 @@ updates:
     directory: "/backend"
     schedule:
       interval: "monthly"
+
+  # =============================================================================
+  # GitHub Actions
+  # =============================================================================
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+
+  # =============================================================================
+  # Docker base images
+  # =============================================================================
+
+  - package-ecosystem: "docker"
+    directories:
+      - "/backend"
+      - "/web-frontend"
+      - "/deploy/all-in-one"
+      - "/deploy/cloudron"
+      - "/deploy/render"
+    schedule:
+      interval: "monthly"

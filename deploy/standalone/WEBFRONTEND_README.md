@@ -1,7 +1,7 @@
 # Baserow's Standalone Webfrontend Image
 
 This image runs only the Baserow Web-frontend service and is intended for use by 
-advanced users. Please instead use the `baserow/baserow` image if you want a simpler \
+advanced users. Please instead use the `ghcr.io/yorch/baserow/baserow` image if you want a simpler \
 setup.
 
 Please see our [Install using Standalone Images](https://baserow.io/docs/installation/install-using-standalone-images)

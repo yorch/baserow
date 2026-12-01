@@ -1,110 +1,58 @@
 # GitHub Workflows
 
-## Database Team PR Automation
+This fork builds, tests and publishes Docker images entirely on GitHub, using only
+the built-in `GITHUB_TOKEN` (no Docker Hub, no extra secrets). Images are pushed to
+the GitHub Container Registry (GHCR) as `ghcr.io/<owner>/<repo>/<image>` (lowercase),
+for example `ghcr.io/yorch/baserow/backend`.
 
-**File:** `database-projects-pr-workflow.yml`
+Published images: `backend`, `web-frontend`, `baserow` (all-in-one) and `cloudron`.
+Intermediate CI images (`backend_dev`, `web-frontend_dev`) are pushed under the same
+path.
 
-This workflow automatically updates the Database Team's GitHub Project board based on PR events.
+## `ci.yml` - CI Pipeline
 
-### How it works
+Runs on pushes to `develop` and `master`, on pull requests and on manual dispatch.
 
-The workflow triggers on PR events (opened, review requested, review submitted, merged, etc.) and automatically:
+- Builds the backend and web-frontend CI images, then runs linting, backend, frontend,
+  Zapier, MJML, helm and end-to-end tests (jobs are skipped by path filtering when
+  unrelated to the change). `CI Status` is the single required status check.
+- Pull requests from forks never push to GHCR; their CI images are passed between jobs
+  as workflow artifacts.
+- On pushes to `develop`/`master` (and manual dispatch), once tests pass, it builds the
+  production images and pushes them as `<image>:ci-tested-<commit sha>`.
+- On pushes to `develop` it additionally tags the tested images as
+  `<image>:develop-latest`.
 
-1. **Checks domain labels** - Only processes PRs with labels starting with `database 🗄`
-2. **Adds PR to project** - Ensures the PR is added to the Database Team project board
-3. **Updates Status field** - Sets the PR status based on its state:
-   - `In Progress` - PR is a draft
-   - `In Review` - PR is ready for review
-   - `Done` - PR has been merged
-4. **Updates Review Status field** - Sets the review status based on review state:
-   - `Awaiting` - Set when:
-     - PR switches from draft to ready for review
-     - There are pending review requests
-     - A reviewer who requested changes has been re-requested for review
-     - No reviewers have been requested yet and no approvals exist
-   - `Feedback` - Changes have been requested by a reviewer
-   - `Merge` - No pending review requests and at least one approval exists
-5. **Updates linked issues** - Also updates the Status field (not Review Status) of any issues linked to the PR. This assumes a 1:1 relation between PRs and issues.
+Optional (non blocking) checks can be configured with the `OPTIONAL_CHECKS` repository
+variable (comma separated job names).
 
-### State transitions
+## `publish-release-images.yml` - Publish Release Images
 
-```
-Draft PR opened/converted to draft
-  → Status: In Progress
-  → Review Status: (cleared)
+Runs when a git tag is pushed. It requires that the tagged commit already went through
+`ci.yml` (so that `<image>:ci-tested-<sha>` exists) and fails early with a clear message
+otherwise. It then builds the arm64 variants on `ubuntu-24.04-arm` runners and creates
+multi-arch (amd64 + arm64) manifests.
 
-PR ready for review / review requested
-  → Status: In Review
-  → Review Status: Awaiting
+Tag mapping (a leading `v` is stripped):
 
-Changes requested
-  → Status: In Review
-  → Review Status: Feedback
+| Git tag     | Image tags               |
+| ----------- | ------------------------ |
+| `1.2.3`     | `1.2.3`, `1.2`, `latest` |
+| `v1.2.3`    | `1.2.3`, `1.2`, `latest` |
+| `1.2.3-rc1` | `1.2.3-rc1` only         |
 
-Changes requested reviewer re-requested for review
-  → Status: In Review
-  → Review Status: Awaiting
+## `daily-backend-tests.yml`, `run-backend-tests.yml`, `build-backend-ci-image.yml`
 
-PR approved
-  → Status: In Review
-  → Review Status: Merge
+Reusable building blocks: `build-backend-ci-image.yml` builds the backend CI image,
+`run-backend-tests.yml` runs the sharded backend test suite, and
+`daily-backend-tests.yml` runs it nightly (including tests marked as once-per-day).
 
-PR merged
-  → Status: Done
-  → Review Status: (cleared)
-```
+## Repository settings
 
-### Configuration
-
-The workflow uses these environment variables (defined at the top of the file):
-
-| Variable | Description |
-|----------|-------------|
-| `PROJECT_NUMBER` | The GitHub Project number (currently `3`) |
-| `DOMAIN_LABELS` | Labels that trigger the workflow (`domain::database`, `domain::core`) |
-| `STATUS_FIELD_NAME` | Name of the Status field in the project |
-| `REVIEW_STATUS_FIELD_NAME` | Name of the Review Status field in the project |
-
-### Requirements
-
-- A GitHub token with project write permissions stored as `DATABASE_PROJECT_WORKFLOW_TOKEN` secret
-- The project must have `Status` and `Review Status` single-select fields with the expected options
-
-### Manual trigger
-
-You can manually trigger the workflow for a specific PR using the "Run workflow" button in the Actions tab, providing the PR number.
-
----
-
-## Database Team Issue Automation
-
-**File:** `database-projects-issues-workflow.yml`
-
-This workflow automatically adds new issues to the Database Team's GitHub Project board.
-
-### How it works
-
-The workflow triggers when an issue is opened or labeled, and:
-
-1. **Checks domain labels** - Only processes issues with labels starting with `domain::database` or `domain::core`
-2. **Checks if already in project** - Skips if the issue is already on the project board
-3. **Adds issue to project** - Adds the issue to the Database Team project board
-4. **Sets Status to Todo** - Sets the initial status to `Todo`
-
-### Configuration
-
-| Variable | Description |
-|----------|-------------|
-| `PROJECT_NUMBER` | The GitHub Project number (currently `3`) |
-| `DOMAIN_LABELS` | Labels that trigger the workflow (`domain::database`, `domain::core`) |
-| `STATUS_FIELD_NAME` | Name of the Status field in the project |
-| `STATUS_TODO` | The initial status value for new issues (`Todo`) |
-
-### Requirements
-
-- A GitHub token with project write permissions stored as `DATABASE_PROJECT_WORKFLOW_TOKEN` secret
-- The project must have a `Status` single-select field with a `Todo` option
-
-### Manual trigger
-
-You can manually trigger the workflow for a specific issue using the "Run workflow" button in the Actions tab, providing the issue number.
+- Settings > Actions > General > Workflow permissions: "Read and write permissions"
+  is recommended, although the workflows request `packages: write` explicitly where
+  needed.
+- GHCR packages are private by default after the first publish. Make each package
+  public (Package settings > Change visibility) to pull without logging in, and make
+  sure each package is linked to the repository / grants it Actions write access so
+  `GITHUB_TOKEN` can push to it.
