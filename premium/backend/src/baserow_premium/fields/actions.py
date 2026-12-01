@@ -20,7 +20,6 @@ class GenerateFormulaWithAIActionType(ActionType):
         _('Generate formula with AI using "%(ai_type)s" and "%(ai_model)s"'),
         TABLE_ACTION_CONTEXT,
     )
-    analytics_params = ["table_id", "database_id", "ai_type", "ai_model"]
 
     @dataclasses.dataclass
     class Params:

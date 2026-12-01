@@ -24,7 +24,6 @@ class UpdateAgentParticipationRuleActionType(ActionType):
         _("Update agent permission"),
         _('Agent "%(agent_name)s" (%(agent_id)s): "%(capability)s" set to "%(role)s"'),
     )
-    analytics_params = ["agent_id", "capability", "role"]
 
     @dataclass
     class Params:

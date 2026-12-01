@@ -28,7 +28,6 @@ class CreateIdentityActionType(ActionType):
         ),
         WORKSPACE_ACTION_CONTEXT,
     )
-    analytics_params = ["workspace_id", "identity_id", "role_uid"]
 
     @dataclasses.dataclass
     class Params:
@@ -79,7 +78,6 @@ class CreateScopedIdentityActionType(ActionType):
         ),
         WORKSPACE_ACTION_CONTEXT,
     )
-    analytics_params = ["workspace_id", "identity_id"]
 
     @dataclasses.dataclass
     class Params:
@@ -128,12 +126,6 @@ class UpdateIdentityActionType(ActionType):
         ),
         WORKSPACE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "workspace_id",
-        "identity_id",
-        "role_uid",
-        "original_role_uid",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -188,7 +180,6 @@ class DeleteIdentityActionType(ActionType):
         _('Identity "%(identity_name)s" (%(identity_id)s) deleted'),
         WORKSPACE_ACTION_CONTEXT,
     )
-    analytics_params = ["workspace_id", "identity_id"]
 
     @dataclasses.dataclass
     class Params:

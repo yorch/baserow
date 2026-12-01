@@ -34,11 +34,6 @@ class CreateUserTemplateActionType(ActionType):
         ),
         WORKSPACE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "template_id",
-        "workspace_id",
-        "application_ids",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -138,13 +133,6 @@ class UpdateUserTemplateActionType(ActionType):
         _("Update template"),
         _('Template "%(template_name)s" (%(template_id)s) updated'),
     )
-    analytics_params = [
-        "template_id",
-        "revision_id",
-        "version",
-        "workspace_id",
-        "application_ids",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -289,7 +277,6 @@ class DeleteUserTemplateActionType(ActionType):
         _("Delete template"),
         _('Template "%(template_name)s" (%(template_id)s) deleted'),
     )
-    analytics_params = ["template_id", "owner_id"]
 
     @dataclasses.dataclass
     class Params:
@@ -339,7 +326,6 @@ class UpdateUserTemplateVisibilityActionType(ActionType):
             "and their name"
         ),
     )
-    analytics_params = ["template_id", "revision_id", "make_public", "state"]
 
     @dataclasses.dataclass
     class Params:
@@ -432,7 +418,6 @@ class ApproveUserTemplateAdminActionType(ActionType):
             "revision %(revision_id)s"
         ),
     )
-    analytics_params = ["template_id", "revision_id", "owner_id"]
 
     @dataclasses.dataclass
     class Params:
@@ -515,7 +500,6 @@ class RejectUserTemplateAdminActionType(ActionType):
             '%(revision_id)s and taken out of the listing: "%(reason)s"'
         ),
     )
-    analytics_params = ["template_id", "revision_id", "owner_id", "unlisted"]
 
     @dataclasses.dataclass
     class Params:
@@ -590,7 +574,6 @@ class BlockUserTemplateAdminActionType(ActionType):
         _("Admin blocked template"),
         _('Template "%(template_name)s" (%(template_id)s) blocked: "%(reason)s"'),
     )
-    analytics_params = ["template_id", "owner_id"]
 
     @dataclasses.dataclass
     class Params:
@@ -681,7 +664,6 @@ class UnblockUserTemplateAdminActionType(ActionType):
             "with revision %(listed_revision_id)s"
         ),
     )
-    analytics_params = ["template_id", "owner_id", "state"]
 
     @dataclasses.dataclass
     class Params:
@@ -746,7 +728,6 @@ class UpdateUserTemplatePrivateLinkActionType(ActionType):
         _("Change template private link"),
         _('Template "%(template_name)s" (%(template_id)s) private link created'),
     )
-    analytics_params = ["template_id", "enabled"]
 
     @dataclasses.dataclass
     class Params:
@@ -802,7 +783,6 @@ class RotateUserTemplatePrivateLinkActionType(ActionType):
         _("Regenerate template private link"),
         _('Template "%(template_name)s" (%(template_id)s) private link regenerated'),
     )
-    analytics_params = ["template_id"]
 
     @dataclasses.dataclass
     class Params:

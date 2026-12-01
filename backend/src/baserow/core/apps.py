@@ -706,9 +706,6 @@ class CoreConfig(AppConfig):
         generative_ai_model_type_registry.register(OllamaGenerativeAIModelType())
         generative_ai_model_type_registry.register(OpenRouterGenerativeAIModelType())
 
-        # Must import the Posthog signal, otherwise it won't work.
-        import baserow.core.posthog  # noqa: F403, F401
-
         self._setup_health_checks()
 
         # Clear the key after migration so we will trigger a new template sync.
@@ -727,11 +724,6 @@ class CoreConfig(AppConfig):
 
         if settings.CACHALOT_ENABLED:
             pre_migrate.connect(lambda *a, **kw: clear_cachalot_cache(), sender=self)
-
-        if settings.SENTRY_DSN:
-            from baserow.core.sentry import patch_user_model_str
-
-            patch_user_model_str()
 
         import baserow.core.identities.receivers  # noqa: F401
         import baserow.core.last_viewed.receivers  # noqa: F401

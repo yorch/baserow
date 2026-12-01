@@ -29,15 +29,6 @@ class UpdateFieldPermissionsActionType(UndoableActionType):
         ),
         TABLE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "database_id",
-        "table_id",
-        "field_id",
-        "role",
-        "allow_in_forms",
-        "original_role",
-        "original_allow_in_forms",
-    ]
 
     @dataclasses.dataclass
     class Params:

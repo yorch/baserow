@@ -1,11 +1,8 @@
 import dataclasses
 
 from django.contrib.auth.models import AbstractUser
-from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 
-from baserow.api.sessions import get_untrusted_client_session_id
-from baserow.core import posthog
 from baserow.core.action.registries import ActionType, ActionTypeDescription
 from baserow.core.action.scopes import (
     WORKSPACE_ACTION_CONTEXT,
@@ -13,7 +10,6 @@ from baserow.core.action.scopes import (
 )
 from baserow.core.models import Workspace
 
-from . import oauth_client_properties
 from .handler import MCPEndpointHandler
 from .models import MCPEndpoint
 from .registries import mcp_tool_registry
@@ -28,10 +24,6 @@ class CreateMCPEndpointActionType(ActionType):
         ),
         WORKSPACE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "endpoint_id",
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -68,10 +60,6 @@ class UpdateMCPEndpointActionType(ActionType):
         ),
         WORKSPACE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "endpoint_id",
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -114,11 +102,6 @@ class UpdateMCPEndpointToolsActionType(ActionType):
         _('The tools of "%(endpoint_name)s" (%(endpoint_id)s) changed'),
         WORKSPACE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "endpoint_id",
-        "workspace_id",
-        "tool_count",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -165,10 +148,6 @@ class DeleteMCPEndpointActionType(ActionType):
         _('The MCP Endpoint "%(endpoint_name)s" (%(endpoint_id)s) has been deleted'),
         WORKSPACE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "endpoint_id",
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -205,20 +184,7 @@ class DeleteMCPEndpointActionType(ActionType):
         return WorkspaceActionScopeType.value(workspace_id)
 
 
-class OAuthClientAnalyticsMixin:
-    """Adds the OAuth app's name and CIMD host to the action's PostHog event."""
-
-    @classmethod
-    def get_analytics_properties(cls, action_params: dict) -> dict:
-        return {
-            **super().get_analytics_properties(action_params),
-            **oauth_client_properties(
-                action_params["client_id"], action_params["client_name"]
-            ),
-        }
-
-
-class ConnectMCPOAuthClientActionType(OAuthClientAnalyticsMixin, ActionType):
+class ConnectMCPOAuthClientActionType(ActionType):
     type = "connect_mcp_oauth_client"
     description = ActionTypeDescription(
         _("Connect app to MCP"),
@@ -227,13 +193,6 @@ class ConnectMCPOAuthClientActionType(OAuthClientAnalyticsMixin, ActionType):
         ),
         WORKSPACE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "endpoint_id",
-        "workspace_id",
-    ]
-    # Sent from `do` once the consent commits: it runs inside the consent
-    # transaction, which rolls back if no code is issued.
-    capture_analytics_event = False
 
     @dataclasses.dataclass
     class Params:
@@ -269,14 +228,6 @@ class ConnectMCPOAuthClientActionType(OAuthClientAnalyticsMixin, ActionType):
             not created,
         )
         cls.register_action(user, params, cls.scope(workspace.id), workspace)
-
-        properties = cls.get_analytics_properties(dataclasses.asdict(params))
-        session = get_untrusted_client_session_id(user)
-        transaction.on_commit(
-            lambda: posthog.capture_user_event(
-                user, cls.type, properties, workspace=workspace, session=session
-            )
-        )
         return endpoint
 
     @classmethod
@@ -284,17 +235,13 @@ class ConnectMCPOAuthClientActionType(OAuthClientAnalyticsMixin, ActionType):
         return WorkspaceActionScopeType.value(workspace_id)
 
 
-class DisconnectMCPOAuthClientActionType(OAuthClientAnalyticsMixin, ActionType):
+class DisconnectMCPOAuthClientActionType(ActionType):
     type = "disconnect_mcp_oauth_client"
     description = ActionTypeDescription(
         _("Disconnect app from MCP"),
         _('"%(client_name)s" was disconnected from the MCP server'),
         WORKSPACE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "endpoint_id",
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:

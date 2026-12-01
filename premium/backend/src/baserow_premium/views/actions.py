@@ -27,11 +27,6 @@ class RotateCalendarIcalSlugActionType(UndoableActionType):
         _("View changed public ICal feed slug URL"),
         VIEW_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "view_id",
-        "table_id",
-        "database_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
