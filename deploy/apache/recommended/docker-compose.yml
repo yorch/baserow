@@ -8,7 +8,7 @@ services:
       - '80:80'
     depends_on: [baserow]
   baserow:
-    image: baserow/baserow:develop-latest
+    image: ${BASEROW_IMAGE_REGISTRY:-ghcr.io/yorch/baserow}/baserow:develop-latest
     environment:
       # Apache is configured to use the docker network to reach this Baserow service.
       # No need to use BASEROW_EXTRA_ALLOWED_HOSTS if your Apache can access your
