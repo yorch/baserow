@@ -1,0 +1,42 @@
+{
+  "adminType": {
+    "auditLog": "Audit log"
+  },
+  "fieldPermissions": {
+    "contextItem": "Field permissions",
+    "title": "Permissions of {name}",
+    "description": "Choose who is allowed to change the values of this field.",
+    "roleLabel": "Who can edit",
+    "roleEditor": "Editors and up",
+    "roleBuilder": "Builders and up",
+    "roleAdmin": "Admins only",
+    "roleCustom": "Specific members",
+    "roleNobody": "Nobody",
+    "allowInForms": "Allow this field to be filled in through forms",
+    "save": "Save"
+  },
+  "auditLog": {
+    "menuItem": "Audit log",
+    "title": "Audit log",
+    "export": "Export to CSV",
+    "exportTitle": "Export the audit log",
+    "exportSeparator": "Column separator",
+    "exportHeader": "First row is a header",
+    "exportStart": "Export",
+    "exportDownload": "Download",
+    "exportFailed": "The export failed.",
+    "exportCancelled": "The export was cancelled.",
+    "filterActionType": "Action type",
+    "filterFrom": "From",
+    "filterTo": "To",
+    "empty": "No entries match the filters.",
+    "columnUser": "User",
+    "columnType": "Type",
+    "columnDescription": "Description",
+    "columnWorkspace": "Workspace",
+    "columnTimestamp": "Timestamp",
+    "columnIp": "IP address",
+    "previous": "Previous",
+    "next": "Next"
+  }
+}

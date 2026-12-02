@@ -733,6 +733,19 @@ def test_get_permissions(data_fixture):
             },
         },
         {
+            "name": "write_field_values",
+            "permissions": {
+                "database.table.field.write_values": {
+                    "default": True,
+                    "exceptions": [],
+                },
+                "database.table.field.submit_anonymous_values": {
+                    "default": True,
+                    "exceptions": [],
+                },
+            },
+        },
+        {
             "name": "basic",
             "permissions": {
                 "admin_only_operations": [
@@ -767,6 +780,9 @@ def test_get_permissions(data_fixture):
                     "workspace.update_automatic_snapshot_schedule",
                     "application.read_automatic_snapshot_schedule",
                     "application.update_automatic_snapshot_schedule",
+                    "database.table.field.update_permissions",
+                    "database.table.field.read_permissions",
+                    "workspace.list_audit_log_entries",
                 ],
                 "is_admin": True,
             },
@@ -900,6 +916,19 @@ def test_get_permissions(data_fixture):
             },
         },
         {
+            "name": "write_field_values",
+            "permissions": {
+                "database.table.field.write_values": {
+                    "default": True,
+                    "exceptions": [],
+                },
+                "database.table.field.submit_anonymous_values": {
+                    "default": True,
+                    "exceptions": [],
+                },
+            },
+        },
+        {
             "name": "basic",
             "permissions": {
                 "admin_only_operations": [
@@ -934,6 +963,9 @@ def test_get_permissions(data_fixture):
                     "workspace.update_automatic_snapshot_schedule",
                     "application.read_automatic_snapshot_schedule",
                     "application.update_automatic_snapshot_schedule",
+                    "database.table.field.update_permissions",
+                    "database.table.field.read_permissions",
+                    "workspace.list_audit_log_entries",
                 ],
                 "is_admin": True,
             },
@@ -1067,6 +1099,19 @@ def test_get_permissions(data_fixture):
             },
         },
         {
+            "name": "write_field_values",
+            "permissions": {
+                "database.table.field.write_values": {
+                    "default": True,
+                    "exceptions": [],
+                },
+                "database.table.field.submit_anonymous_values": {
+                    "default": True,
+                    "exceptions": [],
+                },
+            },
+        },
+        {
             "name": "basic",
             "permissions": {
                 "admin_only_operations": [
@@ -1101,6 +1146,9 @@ def test_get_permissions(data_fixture):
                     "workspace.update_automatic_snapshot_schedule",
                     "application.read_automatic_snapshot_schedule",
                     "application.update_automatic_snapshot_schedule",
+                    "database.table.field.update_permissions",
+                    "database.table.field.read_permissions",
+                    "workspace.list_audit_log_entries",
                 ],
                 "is_admin": False,
             },
