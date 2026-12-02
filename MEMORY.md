@@ -127,3 +127,16 @@ Historical context and design decisions for this fork. Keep this updated.
   `inject('getRowPosition')`.
 - Kanban/calendar views are Options API (they reuse the `viewDecoration` and `viewHelpers` mixins); every other new
   component uses `<script setup>`. The timeline bars are positioned in UTC (forced timezones are not applied yet).
+
+### data_sync_types: Jira/GitHub/GitLab/HubSpot/local table, PostgreSQL two-way, periodic sync (2026-12-02)
+
+- App `baserow.contrib.data_sync_types` (in `BASEROW_BUILT_IN_PLUGINS`) and Nuxt module `web-frontend/modules/data_sync_types`.
+  Periodic interval API: `/api/data-sync/{id}/periodic-interval/` (GET/PATCH, `when` optional, PATCH resets the failure count).
+- Core hooks: `DataSyncType.before_enable(workspace=None)`, `rows_deleted(task_context, serialized_rows, data_sync)` on the
+  strategy, and `prepare_values` is now also applied in `update_data_sync_table`.
+- The PostgreSQL type is overridden (`TwoWayPostgreSQLDataSyncType`, strategy `realtime_push`); the frontend unregisters the core
+  `postgresql` type and registers a subclass returning `getTwoWayDataSyncStrategy() === 'realtime_push'`.
+- GitHub sync skips pull requests; HubSpot raises `SyncError` (never `StopIteration`). Secrets are never serialized or exported.
+- Frontend: shared `DataSyncFieldsForm` (secret fields are `undefined` while updating until protected edit is enabled), icons reuse
+  the core `baserow-icon-jira/gitlab/hubspot` and `iconoir-github`. The periodic page converts local time to UTC for `when`.
+- Env vars: `BASEROW_ENTERPRISE_PERIODIC_DATA_SYNC_CHECK_INTERVAL_MINUTES`, `BASEROW_ENTERPRISE_MAX_PERIODIC_DATA_SYNC_CONSECUTIVE_ERRORS`.
