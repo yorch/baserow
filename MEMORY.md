@@ -127,3 +127,9 @@ Historical context and design decisions for this fork. Keep this updated.
   `inject('getRowPosition')`.
 - Kanban/calendar views are Options API (they reuse the `viewDecoration` and `viewHelpers` mixins); every other new
   component uses `<script setup>`. The timeline bars are positioned in UTC (forced timezones are not applied yet).
+
+### workspace_automation and date_dependency (2026-12-02)
+
+- App `baserow.contrib.workspace_automation` (in `BASEROW_BUILT_IN_PLUGINS`) and Nuxt module `modules/workspace_automation`: automatic snapshot schedules (API `/api/automatic-snapshots/`, hooks via `getSnapshotModalComponents` and `getWorkspaceSnapshotSettingsComponents`) and the admin data scanner (API `/api/admin/data-scanner/`, admin type `data-scanner`). Env var names keep the `ENTERPRISE` prefix. The four snapshot operations are admin-only (appended in `ready()`).
+- Scanner regex matching runs in the database; the tsquery prefilter is only used for whole-word patterns, and `_` counts as a word character. A `list_table` scan excludes its own source table.
+- App `baserow.contrib.date_dependency` (in `INSTALLED_APPS`) and module `modules/date_dependency`: field rule type `date_dependency`, only end-to-start connections in calendar days (advanced settings are not exposed). Rescheduling uses a recursive CTE for the edges plus a Python DFS; neighbours' `field_rules_are_valid` is only refreshed on their own edits or a full recalculation. Core field rule handlers now call `collector.add_starting_rows` on row updates.

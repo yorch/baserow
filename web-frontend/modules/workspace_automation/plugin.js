@@ -1,6 +1,10 @@
 import { defineNuxtPlugin } from '#app'
 import { WorkspaceAutomationPlugin } from '@baserow/modules/workspace_automation/plugins'
-import { AutomaticSnapshotFailedNotificationType } from '@baserow/modules/workspace_automation/notificationTypes'
+import { DataScannerAdminType } from '@baserow/modules/workspace_automation/adminTypes'
+import {
+  AutomaticSnapshotFailedNotificationType,
+  DataScanNewResultsNotificationType,
+} from '@baserow/modules/workspace_automation/notificationTypes'
 
 export default defineNuxtPlugin({
   name: 'workspace_automation',
@@ -14,5 +18,10 @@ export default defineNuxtPlugin({
       'notification',
       new AutomaticSnapshotFailedNotificationType(context)
     )
+    $registry.register(
+      'notification',
+      new DataScanNewResultsNotificationType(context)
+    )
+    $registry.register('admin', new DataScannerAdminType(context))
   },
 })

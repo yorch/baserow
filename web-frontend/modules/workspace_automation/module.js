@@ -1,5 +1,11 @@
 import { existsSync } from 'node:fs'
-import { defineNuxtModule, addPlugin, createResolver } from 'nuxt/kit'
+import {
+  defineNuxtModule,
+  addPlugin,
+  createResolver,
+  extendPages,
+} from 'nuxt/kit'
+import { routes } from './routes'
 import { locales } from '../../config/locales.js'
 
 export default defineNuxtModule({
@@ -11,6 +17,10 @@ export default defineNuxtModule({
     const { resolve } = createResolver(import.meta.url)
 
     addPlugin({ src: resolve('./plugin.js') })
+
+    extendPages((pages) => {
+      pages.push(...routes)
+    })
 
     nuxt.hook('i18n:registerModule', (register) => {
       register({
