@@ -25,7 +25,7 @@ openssl rand -base64 32
 ```
 
 Set the same value on every Baserow service: backend, Celery workers, Celery beat and
-any container you use to run management commands. With the `baserow/baserow` image you
+any container you use to run management commands. With the `ghcr.io/yorch/baserow/baserow` image you
 can also set `BASEROW_ENCRYPTION_KEY_FILE`. The image doesn't generate this key for you,
 because containers that don't share a volume would each generate a different one.
 
@@ -37,7 +37,7 @@ servers, and an editor has to enter the credentials or sign in again.
 
 - When you restore, start Baserow with the `BASEROW_ENCRYPTION_KEY` (or, when it isn't
   set, the `SECRET_KEY`) that was in use when the backup was taken.
-- The `baserow/baserow` image stores a generated `SECRET_KEY` in `/baserow/data/.secret`.
+- The `ghcr.io/yorch/baserow/baserow` image stores a generated `SECRET_KEY` in `/baserow/data/.secret`.
   Restoring only the database into a new data volume generates a new `.secret`, so copy
   the old `.secret` into the new volume, or pass the old value as `SECRET_KEY`, before
   starting Baserow.
@@ -52,7 +52,7 @@ servers, and an editor has to enter the credentials or sign in again.
 ```bash
 # docker compose
 docker compose run --rm backend manage reencrypt_secrets --check
-# baserow/baserow image
+# ghcr.io/yorch/baserow/baserow image
 docker exec baserow ./baserow.sh backend-cmd manage reencrypt_secrets --check
 ```
 

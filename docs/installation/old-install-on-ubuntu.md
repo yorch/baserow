@@ -95,7 +95,7 @@ $ sudo -i
 # Clone the baserow project
 $ mkdir /baserow
 $ cd /baserow
-$ git clone --branch master https://github.com/baserow/baserow.git
+$ git clone --branch develop https://github.com/yorch/baserow.git
 ```
 
 The password used for the `baserow` user does not have to be the same as the one used
@@ -134,8 +134,6 @@ $ source env/bin/activate
 
 # Install backend dependencies through pip
 $ pip3 install -e ./baserow/backend
-# Install the premium plugin
-$ pip3 install -e ./baserow/premium/backend
 
 # Deactivate the virtual environment
 $ deactivate
@@ -358,7 +356,6 @@ $ git pull
 $ cd /baserow
 $ source env/bin/activate
 $ pip3 install -e ./baserow/backend
-$ pip3 install -e ./baserow/premium/backend
 $ export DJANGO_SETTINGS_MODULE='baserow.config.settings.base'
 $ export DATABASE_PASSWORD='yourpassword'
 $ export DATABASE_HOST='localhost'
@@ -380,7 +377,6 @@ $ cd /baserow
 $ git pull
 $ source backend/env/bin/activate
 $ pip3 install -e ./backend
-$ pip3 install -e ./premium/backend
 $ export DJANGO_SETTINGS_MODULE='baserow.config.settings.base'
 $ export DATABASE_PASSWORD='yourpassword'
 $ export DATABASE_HOST='localhost'

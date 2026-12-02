@@ -11,7 +11,7 @@ Baserow consists of two main components:
    backend and is made in [NuxtJS](https://nuxtjs.org/) and
    [Vue.js](https://vuejs.org/). It communicates to the backend via the REST API.
    
-![server_diagram](https://raw.githubusercontent.com/baserow/baserow/refs/heads/master/docs/assets/diagrams/server-architecture.png "Server Architecture")
+![server_diagram](https://raw.githubusercontent.com/baserow/baserow/refs/heads/develop/docs/assets/diagrams/server-architecture.png "Server Architecture")
 
 ## Backend
 
@@ -129,7 +129,7 @@ are accepted.
   enable connecting to the SMTP server via TLS.
 * `EMAIL_SMPT_USE_TLS` (default ``): `EMAIL_SMTP_USE_TLS` from above was initially
   wrongly spelled as `EMAIL_SMPT_USE_TLS`. This issue has since been addressed in 
-  [#247](https://gitlab.com/baserow/baserow/-/merge_requests/247). However, 
+  [#247](https://github.com/yorch/baserow/merge_requests/247). However, 
   `EMAIL_SMPT_USE_TLS` is still supported for those who might still be using it in
   their environment. It's highly recommended you use the correct var name if working
   with the latest version as this support might be removed in the future.

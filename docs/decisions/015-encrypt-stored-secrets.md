@@ -4,7 +4,7 @@
 | ------------ | ---------------------------------------------- |
 | Status       | Proposed                                       |
 | Date         | 2026-11-13                                     |
-| Issue        | https://github.com/baserow/baserow/issues/6259 |
+| Issue        | https://github.com/yorch/baserow/issues/6259 |
 | Author       | Al Amin (@alamin-br)                           |
 | Contributors | Davide Silvestri (@silvestrid)                 |
 

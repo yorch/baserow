@@ -4,7 +4,7 @@
 | ------------ | ---------------------------------------------- |
 | Status       | Accepted                                       |
 | Date         | 2026-07-22                                     |
-| Issue        | https://github.com/baserow/baserow/issues/1722 |
+| Issue        | https://github.com/yorch/baserow/issues/1722 |
 | Author       | Al Amin (@alamin-br)                           |
 | Contributors | Davide (@silvestrid), Jérémie (@jrmi)          |
 

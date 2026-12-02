@@ -28,7 +28,7 @@ that has nothing to say.
 | ------------ | ------------------------------------------ |
 | Status       | Proposed                                   |
 | Date         | YYYY-MM-DD                                 |
-| Issue        | https://github.com/baserow/baserow/issues/ |
+| Issue        | https://github.com/yorch/baserow/issues/ |
 | Author       | Name (@github-handle)                      |
 | Contributors | Name (@github-handle)                      |
 

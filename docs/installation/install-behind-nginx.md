@@ -3,9 +3,9 @@
 If you have an [Nginx server](https://www.nginx.com/) this guide will explain how to
 configure it to pass requests through to Baserow.
 
-We strongly recommend you use our `baserow/baserow:3.0.0` image or the example
+We strongly recommend you use our `ghcr.io/yorch/baserow/baserow:3.0.0` image or the example
 `docker-compose.yml` files (excluding the `.no-caddy.yml` variant) provided in
-our [git repository](https://github.com/baserow/baserow/tree/master/deploy/nginx/).
+our [git repository](https://github.com/yorch/baserow/tree/develop/deploy/nginx/).
 
 These come with a pre-configured, simple and lightweight Caddy http server which 
 simplifies your life by:
@@ -18,21 +18,21 @@ simplifies your life by:
 > If you do not want to use our embedded Caddy service behind your Nginx then
 > make sure you are using one of the two following deployment methods: 
 >
-> * Your own container setup with our single service `baserow/backend:3.0.0`
-    and `baserow/web-frontend:3.0.0` images.
-> * Or our `docker-compose.no-caddy.yml` example file in our [git repository](https://github.com/baserow/baserow/tree/master/deploy/nginx/).
+> * Your own container setup with our single service `ghcr.io/yorch/baserow/backend:3.0.0`
+    and `ghcr.io/yorch/baserow/web-frontend:3.0.0` images.
+> * Or our `docker-compose.no-caddy.yml` example file in our [git repository](https://github.com/yorch/baserow/tree/develop/deploy/nginx/).
 > 
 > Then you should use **Option 2: Without our embedded Caddy** section instead.
 
 ## Option 1: With our embedded Caddy
 
 > You can find a Dockerized working example of using Nginx with Baserow in our git repo in
-> the [deploy/nginx/recommended](https://github.com/baserow/baserow/tree/master/deploy/nginx/)
+> the [deploy/nginx/recommended](https://github.com/yorch/baserow/tree/develop/deploy/nginx/)
 > folder.
 
 Follow this option if you are using:
 
-* The all-in-one Baserow image `baserow/baserow:3.0.0`
+* The all-in-one Baserow image `ghcr.io/yorch/baserow/baserow:3.0.0`
 * Any of the example compose files found in the root of our git
   repository `docker-compose.yml`/`docker-compose.all-in-one.yml`
 
@@ -107,12 +107,12 @@ You should now be able to access Baserow on you configured subdomain.
 ## Option 2: Without our embedded Caddy
 
 > You can find a Dockerized working example of using Nginx with Baserow in our git repo in
-> the [deploy/nginx/no-caddy](https://github.com/baserow/baserow/tree/master/deploy/nginx/)
+> the [deploy/nginx/no-caddy](https://github.com/yorch/baserow/tree/develop/deploy/nginx/)
 > folder.
 
 Follow this option if you are using:
 
-* Our standalone `baserow/backend:3.0.0` and `baserow/web-frontend:3.0.0` images with
+* Our standalone `ghcr.io/yorch/baserow/backend:3.0.0` and `ghcr.io/yorch/baserow/web-frontend:3.0.0` images with
   your own container orchestrator.
 * Or the `docker-compose.no-caddy.yml` example docker compose file in the root of our
   git repository.
@@ -131,7 +131,7 @@ but you might have to run different commands.
 You need to ensure user uploaded files are accessible in a folder for Nginx to serve. In
 the rest of the guide we will use the example `/var/web` folder for this purpose.
 
-If you are using the `baserow/backend:3.0.0` image then you can do this by adding
+If you are using the `ghcr.io/yorch/baserow/backend:3.0.0` image then you can do this by adding
 `-v /var/web:/baserow/data/media` to your normal `docker run` command used to launch the
 Baserow backend.
 

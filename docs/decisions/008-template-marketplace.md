@@ -4,7 +4,7 @@
 | ------ | ---------------------------------------------- |
 | Status | Accepted                                       |
 | Date   | 2026-10-01                                     |
-| Issue  | https://github.com/baserow/baserow/issues/1446 |
+| Issue  | https://github.com/yorch/baserow/issues/1446 |
 | Author | Przemyslaw Kukulski (@DimmuR)                  |
 
 ## Problem and scope
