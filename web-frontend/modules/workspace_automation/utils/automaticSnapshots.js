@@ -31,7 +31,7 @@ export const OPERATIONS = {
  * The intervals that can be chosen. "Every N minutes" only exists when the minimum
  * time between two runs is shorter than an hour.
  */
-export function getAllowedIntervals(minIntervalMinutes) {
+export function listPermittedIntervals(minIntervalMinutes) {
   return INTERVALS.filter((interval) => {
     if (interval === 'MINUTE') {
       return minIntervalMinutes < 60
@@ -76,9 +76,9 @@ export function getDefaultValues(minIntervalMinutes = 60, now = moment()) {
   const timezone = moment.tz.guess() || 'UTC'
   const local = now.clone().tz(timezone)
   return {
-    interval: getAllowedIntervals(minIntervalMinutes).includes('DAY')
+    interval: listPermittedIntervals(minIntervalMinutes).includes('DAY')
       ? 'DAY'
-      : getAllowedIntervals(minIntervalMinutes)[0],
+      : listPermittedIntervals(minIntervalMinutes)[0],
     timezone,
     time: formatTime(local.hour(), local.minute()),
     everyMinutes: getMinimumMinutes(minIntervalMinutes),
@@ -161,7 +161,7 @@ export function buildPayload(values) {
  * A human readable summary of a schedule.
  * @param t the translate function.
  */
-export function describeSchedule(t, schedule) {
+export function formatSchedule(t, schedule) {
   const time = formatTime(schedule.hour, schedule.minute)
   switch (schedule.interval) {
     case 'MINUTE':

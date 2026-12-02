@@ -12,7 +12,7 @@ import {
   ViewerRoleType,
 } from '@baserow/modules/rbac/roleTypes'
 import { filterRoles } from '@baserow/modules/rbac/utils/roles'
-import { getTeamSubjectKey } from '@baserow/modules/rbac/utils/teamSubjects'
+import { teamSubjectKey } from '@baserow/modules/rbac/utils/teamSubjects'
 import {
   appendRoleAssignments,
   getNextPageSize,
@@ -193,7 +193,7 @@ describe('filterRoles', () => {
 describe('utils', () => {
   test('builds the key of a subject', () => {
     expect(
-      getTeamSubjectKey({ subject_type: 'auth.User', subject_id: 4 })
+      teamSubjectKey({ subject_type: 'auth.User', subject_id: 4 })
     ).toBe('auth.User:4')
   })
 

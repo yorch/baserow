@@ -123,7 +123,7 @@ import PaginatedDropdown from '@baserow/modules/core/components/PaginatedDropdow
 import {
   WEEKDAYS,
   buildPayload,
-  getAllowedIntervals,
+  listPermittedIntervals,
   getDefaultValues,
   getMinimumMinutes,
   validateValues,
@@ -148,7 +148,7 @@ const values = reactive(
 const errors = ref({})
 const weekdays = WEEKDAYS
 
-const intervals = computed(() => getAllowedIntervals(props.minIntervalMinutes))
+const intervals = computed(() => listPermittedIntervals(props.minIntervalMinutes))
 const minimumMinutes = computed(() =>
   getMinimumMinutes(props.minIntervalMinutes)
 )

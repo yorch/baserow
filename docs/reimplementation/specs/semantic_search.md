@@ -37,7 +37,7 @@ Base URL = `BASEROW_EMBEDDINGS_API_URL`.
 - `GET /health` -> `{"status":"healthy"}`.
 - Client behaviour (core `baserow.core.embeddings`, already exists): batches by
   `BASEROW_EMBEDDINGS_TEXTS_PER_REQUEST` (default 8, clamp 1..256) and by 1 MiB body size; any
-  httpx/JSON/shape error -> `EmbeddingsServiceError("The embeddings service is unavailable.")`
+  httpx/JSON/shape error -> `EmbeddingsServiceError([msg: error: embeddings service unavailable])`
   (URL never leaked); count mismatch or too-many-dims -> error; shorter vectors zero-padded to
   `DEFAULT_EMBEDDING_DIMENSIONS` = 768 (pgvector column is 768 wide). `get_embedder(timeout)`,
   default 5 s; indexing uses 60 s.
@@ -238,7 +238,7 @@ Rules:
   (same 400 code as above). (No license check.)
 - Dispatch: resolve fields to search (chosen, else all enabled in table, excluding `incompatible`
   ones); none -> `ServiceImproperlyConfiguredDispatchException` ("The table has no fields with
-  semantic search enabled." / "None of the selected fields has semantic search enabled anymore." /
+  semantic search enabled." / [msg: error: no selected field is searchable anymore] /
   "The fields with semantic search can't be searched right now, because their values aren't text
   anymore."). Build queryset from view/filters/permissions like list rows; if an adhoc "only record
   id" is set restrict to it. Empty/blank query -> empty results. Result window: offset/count from
@@ -263,7 +263,7 @@ Rules:
   `semantic_search`, description "Search the table for the rows that match the meaning of what you
   look for, also when they use other words. Phrase the query in natural language, as a short
   description of what you look for, rather than as keywords."; one required string input `query`
-  ("What to look for, in natural language.") wired to `search_query` via the tool-input formula;
+  ([msg: help text: natural-language search query]) wired to `search_query` via the tool-input formula;
   preview values `{table, search_query, max_results}`; tool result = results best-first, truncated
   to `ACTION_MAX_RESULT_CHARACTERS` (first overflowing row is cut using `fit_values`, flag
   `"truncated": true`, rest dropped); configuration error `search_field_ids: "unavailable"` when no
@@ -312,12 +312,12 @@ restores through the same extension. Action history: standard field update.
   commit `field/SET_ITEM_VALUES` `{id: field_id, values: {semantic_search_status}}`.
 - Service type (registry `service`) `LocalBaserowSemanticSearchServiceType` extends the core
   `LocalBaserowListRowsServiceType`: type `local_baserow_semantic_search`, name "Semantic search",
-  description "Finds the rows that best match the meaning of a search query.", icon
+  description [msg: description: finds rows whose meaning best matches a query], icon
   `iconoir-search`, order 25, no adhoc header (results are relevance-ordered), row schema under
   `row` (default collection fields use `current_record.row`; prepareValuePath maps field id to
   title under `row`; record name = primary field value), max result limit = `service.max_results`,
-  error "Missing search query property" if `search_query` has no formula, `isAvailable()` from the
-  settings, deactivated reason "Semantic search isn't configured on this instance".
+  error [msg: error: search query property missing] if `search_query` has no formula, `isAvailable()` from the
+  settings, deactivated reason [msg: error: semantic search not configured on this instance].
 - Form `LocalBaserowSemanticSearchServiceForm`: table selector, then ServiceRefinementForms with a
   leading "Search" tab (filter-only refinement) containing settings component
   `LocalBaserowSemanticSearchSettings`; values: table_id, view_id, search_all_fields,
@@ -328,25 +328,25 @@ restores through the same extension. Action history: standard field update.
   searchable field, multi-select dropdown of searchable fields, multi-select of returned fields,
   number inputs max results and min similarity.
 - Automation node type (registry `automationNode`) `local_baserow_semantic_search` (order 5.5, data
-  type array, label template "Semantic search in {tableName}").
+  type array, label template [msg: title: semantic search in a named table]).
 - Agent tool presentation type `local_baserow_semantic_search` (offered in setup) with labels.
 - i18n (English, enterprise `locales/en.json`, keep one-level nesting):
   serviceType.{localBaserowSemanticSearch "Semantic search", localBaserowSemanticSearchDescription,
-  semanticSearchUnavailable "Semantic search isn't configured on this instance", errorSearchQueryMissing
-  "Missing search query property"}; nodeType.localBaserowSemanticSearchLabel "Semantic search in
+  semanticSearchUnavailable [msg: error: semantic search not configured on this instance], errorSearchQueryMissing
+  [msg: error: search query property missing]}; nodeType.localBaserowSemanticSearchLabel "Semantic search in
   {tableName}"; semanticSearchFieldSetting.{label "Semantic search", description "Makes it possible to
   find rows by the meaning of this field's values, also when they don't contain the exact words. Can
   be used in the semantic search action.", unavailable "Semantic search requires pgvector and an
   embeddings service to be configured on this instance.", incompatible "Semantic search isn't
   supported for this field type.", indexing "Indexing values for semantic search...", statusError
-  "The values couldn't be indexed because the embeddings service failed. It's retried automatically.",
+  [msg: notice: values not indexed because embeddings failed; retried automatically],
   statusUnavailable "Indexing is paused because semantic search isn't configured on this instance
   anymore.", statusIncompatible "Indexing is paused because this field's value isn't text anymore,
   for example because a field it uses was deleted. It continues automatically when the value is text
   again."}; localBaserowSemanticSearchForm.{fields "Fields to search in", fieldsPlaceholder "All fields
-  with semantic search", fieldsHelper "Leave empty to search every field with semantic search.",
-  searchFieldsGone "None of the chosen fields can be searched anymore. Pick the fields to search in.",
-  noFieldsTitle "No field in this table can be searched by meaning yet", noFields "In the table, open
+  with semantic search", fieldsHelper [msg: help text: blank means every semantic-search field is searched],
+  searchFieldsGone [msg: warning: none of the chosen searchable fields remain; pick new ones],
+  noFieldsTitle [msg: empty state: no field can be searched by meaning], noFields "In the table, open
   a text field's settings, go to Advanced and switch on Semantic search. Its rows can be searched once
   indexing finishes.", searchQuery "Search query", searchQueryHelper "Rows are ranked by how close
   their meaning is to this text.", searchQueryTooltip "The score of a result mostly depends on how

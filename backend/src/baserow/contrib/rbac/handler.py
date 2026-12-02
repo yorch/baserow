@@ -282,7 +282,7 @@ class RoleAssignmentHandler:
         is_workspace_scope = isinstance(scope, Workspace)
 
         if subject_type.has_direct_workspace_roles and is_workspace_scope:
-            return self._set_direct_workspace_role(
+            return self._store_workspace_role(
                 subject, workspace, role, send_signals
             )
 
@@ -312,7 +312,7 @@ class RoleAssignmentHandler:
         scope = scope if scope is not None else workspace
         subject_type = subject_type_registry.get_by_model(subject)
         if subject_type.has_direct_workspace_roles and isinstance(scope, Workspace):
-            self._set_direct_workspace_role(subject, workspace, None, send_signals)
+            self._store_workspace_role(subject, workspace, None, send_signals)
             return None
 
         assignments = list(
@@ -336,7 +336,7 @@ class RoleAssignmentHandler:
             )
         return None
 
-    def _set_direct_workspace_role(
+    def _store_workspace_role(
         self, subject, workspace, role: Optional[CachedRole], send_signals: bool
     ) -> RoleAssignment:
         subject_type = subject_type_registry.get_by_model(subject)

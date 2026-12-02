@@ -18,7 +18,7 @@ enterprise graph element reuse of Chart). Core pieces already in MIT core are na
    pie/doughnut for pie widgets) and a **colour**.
 3. The widget renders the dispatched data with Chart.js (bar, line, pie, doughnut; mixed bar+line allowed).
 4. Dashboards can be shared publicly (core feature, already exists, incl. optional password). The owner can
-   toggle **"Hide Baserow logo on shared dashboard"**; when hidden, the public dashboard and its password page don't
+   toggle **[msg: setting label: hide the Baserow logo on shared dashboards]**; when hidden, the public dashboard and its password page don't
    show the Baserow logo.
 5. Published builder (application builder) apps show a "Made with Baserow" badge (with a "Report abuse" link); in the
    rebuild the badge is not shown when the "no branding" capability is on, which is always -> see section 2.9.
@@ -121,8 +121,8 @@ Behaviour:
 - **Delete**: widget deleted (trash) and its data source deleted (`after_delete`).
 - **Update** (`after_update`) when `series_config` supplied: reconcile with existing configs by `series_id`:
   - each `series_id` must belong to the widget's data source service (`service_aggregation_series`), else
-    `WidgetImproperlyConfigured("The series id cannot be used with the widget.")`
-  - duplicates in the request -> `WidgetImproperlyConfigured("The series id cannot be repeated in the configuration.")`
+    `WidgetImproperlyConfigured([msg: error: series id unusable with this widget])`
+  - duplicates in the request -> `WidgetImproperlyConfigured([msg: error: series id repeated])`
     (also on DB IntegrityError)
   - existing entries are updated (chart type; colour only if key given - otherwise colour kept), unknown ones created
     (type defaults to the widget's `default_series_chart_type`, colour from request or null); configs whose series is
@@ -137,7 +137,7 @@ Behaviour:
   (so data sources are imported before widgets) and each `series_id` via `id_mapping["service_aggregation_series"]`
   (filled when the service is imported - see 2.4); configs are bulk-created.
 
-### 2.4 Service type `local_baserow_grouped_aggregate_rows` ("Group and summarize rows")
+### 2.4 Service type `local_baserow_grouped_aggregate_rows` ([msg: label: group and summarize rows])
 
 Class `LocalBaserowGroupedAggregateRowsUserServiceType`, integration type `local_baserow`, `dispatch_types=[DATA]`,
 a list-type service (`ListServiceTypeMixin`), filterable (same filters/`filter_type`/search as other table services).
@@ -310,12 +310,12 @@ Components: `ChartWidget.vue` (view), `ChartWidgetSettings.vue` / `PieChartWidge
   dashed lines (class names `chart__no-data*`). Non-responsive with a ResizeObserver on the container resizing the
   chart. Defaults: legend bottom/start with circle point style; tooltip dark bg `#202128`; bars top-rounded radius 4,
   colour `#5190ef`; x tick labels truncated with an ellipsis based on available width (min 4, max 25 chars); pie legends
-  with several datasets are labelled "<label> - <dataset label>".
+  with several datasets are labelled [msg: label combining a series label and a dataset label].
 - **`dashboard/chartData.js::getDashboardChartData({dataSource, dataSourceData, seriesConfig, $registry, $t})`** builds
   the Chart.js data from dispatch results:
   - no results -> `{datasets: []}`.
   - dataset `type` = lower-cased `series_chart_type` of the series config (default `bar`); dataset `label` =
-    "<field display name> (<aggregation name>)"; values from each result row (human result name, fallback technical key).
+    [msg: label combining field name and aggregation name]; values from each result row (human result name, fallback technical key).
   - with group by: labels = per row group value formatted: `OTHER_VALUES` -> "Other"; null/undefined/empty-for-grouping ->
     "Empty"; `chartFieldFormatting` type if registered; link row / multiple collaborators -> record name; booleans ->
     "true"/"false"; otherwise value. If the row has no group value (group by row id) use the primary field.
@@ -339,7 +339,7 @@ Components: `ChartWidget.vue` (view), `ChartWidgetSettings.vue` / `PieChartWidge
   data-source changes -> `dashboardApplication/updateDataSource` (errors via `notifyIf(error,'dashboard')`; on failure the form resets).
   Changing the widget's chart type must restyle series (set each series_config type) - see tools in 4.
 - `LocalBaserowGroupedAggregateRowsServiceType` frontend: type `local_baserow_grouped_aggregate_rows`, name
-  "Group and summarize rows", icon `iconoir-stats-report`, returns list, no pagination, id property `id` (string),
+  [msg: label: group and summarize rows], icon `iconoir-stats-report`, returns list, no pagination, id property `id` (string),
   `getRecordNameFromId` maps `OTHER_VALUES` (optionally with " (n)") to "Other", `getResultPropertyName` maps technical
   property names to result keys via schema metadata, error messages: table not selected, no series, incomplete series,
   trashed field, filter in error. `beforeUpdate`: when table changes clear filters/series/group bys/sorts. Order 40.
@@ -349,7 +349,7 @@ Core `dashboardApplication` store (modules/dashboard) already holds widgets/data
 carry `series_config`. Public dashboards use the same components with `storePrefix`. No new stores.
 
 ### 3.5 Share option component
-`components/dashboard/PremiumDashboardShareOptions.vue`: a small switch labelled "Hide Baserow logo on shared dashboard"
+`components/dashboard/PremiumDashboardShareOptions.vue`: a small switch labelled [msg: setting label: hide the Baserow logo on shared dashboards]
 (with the Baserow icon) bound to `!dashboard.show_logo`; on toggle it optimistically emits `update-dashboard
 {show_logo: !checked}` and calls `PATCH /dashboard/{id}/premium/` (`services/dashboard.js`); on error rolls back and
 `notifyIf(error,'application')`. **[GATE-REMOVE]** lock icon, disabled state, "deactivated" tooltip and paid-features
@@ -357,7 +357,7 @@ modal. Rendered inside core `ShareDashboardLink.vue` (core already handles `show
 Core already hides the logo on `PublicDashboard.vue` / `publicDashboardAuth.vue`.
 
 ### 3.6 i18n (English only)
-premium `en.json`: `premiumDashboardShareOptions.hideLogo` = "Hide Baserow logo on shared dashboard";
+premium `en.json`: `premiumDashboardShareOptions.hideLogo` = [msg: setting label: hide the Baserow logo on shared dashboards];
 `chart`: true="true", false="false", other="Other", empty="Empty";
 `groupedAggregateRowsDataSourceForm`: series="Series", addSeries="Add series", data="Data", sourceFieldLabel="Source",
 viewFieldLabel="View", notSelected="Not selected";
@@ -370,13 +370,13 @@ groupedByField="Grouped by {field}", bucketLimit="Maximum buckets", bucketLimitH
 empty to use the server maximum ({max}).", modeLabel="Group multiple selections", completeSelection="Complete
 selection", eachOption="Each selected option";
 `aggregationSortByForm`: sortByFieldLabel="Sort by", none="None", ascending="Ascending", descending="Descending";
-`serviceType`: localBaserowGroupedAggregateRows="Group and summarize rows", localBaserowGroupedAggregateRowsDescription=
-"Bundle the rows of a Baserow table into groups and compute summaries for each.", errorNoAggregationSeriesDefined="No summary series defined.",
-errorIncompleteAggregationSeries="Some of the summary series are not fully configured.", errorTrashedAggregationField="At least one
+`serviceType`: localBaserowGroupedAggregateRows=[msg: label: group and summarize rows], localBaserowGroupedAggregateRowsDescription=
+[msg: description: groups rows of a table and computes summaries per group], errorNoAggregationSeriesDefined=[msg: error: no summary series defined],
+errorIncompleteAggregationSeries=[msg: error: some summary series are not fully configured], errorTrashedAggregationField="At least one
 configured field has been trashed.";
-`chartWidget`: name="Chart", bar="Bar chart", barDescription="Compares values as bars", line="Line chart",
-lineDescription="Shows how values change as a line"; `pieChartWidget`: name="Pie chart", pie="Pie chart",
-pieDescription="Shows each value's share of the whole", doughnut="Doughnut chart", doughnutDescription="A pie chart
+`chartWidget`: name="Chart", bar="Bar chart", barDescription=[msg: description: compares values as bars], line="Line chart",
+lineDescription=[msg: description: shows value changes as a line]; `pieChartWidget`: name="Pie chart", pie="Pie chart",
+pieDescription=[msg: description: shows each value's share of the whole], doughnut="Doughnut chart", doughnutDescription="A pie chart
 with a hole in the middle". (These two groups were in the enterprise locale file originally; put them with premium.)
 Existing `serviceType.errorNoTableSelected`, `errorFilterInError` are core keys.
 
@@ -406,7 +406,7 @@ feature only needs to add two `WidgetToolType`s, registered in `widget_tool_type
   `default_series_chart_type` and then re-sync `series_config` with restyle (all series take the new type);
   changing series also re-syncs `series_config` (new series get a config). Aggregations are validated against the
   service's aggregation registry (`aggregation_registry` attribute on the service type): an unfitting aggregation
-  returns a message "<agg> can't be used on field '<name>'. Use one of: <sorted fitting list>."
+  returns a message [msg: error: aggregation unsupported on the named field; lists the aggregations that do fit (sorted)]
 - `get_widget_data` for charts returns `{results: [...]}` as the dispatch gives (numbers as strings), with
   `configured:false, problem` when improperly configured.
 MCP parity operations expected: list/create/update/delete bar, line, pie, doughnut charts; read their data; change series,
@@ -419,7 +419,7 @@ original; add `update_dashboard` option `show_logo` if MCP parity is desired (co
 - Series max default 3; buckets max default 10 (incl. "Other"); group-by max 1.
 - Duplicate series pair rejected; empty series allowed while editing; dispatch rejects incomplete series.
 - Trashed series/group-by fields: serializer `trashed:true`; dispatch raises configured-error; frontend shows
-  "A field used in this configuration is in the trash."
+  [msg: error: a field used by this configuration is trashed]
 - Deleting a field removes series/group-by/sort rows (FK CASCADE); series_config rows cascade from series.
 - series_color: 3/6/8 digit hex, null allowed. Unknown `series_chart_type` for the widget type -> 400 `ERROR_REQUEST_BODY_VALIDATION`.
 - `series_config` with a `series_id` of another data source -> `WidgetImproperlyConfigured` (core maps to its widget error code).

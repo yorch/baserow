@@ -69,7 +69,7 @@ import AutomaticSnapshotsService from '@baserow/modules/workspace_automation/ser
 import {
   OPERATIONS,
   buildPayload,
-  describeSchedule,
+  formatSchedule,
   getDefaultValues,
 } from '@baserow/modules/workspace_automation/utils/automaticSnapshots'
 import { notifyIf } from '@baserow/modules/core/utils/error'
@@ -110,11 +110,11 @@ const stateText = computed(() => {
     workspace_default: workspaceDefault,
   } = overview.value
   if (state === 'own_schedule') {
-    return describeSchedule(t, schedule)
+    return formatSchedule(t, schedule)
   }
   if (state === 'workspace_default') {
     return t('automaticSnapshots.followsDefault', {
-      schedule: describeSchedule(t, workspaceDefault),
+      schedule: formatSchedule(t, workspaceDefault),
     })
   }
   return t('automaticSnapshots.off')

@@ -37,7 +37,7 @@ const errorCodeOf = (error) => error?.response?.data?.error
  * @param {string} slug The slug of the public chat.
  * @returns {object} The state of the page and its actions.
  */
-export function usePublicAgentChat(slug) {
+export function useVisitorChat(slug) {
   const { $client } = useNuxtApp()
   const service = PublicAgentChatService($client)
   const storageKey = `${STORAGE_PREFIX}${slug}`

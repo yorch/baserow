@@ -18,7 +18,7 @@ core *table exporter registry*, so a user can export a grid view (or a whole tab
 Stories: a workspace member opens the export modal on a grid view, picks a type, sets options
 (charset, include row id / primary field, header, group files by row), the job runs async, the UI polls
 progress and offers a download link. An anonymous visitor of a publicly shared view whose owner enabled
-"Allow export on shared view" can also export (all four types) without any account.
+[msg: setting label: permit exporting from a shared view] can also export (all four types) without any account.
 NOTE: original gated all four behind the PREMIUM licence (backend `before_job_create` + frontend
 `isDeactivated`). In the rebuild nothing is gated: drop the license check and the frontend deactivated
 state / paid-features modal entirely.
@@ -179,7 +179,7 @@ Exporter exceptions mark the job failed with error text. Action `ExportTableActi
 - Exemption: `view_is_publicly_exportable(user, view)` is true only when `user is None` and
   `view.allow_public_export` and `view.public`. Then no workspace permission check is done (core
   handler) and (original) no licence check. The view field `allow_public_export` (migration 0180) already
-  exists in core; the toggle "Allow export on shared view" is in the share-view UI. Public export lets
+  exists in core; the toggle [msg: setting label: permit exporting from a shared view] is in the share-view UI. Public export lets
   anonymous users run any of the four types.
 - Authenticated flow gating the original did: licence check in `PremiumTableExporter.before_job_create`
   -> remove.
@@ -212,17 +212,17 @@ Task hard time limit 61 min. No websocket events (client polls job endpoint). Tr
     checkbox `include_row_id` (default true) label "Include row ID", checkbox `include_primary_field`
     (default true) label "Include primary field" (labels reuse core keys `exportTableForm.includeRowId`,
     `exportTableForm.includePrimaryField`).
-  - TableExcelExporter: checkbox `excel_include_header` (default true) "Include field names as header",
+  - TableExcelExporter: checkbox `excel_include_header` (default true) [msg: checkbox label: include field names as a header],
     plus include_row_id / include_primary_field (both default true). No charset.
-  - TableFileExporter: checkbox `organize_files` (default **false**) "Group files by row id".
+  - TableFileExporter: checkbox `organize_files` (default **false**) [msg: label: group files by row id].
 - Core modal (`ExportTableModal`, `ExportTableForm`, `ExporterTypeChoice(s)`) already lists registered
   exporters, shows progress bar, polls job, triggers download; public-view page uses the public endpoints
   (page store `page/view/public`).
 - i18n (premium `locales/en.json`): `premium.exporterType.json` "Export to JSON", `.xml` "Export to XML",
   `.excel` "Export to Excel", `.file` "Export files"; `tableJSONExporter.encoding` "Encoding";
   `tableXMLExporter.encoding` "Encoding"; `tableExcelExporter.includeHeader` "Include field names as
-  header"; `tableFileExporter.organizeFiles` "Group files by row id"; share-view `allowPublicExportLabel`
-  "Allow export on shared view" and `publicViewExport.export` "Export" (already in core/other locale, check).
+  header"; `tableFileExporter.organizeFiles` [msg: label: group files by row id]; share-view `allowPublicExportLabel`
+  [msg: setting label: permit exporting from a shared view] and `publicViewExport.export` "Export" (already in core/other locale, check).
   Paid-feature copy ("Table export", exportsContent) -> drop.
 
 ## 4. MCP/assistant surface

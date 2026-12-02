@@ -3,9 +3,9 @@ import { TestApp } from '@baserow/test/helpers/testApp'
 import { WorkspaceAutomationPlugin } from '@baserow/modules/workspace_automation/plugins'
 import {
   buildPayload,
-  describeSchedule,
+  formatSchedule,
   formatTime,
-  getAllowedIntervals,
+  listPermittedIntervals,
   getDefaultValues,
   getMinimumMinutes,
   parseTime,
@@ -17,8 +17,8 @@ const t = (key, params = {}) => `${key}${JSON.stringify(params)}`
 
 describe('allowed intervals', () => {
   test('minutes are only offered below an hour', () => {
-    expect(getAllowedIntervals(60)).toEqual(['HOUR', 'DAY', 'WEEK', 'MONTH'])
-    expect(getAllowedIntervals(5)).toEqual([
+    expect(listPermittedIntervals(60)).toEqual(['HOUR', 'DAY', 'WEEK', 'MONTH'])
+    expect(listPermittedIntervals(5)).toEqual([
       'MINUTE',
       'HOUR',
       'DAY',
@@ -28,8 +28,8 @@ describe('allowed intervals', () => {
   })
 
   test('shorter intervals are hidden for a long minimum', () => {
-    expect(getAllowedIntervals(1440)).toEqual(['DAY', 'WEEK', 'MONTH'])
-    expect(getAllowedIntervals(10080)).toEqual(['WEEK', 'MONTH'])
+    expect(listPermittedIntervals(1440)).toEqual(['DAY', 'WEEK', 'MONTH'])
+    expect(listPermittedIntervals(10080)).toEqual(['WEEK', 'MONTH'])
     expect(getMinimumMinutes(0)).toBe(1)
     expect(getMinimumMinutes(15)).toBe(15)
   })
@@ -113,22 +113,22 @@ describe('form values', () => {
   })
 })
 
-describe('describeSchedule', () => {
+describe('formatSchedule', () => {
   test('describes every interval', () => {
-    expect(describeSchedule(t, { interval: 'MINUTE', minute: 1 })).toContain(
+    expect(formatSchedule(t, { interval: 'MINUTE', minute: 1 })).toContain(
       'automaticSnapshots.everyMinute'
     )
-    expect(describeSchedule(t, { interval: 'MINUTE', minute: 5 })).toContain(
+    expect(formatSchedule(t, { interval: 'MINUTE', minute: 5 })).toContain(
       'everyMinutes'
     )
-    expect(describeSchedule(t, { interval: 'HOUR', minute: 5 })).toContain(
+    expect(formatSchedule(t, { interval: 'HOUR', minute: 5 })).toContain(
       'everyHour'
     )
     expect(
-      describeSchedule(t, { interval: 'DAY', hour: 1, minute: 0 })
+      formatSchedule(t, { interval: 'DAY', hour: 1, minute: 0 })
     ).toContain('01:00')
     expect(
-      describeSchedule(t, {
+      formatSchedule(t, {
         interval: 'WEEK',
         day_of_week: 2,
         hour: 1,
@@ -139,8 +139,8 @@ describe('describeSchedule', () => {
 
   test('mentions shorter months after day 28', () => {
     const month = { interval: 'MONTH', day_of_month: 31, hour: 1, minute: 0 }
-    expect(describeSchedule(t, month)).toContain('shorterMonths')
-    expect(describeSchedule(t, { ...month, day_of_month: 5 })).not.toContain(
+    expect(formatSchedule(t, month)).toContain('shorterMonths')
+    expect(formatSchedule(t, { ...month, day_of_month: 5 })).not.toContain(
       'shorterMonths'
     )
   })

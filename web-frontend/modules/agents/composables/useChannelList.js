@@ -11,7 +11,7 @@ import AgentChannelService from '@baserow/modules/agents/services/agentChannels'
  * @param {import('vue').Ref<object>} agent The agent whose channels are listed.
  * @returns {object} The channels, their loading state and the actions.
  */
-export function useAgentChannels(agent) {
+export function useChannelList(agent) {
   const { $client } = useNuxtApp()
   const service = AgentChannelService($client)
   const channels = ref([])

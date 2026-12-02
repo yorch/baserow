@@ -16,7 +16,7 @@
           <div class="automatic-snapshots-settings__muted">
             {{
               data.workspace_default
-                ? describeSchedule(t, data.workspace_default)
+                ? formatSchedule(t, data.workspace_default)
                 : $t('automaticSnapshots.off')
             }}
           </div>
@@ -105,7 +105,7 @@ import AutomaticSnapshotScheduleModal from '@baserow/modules/workspace_automatio
 import AutomaticSnapshotsService from '@baserow/modules/workspace_automation/services/automaticSnapshots'
 import {
   OPERATIONS,
-  describeSchedule,
+  formatSchedule,
 } from '@baserow/modules/workspace_automation/utils/automaticSnapshots'
 import { notifyIf } from '@baserow/modules/core/utils/error'
 
@@ -163,11 +163,11 @@ const scheduleById = computed(() => {
 function scheduleText(applicationId) {
   const own = scheduleById.value[applicationId]
   if (own) {
-    return own.enabled ? describeSchedule(t, own) : t('automaticSnapshots.off')
+    return own.enabled ? formatSchedule(t, own) : t('automaticSnapshots.off')
   }
   return data.value.workspace_default
     ? t('automaticSnapshots.followsDefault', {
-        schedule: describeSchedule(t, data.value.workspace_default),
+        schedule: formatSchedule(t, data.value.workspace_default),
       })
     : t('automaticSnapshots.off')
 }
