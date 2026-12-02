@@ -125,6 +125,7 @@ INSTALLED_APPS = [
     "baserow.contrib.dashboard",
     "baserow.contrib.automation",
     "baserow.contrib.agent",
+    "baserow.contrib.row_comments",
     *BASEROW_BUILT_IN_PLUGINS,
 ]
 
@@ -1258,6 +1259,7 @@ RESET_PASSWORD_TOKEN_MAX_AGE = 60 * 60 * 2  # 2 hours
 CHANGE_EMAIL_TOKEN_MAX_AGE = 60 * 60 * 12  # 12 hours
 
 ROW_PAGE_SIZE_LIMIT = int(os.getenv("BASEROW_ROW_PAGE_SIZE_LIMIT", 200))
+ROW_COMMENT_PAGE_SIZE_LIMIT = 200
 BATCH_ROWS_SIZE_LIMIT = int(
     os.getenv("BATCH_ROWS_SIZE_LIMIT", 200)
 )  # How many rows can be modified at once.
