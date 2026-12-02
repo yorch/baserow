@@ -46,14 +46,14 @@ def test_batch_create_rows_link_row_field(api_client, data_fixture):
     expected_response_body = {
         "items": [
             {
-                f"id": 1,
+                "id": 1,
                 f"field_{link_field.id}": [
                     {"id": linked_row_3.id, "value": "Row 3", "order": AnyStr()}
                 ],
                 "order": "1.00000000000000000000",
             },
             {
-                f"id": 2,
+                "id": 2,
                 f"field_{link_field.id}": [
                     {"id": linked_row_2.id, "value": "Row 2", "order": AnyStr()},
                     {"id": linked_row_3.id, "value": "Row 3", "order": AnyStr()},
@@ -61,7 +61,7 @@ def test_batch_create_rows_link_row_field(api_client, data_fixture):
                 "order": "2.00000000000000000000",
             },
             {
-                f"id": 3,
+                "id": 3,
                 f"field_{link_field.id}": [],
                 "order": "3.00000000000000000000",
             },
@@ -130,14 +130,14 @@ def test_batch_create_rows_link_row_field_with_other_value_types(
     expected_response_body = {
         "items": [
             {
-                f"id": 1,
+                "id": 1,
                 f"field_{link_field.id}": [
                     {"id": linked_row_3.id, "value": "Row 3", "order": AnyStr()}
                 ],
                 "order": "1.00000000000000000000",
             },
             {
-                f"id": 2,
+                "id": 2,
                 f"field_{link_field.id}": [
                     {"id": linked_row_2.id, "value": "Row 2", "order": AnyStr()},
                     {"id": linked_row_3.id, "value": "Row 3", "order": AnyStr()},
@@ -145,12 +145,12 @@ def test_batch_create_rows_link_row_field_with_other_value_types(
                 "order": "2.00000000000000000000",
             },
             {
-                f"id": 3,
+                "id": 3,
                 f"field_{link_field.id}": [],
                 "order": "3.00000000000000000000",
             },
             {
-                f"id": 4,
+                "id": 4,
                 f"field_{link_field.id}": [
                     {"id": linked_row_2.id, "value": "Row 2", "order": AnyStr()},
                     {"id": linked_row_3.id, "value": "Row 3", "order": AnyStr()},
@@ -158,7 +158,7 @@ def test_batch_create_rows_link_row_field_with_other_value_types(
                 "order": "4.00000000000000000000",
             },
             {
-                f"id": 5,
+                "id": 5,
                 f"field_{link_field.id}": [
                     {"id": linked_row_2.id, "value": "Row 2", "order": AnyStr()},
                 ],
@@ -411,15 +411,15 @@ def test_batch_update_rows_link_row_field(api_client, data_fixture):
     request_body = {
         "items": [
             {
-                f"id": row_1.id,
+                "id": row_1.id,
                 f"field_{link_field.id}": [linked_row_3.id],
             },
             {
-                f"id": row_2.id,
+                "id": row_2.id,
                 f"field_{link_field.id}": [linked_row_3.id, linked_row_2.id],
             },
             {
-                f"id": row_3.id,
+                "id": row_3.id,
                 f"field_{link_field.id}": [],
             },
         ]
@@ -427,14 +427,14 @@ def test_batch_update_rows_link_row_field(api_client, data_fixture):
     expected_response_body = {
         "items": [
             {
-                f"id": row_1.id,
+                "id": row_1.id,
                 f"field_{link_field.id}": [
                     {"id": linked_row_3.id, "value": "Row 3", "order": AnyStr()}
                 ],
                 "order": "1.00000000000000000000",
             },
             {
-                f"id": row_2.id,
+                "id": row_2.id,
                 f"field_{link_field.id}": [
                     {"id": linked_row_2.id, "value": "Row 2", "order": AnyStr()},
                     {"id": linked_row_3.id, "value": "Row 3", "order": AnyStr()},
@@ -442,7 +442,7 @@ def test_batch_update_rows_link_row_field(api_client, data_fixture):
                 "order": "1.00000000000000000000",
             },
             {
-                f"id": row_3.id,
+                "id": row_3.id,
                 f"field_{link_field.id}": [],
                 "order": "1.00000000000000000000",
             },

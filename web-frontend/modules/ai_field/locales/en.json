@@ -8,21 +8,21 @@
   },
   "aiFieldsAIProviderModelFeature": {
     "name": "AI fields",
-    "description": "Generate values of AI prompt fields and formulas with AI."
+    "description": "Let AI produce the values of AI prompt fields and AI formulas."
   },
   "fieldAISubForm": {
     "outputTypeLabel": "Output type",
     "choicesLabel": "Choices",
-    "choicesHelper": "The model picks one of these options for every row.",
+    "choicesHelper": "For each row the model selects exactly one of these options.",
     "promptLabel": "Prompt",
-    "promptHelper": "Describe what to generate. Reference other fields to use their values.",
-    "promptPlaceholder": "Summarize the text of the field in one sentence",
+    "promptHelper": "Explain what should be produced. Mention other fields to include their values.",
+    "promptPlaceholder": "Write a one sentence summary of the text field",
     "fileFieldLabel": "Files",
-    "fileFieldHelper": "The files of this field are given to the model with the prompt.",
+    "fileFieldHelper": "The model receives the files stored in this field together with the prompt.",
     "noFileField": "No files",
     "enableRichText": "Enable rich text formatting",
     "autoUpdate": "Update automatically",
-    "autoUpdateHelper": "Generate a new value when a field used in the prompt changes."
+    "autoUpdateHelper": "Produce a fresh value whenever a field referenced in the prompt is modified."
   },
   "rowEditFieldAI": {
     "generate": "Generate"
@@ -35,7 +35,7 @@
   },
   "generateAIValuesModal": {
     "title": "Generate values",
-    "description": "Generate the values of the field {name} with AI. Existing values are replaced.",
+    "description": "Use AI to fill in the field {name}. Values that already exist are overwritten.",
     "scopeLabel": "Rows",
     "scopeView": "Rows of the view {name}",
     "scopeTable": "All rows of the table",
@@ -52,8 +52,8 @@
   "aiFormulaModal": {
     "title": "Generate formula with AI",
     "promptLabel": "What should the formula do?",
-    "promptHelper": "The model knows the fields of this table.",
-    "promptPlaceholder": "Show the full name by joining the first and last name",
+    "promptHelper": "The model has access to every field of this table.",
+    "promptPlaceholder": "Combine first name and last name into the full name",
     "generate": "Generate",
     "generationFailed": "The formula could not be generated."
   }

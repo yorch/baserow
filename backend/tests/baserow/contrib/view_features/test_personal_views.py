@@ -581,3 +581,37 @@ def test_permission_manager_filter_queryset_multiple_workspaces(
         )
         is None
     )
+
+
+def test_view_ownership_operations_are_derived_from_the_registry():
+    from baserow.contrib.database.views.operations import (
+        CreateViewFilterOperationType,
+        ListViewDecorationOperationType,
+        ReadViewDecorationOperationType,
+        UpdateViewSlugOperationType,
+    )
+    from baserow.contrib.view_features.permission_manager import (
+        ViewOwnershipPermissionManagerType as ManagerType,
+    )
+    from baserow.core.registries import operation_type_registry
+
+    handled = ManagerType().handled_operations
+    own_view = ManagerType.get_operations_allowed_on_own_view()
+    deferred = ManagerType.get_operations_deferred_to_other_managers()
+
+    assert handled == own_view | deferred
+    assert not own_view & deferred
+    assert handled == {
+        o.type
+        for o in operation_type_registry.get_all()
+        if o.type.startswith("database.table.view.")
+    }
+    assert CreateViewFilterOperationType.type in own_view
+    assert deferred == {
+        UpdateViewSlugOperationType.type,
+        UpdateViewPublicOperationType.type,
+        ListViewDecorationOperationType.type,
+        ReadViewDecorationOperationType.type,
+    }
+    # The operations on the list of views are handled by the queryset filter.
+    assert ListViewsOperationType.type not in handled

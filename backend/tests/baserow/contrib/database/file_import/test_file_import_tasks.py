@@ -704,7 +704,7 @@ def test_run_file_import_task_with_upsert_fields_not_in_table(
     assert job.error == "100"
     assert (
         job.human_readable_error
-        == f"The provided field does not belong in the related table."
+        == "The provided field does not belong in the related table."
     )
 
     model = table.get_model()
@@ -1637,7 +1637,7 @@ def test_run_file_import_task_with_upsert_and_invalid_skipped_fields(
     job.refresh_from_db()
 
     assert job.failed
-    assert job.error == f"The field ID is not found in the table."
+    assert job.error == "The field ID is not found in the table."
 
 
 @pytest.mark.django_db(transaction=True)

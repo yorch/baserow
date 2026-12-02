@@ -1,5 +1,5 @@
 import { BaserowPlugin } from '@baserow/modules/core/plugins'
-import PremiumDashboardShareOptions from '@baserow/modules/dashboard_charts/components/PremiumDashboardShareOptions'
+import DashboardShareLogoOption from '@baserow/modules/dashboard_charts/components/DashboardShareLogoOption'
 
 export class DashboardChartsPlugin extends BaserowPlugin {
   static getType() {
@@ -8,6 +8,6 @@ export class DashboardChartsPlugin extends BaserowPlugin {
 
   /** The switch that hides the Baserow logo on the shared dashboard. */
   getAdditionalDashboardShareLinkOptions() {
-    return [PremiumDashboardShareOptions]
+    return [DashboardShareLogoOption]
   }
 }

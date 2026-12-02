@@ -5,13 +5,9 @@ from django.db import transaction
 
 from drf_spectacular.openapi import OpenApiParameter, OpenApiTypes
 from drf_spectacular.utils import extend_schema
-from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
-from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from baserow.api.decorators import allowed_includes, map_exceptions
-from baserow.api.errors import ERROR_USER_NOT_IN_GROUP
 from baserow.api.pagination import raise_page_size_limit_exceeded
 from baserow.api.schemas import get_error_schema
 from baserow.contrib.database.api.constants import (
@@ -20,43 +16,16 @@ from baserow.contrib.database.api.constants import (
     LIMIT_LINKED_ITEMS_API_PARAM,
 )
 from baserow.contrib.database.api.fields.errors import (
-    ERROR_FIELD_DOES_NOT_EXIST,
-    ERROR_FILTER_FIELD_NOT_FOUND,
     ERROR_ORDER_BY_FIELD_NOT_FOUND,
     ERROR_ORDER_BY_FIELD_NOT_POSSIBLE,
 )
-from baserow.contrib.database.api.views.errors import (
-    ERROR_NO_AUTHORIZATION_TO_PUBLICLY_SHARED_VIEW,
-    ERROR_VIEW_FILTER_TYPE_DOES_NOT_EXIST,
-    ERROR_VIEW_FILTER_TYPE_UNSUPPORTED_FIELD,
-)
-from baserow.contrib.database.api.views.utils import (
-    get_hidden_field_ids_for_view_user,
-    get_public_view_authorization_token,
-    get_view_filtered_queryset,
-    serialize_rows_metadata,
-    serialize_view_field_options,
-)
 from baserow.contrib.database.fields.exceptions import (
-    FieldDoesNotExist,
-    FilterFieldNotFound,
     OrderByFieldNotFound,
     OrderByFieldNotPossible,
 )
-from baserow.contrib.database.table.operations import ListRowsDatabaseTableOperationType
 from baserow.contrib.database.views.exceptions import (
-    NoAuthorizationToPubliclySharedView,
     ViewDoesNotExist,
-    ViewFilterTypeDoesNotExist,
-    ViewFilterTypeNotAllowedForField,
 )
-from baserow.contrib.database.views.filters import AdHocFilters
-from baserow.contrib.database.views.handler import ViewHandler
-from baserow.contrib.database.views.operations import ListViewRowsOperationType
-from baserow.contrib.database.views.registries import view_type_registry
-from baserow.contrib.database.views.signals import view_loaded
-from baserow.contrib.database.views.utils import check_permissions_with_view_fallback
-from baserow.core.exceptions import UserNotInWorkspace
 
 from ..constants import KANBAN_DEFAULT_STACK_LIMIT
 from ..exceptions import (
@@ -65,7 +34,16 @@ from ..exceptions import (
 )
 from ..handler import KanbanHandler, SelectOptionStackSettings
 from ..models import KanbanView
-from .common import all_rows, apply_default_public_sorts, serialize_grouped_rows
+from .common import (
+    SHARED_LISTING_EXCEPTIONS,
+    ExtraViewRowsView,
+    PublicExtraViewRowsView,
+    all_rows,
+    include_parameter,
+    serialize_grouped_rows,
+    slug_parameter,
+    view_id_parameter,
+)
 from .errors import (
     ERROR_INVALID_SELECT_OPTION_PARAMETER,
     ERROR_KANBAN_DOES_NOT_EXIST,
@@ -153,39 +131,48 @@ KANBAN_QUERY_PARAMETERS = [
 ]
 
 _EXCEPTIONS = {
-    UserNotInWorkspace: ERROR_USER_NOT_IN_GROUP,
+    **SHARED_LISTING_EXCEPTIONS,
     ViewDoesNotExist: ERROR_KANBAN_DOES_NOT_EXIST,
     KanbanViewHasNoSingleSelectField: ERROR_KANBAN_VIEW_HAS_NO_SINGLE_SELECT_FIELD,
     InvalidSelectOptionParameter: ERROR_INVALID_SELECT_OPTION_PARAMETER,
-    FilterFieldNotFound: ERROR_FILTER_FIELD_NOT_FOUND,
-    ViewFilterTypeDoesNotExist: ERROR_VIEW_FILTER_TYPE_DOES_NOT_EXIST,
-    ViewFilterTypeNotAllowedForField: ERROR_VIEW_FILTER_TYPE_UNSUPPORTED_FIELD,
     OrderByFieldNotFound: ERROR_ORDER_BY_FIELD_NOT_FOUND,
     OrderByFieldNotPossible: ERROR_ORDER_BY_FIELD_NOT_POSSIBLE,
-    FieldDoesNotExist: ERROR_FIELD_DOES_NOT_EXIST,
-    NoAuthorizationToPubliclySharedView: ERROR_NO_AUTHORIZATION_TO_PUBLICLY_SHARED_VIEW,
 }
 
 
-class KanbanViewView(APIView):
-    permission_classes = (AllowAny,)
+def _fetch_stacks(view, queryset, paging):
+    default_limit, default_offset, stack_settings = paging
+    return KanbanHandler.fetch_rows_per_select_option(
+        view.single_select_field,
+        queryset,
+        default_limit,
+        default_offset,
+        stack_settings,
+    )
+
+
+class KanbanViewView(ExtraViewRowsView):
+    view_model = KanbanView
+    select_related = ("single_select_field",)
+    prefetch_related = ("viewsort_set",)
+
+    def check_view(self, view):
+        if view.single_select_field is None:
+            raise KanbanViewHasNoSingleSelectField()
+
+    def build_payload(
+        self, request, view, model, queryset, hidden_field_ids, query_params
+    ):
+        grouped = _fetch_stacks(view, queryset, query_params["paging"])
+        rows = serialize_grouped_rows(
+            request, model, grouped, exclude_field_ids=hidden_field_ids
+        )
+        return {"rows": rows}, all_rows(grouped)
 
     @extend_schema(
         parameters=[
-            OpenApiParameter(
-                name="view_id",
-                location=OpenApiParameter.PATH,
-                type=OpenApiTypes.INT,
-                description="Returns only rows that belong to the related view's "
-                "table.",
-            ),
-            OpenApiParameter(
-                name="include",
-                location=OpenApiParameter.QUERY,
-                type=OpenApiTypes.STR,
-                description="A comma separated list allowing the values of "
-                "`field_options` and `row_metadata`.",
-            ),
+            view_id_parameter(),
+            include_parameter("field_options", "row_metadata"),
             *KANBAN_QUERY_PARAMETERS,
             *ADHOC_FILTERS_API_PARAMS_NO_COMBINE,
         ],
@@ -215,91 +202,35 @@ class KanbanViewView(APIView):
     @map_exceptions(_EXCEPTIONS)
     @allowed_includes("field_options", "row_metadata")
     def get(self, request: Request, view_id: int, field_options: bool, row_metadata):
-        """Lists the rows of the kanban view grouped by select option."""
-
-        adhoc_filters = AdHocFilters.from_request(request)
-        default_limit, default_offset, stack_settings = parse_kanban_paging(request)
-
-        view = ViewHandler().get_view_as_user(
-            request.user,
-            view_id,
-            KanbanView,
-            base_queryset=KanbanView.objects.select_related(
-                "single_select_field"
-            ).prefetch_related("viewsort_set"),
+        paging = parse_kanban_paging(request)
+        return self.list_rows(
+            request, view_id, field_options, row_metadata, {"paging": paging}
         )
-        check_permissions_with_view_fallback(
-            ListRowsDatabaseTableOperationType.type,
-            ListViewRowsOperationType.type,
-            request.user,
-            view.table,
-            view,
-        )
+
+
+class PublicKanbanViewView(PublicExtraViewRowsView):
+    view_model = KanbanView
+    applies_saved_sorts = True
+
+    def check_view(self, view):
         if view.single_select_field is None:
             raise KanbanViewHasNoSingleSelectField()
 
-        model = view.table.get_model()
-        hidden_field_ids = get_hidden_field_ids_for_view_user(request.user, view)
-        queryset = get_view_filtered_queryset(
-            request.user,
-            view,
-            adhoc_filters,
-            None,
-            {},
-            model=model,
-            hidden_field_ids=hidden_field_ids,
-        )
+    def get_queryset_options(self, request, query_params):
+        return {"order_by": request.GET.get("order_by")}
 
-        grouped = KanbanHandler.get_rows_grouped_by_single_select_field(
-            view.single_select_field,
-            queryset,
-            default_limit,
-            default_offset,
-            stack_settings,
-        )
-        rows = all_rows(grouped)
-        response = {
+    def build_payload(self, request, view, model, queryset, field_ids, query_params):
+        grouped = _fetch_stacks(view, queryset, query_params["paging"])
+        return {
             "rows": serialize_grouped_rows(
-                request, model, grouped, exclude_field_ids=hidden_field_ids
+                request, model, grouped, field_ids=list(field_ids)
             )
         }
-        if field_options:
-            response.update(
-                serialize_view_field_options(
-                    view, model, exclude_field_ids=hidden_field_ids
-                )
-            )
-        if row_metadata:
-            response["row_metadata"] = serialize_rows_metadata(request.user, view, rows)
-
-        view_loaded.send(
-            sender=self,
-            table=view.table,
-            view=view,
-            table_model=model,
-            user=request.user,
-        )
-        return Response(response)
-
-
-class PublicKanbanViewView(APIView):
-    permission_classes = (AllowAny,)
 
     @extend_schema(
         parameters=[
-            OpenApiParameter(
-                name="slug",
-                location=OpenApiParameter.PATH,
-                type=OpenApiTypes.STR,
-                description="Returns only rows that belong to the related view.",
-            ),
-            OpenApiParameter(
-                name="include",
-                location=OpenApiParameter.QUERY,
-                type=OpenApiTypes.STR,
-                description="A comma separated list allowing the value "
-                "`field_options`.",
-            ),
+            slug_parameter(),
+            include_parameter("field_options"),
             OpenApiParameter(
                 name="order_by",
                 location=OpenApiParameter.QUERY,
@@ -334,56 +265,5 @@ class PublicKanbanViewView(APIView):
     @transaction.atomic
     @allowed_includes("field_options")
     def get(self, request: Request, slug: str, field_options: bool):
-        """Lists the rows of a public kanban view grouped by select option."""
-
-        adhoc_filters = AdHocFilters.from_request(request)
-        order_by = request.GET.get("order_by")
-        default_limit, default_offset, stack_settings = parse_kanban_paging(request)
-
-        view = ViewHandler().get_public_view_by_slug(
-            request.user,
-            slug,
-            KanbanView,
-            authorization_token=get_public_view_authorization_token(request),
-        )
-        if view.single_select_field is None:
-            raise KanbanViewHasNoSingleSelectField()
-
-        view_type = view_type_registry.get_by_model(view)
-        model = view.table.get_model()
-        (
-            queryset,
-            field_ids,
-            publicly_visible_field_options,
-        ) = ViewHandler().get_public_rows_queryset_and_field_ids(
-            view,
-            order_by=order_by,
-            adhoc_filters=adhoc_filters,
-            table_model=model,
-            view_type=view_type,
-        )
-        if order_by is None:
-            queryset = apply_default_public_sorts(
-                view, queryset, publicly_visible_field_options
-            )
-
-        grouped = KanbanHandler.get_rows_grouped_by_single_select_field(
-            view.single_select_field,
-            queryset,
-            default_limit,
-            default_offset,
-            stack_settings,
-        )
-        response = {
-            "rows": serialize_grouped_rows(
-                request, model, grouped, field_ids=list(field_ids)
-            )
-        }
-        if field_options:
-            context = {"field_options": publicly_visible_field_options}
-            response.update(
-                serialize_view_field_options(
-                    view, model, create_if_missing=False, context=context
-                )
-            )
-        return Response(response)
+        paging = parse_kanban_paging(request)
+        return self.list_rows(request, slug, field_options, {"paging": paging})

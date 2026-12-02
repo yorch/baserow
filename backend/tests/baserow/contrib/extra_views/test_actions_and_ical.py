@@ -83,7 +83,7 @@ def test_ical_feed_content(api_client, data_fixture, extra, settings):
     assert response["Cache-Control"] == "max-age=1800"
 
     calendar = Calendar.from_ical(response.content)
-    assert str(calendar["prodid"]) == "Baserow / baserow.io"
+    assert str(calendar["prodid"]) == "-//Baserow//Calendar//EN"
     assert str(calendar["version"]) == "2.0"
     assert str(calendar["x-wr-calname"]) == view.name
     events = [c for c in calendar.walk() if c.name == "VEVENT"]

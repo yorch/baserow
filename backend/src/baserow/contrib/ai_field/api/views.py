@@ -42,6 +42,7 @@ from baserow.core.jobs.exceptions import MaxJobCountExceeded
 from baserow.core.jobs.handler import JobHandler
 from baserow.core.jobs.registries import job_type_registry
 
+from ..permissions import check_can_generate_ai_values
 from .errors import ERROR_AI_FIELD_PROMPT_INVALID
 from .serializers import (
     GenerateAIFieldValuesSerializer,
@@ -114,13 +115,7 @@ class GenerateAIFieldValuesView(APIView):
         except AIField.DoesNotExist:
             raise FieldDoesNotExist(field_id)
 
-        table = field.table
-        CoreHandler().check_permissions(
-            request.user,
-            ListFieldsOperationType.type,
-            workspace=table.database.workspace,
-            context=table,
-        )
+        check_can_generate_ai_values(request.user, field.table)
 
         job = JobHandler().create_and_start_job(
             request.user,

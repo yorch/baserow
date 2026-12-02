@@ -48,6 +48,9 @@ Baserow by following one the guides below:
   when using a Nginx reverse proxy.
 * [Install behind Apache](installation/install-behind-apache.md): How to configure Baserow
   when using an Apache reverse proxy.
+* [Fresh installs only](installation/fresh-installs-only.md): Why this fork refuses to
+  migrate a database created by an upstream premium or enterprise install, and how to
+  move your data.
 * [MCP OAuth sign-in](installation/mcp-oauth.md): What a self-hosted Baserow needs so
   MCP clients can sign in with OAuth.
 * [Integrations that connect an account](installation/oauth-account-integrations.md):

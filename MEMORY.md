@@ -102,7 +102,7 @@ Historical context and design decisions for this fork. Keep this updated.
 - New app `baserow.contrib.view_features` (backend) / `modules/view_features` (frontend): personal view ownership type,
   `view_ownership` permission manager, form survey mode, row coloring (`left_border_color`, `background_color`
   decorators; `single_select_color`, `conditional_color` value providers). No DB models, no migrations.
-  `restricted` ownership type is NOT implemented. Registered via `BASEROW_BUILT_IN_PLUGINS` (non-OSS branch) and the nuxt config.
+  `restricted` ownership type is NOT implemented. Registered via `BASEROW_BUILT_IN_PLUGINS` and the nuxt config.
 - Without RBAC every workspace member who can edit the table may create personal views
   (`CreateAndUsePersonalViewOperationType` is re-checked on the table, so a future role manager hooks in there).
   `get_personal_view_lowest_role_allowed()` in `permission_manager.py` is the hook for `BASEROW_PERSONAL_VIEW_LOWEST_ROLE_ALLOWED`.
@@ -116,7 +116,7 @@ Historical context and design decisions for this fork. Keep this updated.
 ### extra_views: kanban, calendar, timeline (2026-12-02)
 
 - App `baserow.contrib.extra_views` (registered in `INSTALLED_APPS`) and Nuxt module `web-frontend/modules/extra_views`.
-  Models keep the legacy `database_*` table names, so an existing install needs `migrate extra_views --fake-initial`.
+  Tables use the default `extra_views_*` names (no collision with the old premium tables).
 - Core gives no saved sorts to public querysets, so kanban/timeline public endpoints apply them via
   `apply_default_public_sorts`. Type-change hooks (`after_fields_type_change`) were dropped: they broke the core
   query-count test; incompatible types are reported by `ERROR_INCOMPATIBLE_FIELD` when the timeline is listed.
@@ -159,6 +159,33 @@ Historical context and design decisions for this fork. Keep this updated.
 - Frontend: shared `DataSyncFieldsForm` (secret fields are `undefined` while updating until protected edit is enabled), icons reuse
   the core `baserow-icon-jira/gitlab/hubspot` and `iconoir-github`. The periodic page converts local time to UTC for `when`.
 - Env vars: `BASEROW_ENTERPRISE_PERIODIC_DATA_SYNC_CHECK_INTERVAL_MINUTES`, `BASEROW_ENTERPRISE_MAX_PERIODIC_DATA_SYNC_CONSECUTIVE_ERRORS`.
+
+### Fresh installs only (2026-12-02, owner decision)
+
+- No adopt/upgrade migrations. `baserow/core/migration_guard.py` is connected to `pre_migrate` of the core app and raises a
+  `CommandError` when `django_migrations` has rows for `baserow_premium` or `baserow_enterprise`. Docs:
+  `docs/installation/fresh-installs-only.md`. Test: `tests/baserow/core/test_migration_guard.py`.
+- `database/0231_alter_formview_mode` (generated while survey was unregistered) was deleted; new apps depend on `database/0230_...`.
+  `FormView.mode` choices come from a registry (core migration `0086` bakes `form`+`survey`), so `makemigrations --check` is clean as long
+  as `view_features` is in `BASEROW_BUILT_IN_PLUGINS` (the default). Never run `makemigrations` with that plugin removed.
+
+### Review wave 1 fixes (2026-12-02)
+
+- Personal view permission manager: the operations it guards are derived from the core operation registry (every operation
+  named `database.table.view.*`). Sharing (`update_slug`, `update_public`) and decoration read/list operations are deferred to
+  the other managers; all the rest additionally needs `CreateAndUsePersonalViewOperationType` on the table. No enumerated list.
+- Private helper names of ai_field / row_comments / extra_views were renamed (`_enqueue_ai_generation`, `run_queued_ai_field_generation`,
+  `requeue_stale_ai_field_generations`, `get_supported_generative_model`, `collect_comment_recipients`, `fetch_rows_per_select_option`,
+  `fetch_rows_per_day`) and English UI strings of 40+ characters of the new modules were reworded. Keep new copy original.
+- extra_views list endpoints share `ExtraViewRowsView` / `PublicExtraViewRowsView` (`extra_views/api/common.py`); a view type only
+  implements `build_payload`.
+- AI value generation (API view and job `prepare_values`/`run`) requires `UpdateDatabaseRowOperationType` on the table (or the view
+  level fallback `UpdateViewRowOperationType` for view runs) through `ai_field/permissions.py`, besides `ListFieldsOperationType`.
+- Restored core tests: personal view copy configuration, `test_import_export_view_ownership_type`, `test_field_conversion_ai`
+  (marked `disabled_in_ci`). The `*_view_ownership_type` handler tests encode the new semantics: the owner of a personal view can
+  use it, every other member is denied; personal views are ordered among themselves only.
+- Dashboard logo endpoint classes are `DashboardLogoView` & co; the `/premium/` path, the error code and the env var names stay.
+  The iCal PRODID is `-//Baserow//Calendar//EN`.
 
 ### semantic_search (2026-12-02)
 

@@ -206,7 +206,7 @@ def test_users_to_notify(data_fixture):
     comment = RowComment.objects.create(
         table=table, row_id=row.id, user=author, message=doc()
     )
-    users = RowCommentHandler.get_users_to_notify_for_comment(
+    users = RowCommentHandler.collect_comment_recipients(
         comment, exclude_ids=[member.id]
     )
     assert [u.id for u in users] == [other.id]
@@ -234,7 +234,7 @@ def test_users_to_notify_uses_view_ownership_hook(data_fixture, monkeypatch):
         lambda self, table, row_id, users: [u for u in users if u.id == other.id],
     )
     assert [
-        u.id for u in RowCommentHandler.get_users_to_notify_for_comment(comment)
+        u.id for u in RowCommentHandler.collect_comment_recipients(comment)
     ] == [other.id]
 
 

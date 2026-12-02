@@ -13,7 +13,7 @@ class Migration(migrations.Migration):
     dependencies = [
         ("automation", "0046_node_history_read_table_ids"),
         ("core", "0146_sharedapplication"),
-        ("database", "0231_alter_formview_mode"),
+        ("database", "0230_multiplecollaboratorsfield_include_identities"),
     ]
 
     operations = [

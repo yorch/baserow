@@ -371,8 +371,8 @@ empty to use the server maximum ({max}).", modeLabel="Group multiple selections"
 selection", eachOption="Each selected option";
 `aggregationSortByForm`: sortByFieldLabel="Sort by", none="None", ascending="Ascending", descending="Descending";
 `serviceType`: localBaserowGroupedAggregateRows="Group and summarize rows", localBaserowGroupedAggregateRowsDescription=
-"Group rows from a Baserow table and calculate summaries.", errorNoAggregationSeriesDefined="No summary series defined.",
-errorIncompleteAggregationSeries="One or more summary series are incomplete.", errorTrashedAggregationField="At least one
+"Bundle the rows of a Baserow table into groups and compute summaries for each.", errorNoAggregationSeriesDefined="No summary series defined.",
+errorIncompleteAggregationSeries="Some of the summary series are not fully configured.", errorTrashedAggregationField="At least one
 configured field has been trashed.";
 `chartWidget`: name="Chart", bar="Bar chart", barDescription="Compares values as bars", line="Line chart",
 lineDescription="Shows how values change as a line"; `pieChartWidget`: name="Pie chart", pie="Pie chart",
@@ -419,7 +419,7 @@ original; add `update_dashboard` option `show_logo` if MCP parity is desired (co
 - Series max default 3; buckets max default 10 (incl. "Other"); group-by max 1.
 - Duplicate series pair rejected; empty series allowed while editing; dispatch rejects incomplete series.
 - Trashed series/group-by fields: serializer `trashed:true`; dispatch raises configured-error; frontend shows
-  "At least one configured field has been trashed."
+  "A field used in this configuration is in the trash."
 - Deleting a field removes series/group-by/sort rows (FK CASCADE); series_config rows cascade from series.
 - series_color: 3/6/8 digit hex, null allowed. Unknown `series_chart_type` for the widget type -> 400 `ERROR_REQUEST_BODY_VALIDATION`.
 - `series_config` with a `series_id` of another data source -> `WidgetImproperlyConfigured` (core maps to its widget error code).

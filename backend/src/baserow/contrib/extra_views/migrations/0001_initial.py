@@ -9,7 +9,7 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
-        ("database", "0231_alter_formview_mode"),
+        ("database", "0230_multiplecollaboratorsfield_include_identities"),
     ]
 
     operations = [
@@ -57,9 +57,6 @@ class Migration(migrations.Migration):
                     ),
                 ),
             ],
-            options={
-                "db_table": "database_calendarview",
-            },
             bases=("database.view",),
         ),
         migrations.CreateModel(
@@ -103,7 +100,6 @@ class Migration(migrations.Migration):
                 ),
             ],
             options={
-                "db_table": "database_calendarviewfieldoptions",
                 "ordering": ("order", "field_id"),
                 "unique_together": {("calendar_view", "field")},
             },
@@ -152,9 +148,6 @@ class Migration(migrations.Migration):
                     ),
                 ),
             ],
-            options={
-                "db_table": "database_kanbanview",
-            },
             bases=("database.view",),
         ),
         migrations.CreateModel(
@@ -198,7 +191,6 @@ class Migration(migrations.Migration):
                 ),
             ],
             options={
-                "db_table": "database_kanbanviewfieldoptions",
                 "ordering": ("order", "field_id"),
                 "unique_together": {("kanban_view", "field")},
             },
@@ -262,9 +254,6 @@ class Migration(migrations.Migration):
                     ),
                 ),
             ],
-            options={
-                "db_table": "database_timelineview",
-            },
             bases=("database.view",),
         ),
         migrations.CreateModel(
@@ -308,7 +297,6 @@ class Migration(migrations.Migration):
                 ),
             ],
             options={
-                "db_table": "database_timelineviewfieldoptions",
                 "ordering": ("order", "field_id"),
                 "unique_together": {("timeline_view", "field")},
             },

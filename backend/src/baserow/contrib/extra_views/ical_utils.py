@@ -96,7 +96,7 @@ def build_calendar(
             field_objects.append(model._field_objects[option.field_id])
 
     calendar = Calendar()
-    calendar.add("prodid", "Baserow / baserow.io")
+    calendar.add("prodid", "-//Baserow//Calendar//EN")
     calendar.add("version", "2.0")
     calendar.add("x-wr-calname", view.name)
     calendar.add("name", view.name)

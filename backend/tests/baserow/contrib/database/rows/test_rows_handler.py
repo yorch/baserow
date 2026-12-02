@@ -171,13 +171,13 @@ def test_create_row(send_mock, data_fixture):
     assert getattr(row_1, f"field_{name_field.id}") == "Tesla"
     assert getattr(row_1, f"field_{speed_field.id}") == 240
     assert getattr(row_1, f"field_{price_field.id}") == Decimal("59999.99")
-    assert not getattr(row_1, f"field_9999", None)
+    assert not getattr(row_1, "field_9999", None)
     assert row_1.order == 1
     row_1.refresh_from_db()
     assert getattr(row_1, f"field_{name_field.id}") == "Tesla"
     assert getattr(row_1, f"field_{speed_field.id}") == 240
     assert getattr(row_1, f"field_{price_field.id}") == Decimal("59999.99")
-    assert not getattr(row_1, f"field_9999", None)
+    assert not getattr(row_1, "field_9999", None)
     assert row_1.order == Decimal("1.00000000000000000000")
     assert row_1.last_modified_by == user
 

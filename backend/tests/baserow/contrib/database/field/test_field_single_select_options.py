@@ -34,10 +34,10 @@ def test_migration_rows_with_deleted_singleselect_options(
     single_select_field = data_fixture.create_single_select_field(table=table)
 
     option_a = data_fixture.create_select_option(
-        field=single_select_field, value=f"Option A"
+        field=single_select_field, value="Option A"
     )
     option_b = data_fixture.create_select_option(
-        field=single_select_field, value=f"Option B"
+        field=single_select_field, value="Option B"
     )
 
     row_with_b = (
@@ -96,8 +96,8 @@ def test_single_select_ids_are_removed_from_rows_when_deleted(data_fixture):
     table = data_fixture.create_database_table(database=database)
     single_select_field = data_fixture.create_single_select_field(table=table)
 
-    option_a = data_fixture.create_select_option(field=single_select_field, value=f"A")
-    option_b = data_fixture.create_select_option(field=single_select_field, value=f"B")
+    option_a = data_fixture.create_select_option(field=single_select_field, value="A")
+    option_b = data_fixture.create_select_option(field=single_select_field, value="B")
 
     row_with_b = (
         RowHandler()

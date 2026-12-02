@@ -208,7 +208,7 @@ class BucketLimitField(serializers.IntegerField):
         )
 
 
-class UpdatePremiumDashboardAttributesSerializer(serializers.Serializer):
+class UpdateDashboardLogoSerializer(serializers.Serializer):
     show_logo = serializers.BooleanField(
         required=False,
         help_text="Whether the Baserow logo is shown on the publicly shared "

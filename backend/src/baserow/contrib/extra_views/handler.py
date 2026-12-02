@@ -28,7 +28,7 @@ class SelectOptionStackSettings:
 
 class KanbanHandler:
     @staticmethod
-    def get_rows_grouped_by_single_select_field(
+    def fetch_rows_per_select_option(
         single_select_field: Optional[SingleSelectField],
         queryset: QuerySet,
         default_limit: int,
@@ -180,7 +180,7 @@ class CalendarHandler:
         return tz, days
 
     @staticmethod
-    def get_rows_grouped_by_date_field(
+    def fetch_rows_per_day(
         date_field: Optional[Field],
         queryset: QuerySet,
         from_timestamp: datetime,

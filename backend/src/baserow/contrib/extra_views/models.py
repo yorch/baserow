@@ -12,8 +12,7 @@ from baserow.core.mixins import HierarchicalModelMixin
 
 from .constants import DEFAULT_TIMESCALE, TIMESCALE_CHOICES
 
-# NOTE: the table names intentionally keep the `database_` prefix so that databases
-# created by earlier Baserow versions keep working (use `migrate --fake-initial`).
+# NOTE: this fork supports fresh installs only; see `baserow.core.migration_guard`.
 
 
 def _field_options_manager(view_field_name: str):
@@ -53,9 +52,6 @@ class KanbanView(View):
         "card cover image.",
     )
 
-    class Meta:
-        db_table = "database_kanbanview"
-
 
 class KanbanViewFieldOptions(HierarchicalModelMixin, models.Model):
     objects = _field_options_manager("kanban_view")()
@@ -77,7 +73,6 @@ class KanbanViewFieldOptions(HierarchicalModelMixin, models.Model):
         return self.kanban_view
 
     class Meta:
-        db_table = "database_kanbanviewfieldoptions"
         ordering = ("order", "field_id")
         unique_together = ("kanban_view", "field")
 
@@ -105,9 +100,6 @@ class CalendarView(View):
         db_index=True,
         help_text="The unique slug where the iCal feed can be accessed on.",
     )
-
-    class Meta:
-        db_table = "database_calendarview"
 
     @staticmethod
     def create_new_ical_slug() -> str:
@@ -143,7 +135,6 @@ class CalendarViewFieldOptions(HierarchicalModelMixin, models.Model):
         return self.calendar_view
 
     class Meta:
-        db_table = "database_calendarviewfieldoptions"
         ordering = ("order", "field_id")
         unique_together = ("calendar_view", "field")
 
@@ -174,9 +165,6 @@ class TimelineView(View):
         help_text="The unit of the time axis.",
     )
 
-    class Meta:
-        db_table = "database_timelineview"
-
 
 class TimelineViewFieldOptions(HierarchicalModelMixin, models.Model):
     objects = _field_options_manager("timeline_view")()
@@ -197,6 +185,5 @@ class TimelineViewFieldOptions(HierarchicalModelMixin, models.Model):
         return self.timeline_view
 
     class Meta:
-        db_table = "database_timelineviewfieldoptions"
         ordering = ("order", "field_id")
         unique_together = ("timeline_view", "field")

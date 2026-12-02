@@ -1778,7 +1778,7 @@ def test_can_filter_in_aggregated_formulas(data_fixture):
     formula_field = data_fixture.create_formula_field(
         user=user,
         table=table_a,
-        formula=f"max(filter(lookup('link', 'autonr'), lookup('link', 'check')))",
+        formula="max(filter(lookup('link', 'autonr'), lookup('link', 'check')))",
     )
 
     row_a1, row_a2, row_a3 = (
@@ -1844,7 +1844,7 @@ def test_can_filter_in_aggregated_formulas_with_multipleselects(data_fixture):
     formula_field = data_fixture.create_formula_field(
         user=user,
         table=table_a,
-        formula=f"count(filter(lookup('link', 'mm'), lookup('link', 'check')))",
+        formula="count(filter(lookup('link', 'mm'), lookup('link', 'check')))",
     )
 
     row_a1, row_a2, row_a3 = (

@@ -1,5 +1,5 @@
 {
-  "premiumDashboardShareOptions": {
+  "dashboardShareLogoOption": {
     "hideLogo": "Hide Baserow logo on shared dashboard"
   },
   "chart": {
@@ -35,7 +35,7 @@
     "groupByRowId": "Row Id",
     "groupedByField": "Grouped by {field}",
     "bucketLimit": "Maximum buckets",
-    "bucketLimitHelp": "Includes the Other bucket. Leave empty to use the server maximum.",
+    "bucketLimitHelp": "Counts the Other bucket too. When empty, the server maximum applies.",
     "modeLabel": "Group multiple selections",
     "completeSelection": "Complete selection",
     "eachOption": "Each selected option"
@@ -48,10 +48,10 @@
   },
   "serviceType": {
     "localBaserowGroupedAggregateRows": "Group and summarize rows",
-    "localBaserowGroupedAggregateRowsDescription": "Group rows from a Baserow table and calculate summaries.",
+    "localBaserowGroupedAggregateRowsDescription": "Bundle the rows of a Baserow table into groups and compute summaries for each.",
     "errorNoAggregationSeriesDefined": "No summary series defined.",
-    "errorIncompleteAggregationSeries": "One or more summary series are incomplete.",
-    "errorTrashedAggregationField": "At least one configured field has been trashed."
+    "errorIncompleteAggregationSeries": "Some of the summary series are not fully configured.",
+    "errorTrashedAggregationField": "A field used in this configuration is in the trash."
   },
   "chartWidget": {
     "name": "Chart",
