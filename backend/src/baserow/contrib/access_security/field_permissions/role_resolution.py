@@ -17,6 +17,10 @@ from .constants import ROLE_ADMIN, ROLE_BUILDER, ROLE_EDITOR
 LEVELS_BY_ROLE_UID = {
     "ADMIN": {ROLE_ADMIN, ROLE_BUILDER, ROLE_EDITOR},
     "MEMBER": {ROLE_BUILDER, ROLE_EDITOR},
+    # The workspace roles stored by the role based permission manager (rbac). Lower
+    # roles (commenter, viewer, no access) can't edit content, so they get no level.
+    "BUILDER": {ROLE_BUILDER, ROLE_EDITOR},
+    "EDITOR": {ROLE_EDITOR},
 }
 
 
