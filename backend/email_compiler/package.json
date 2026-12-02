@@ -2,6 +2,7 @@
   "name": "baserow_email_compiler",
   "description": "A simple script which looks for all .mjml.eta files in the backend and compiles them to django templates ready for emailing.",
   "version": "0.0.1",
+  "license": "MIT",
   "private": true,
   "main": "baserowEmailCompiler.js",
   "dependencies": {
