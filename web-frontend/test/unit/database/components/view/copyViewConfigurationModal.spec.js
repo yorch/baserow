@@ -157,13 +157,13 @@ describe('CopyViewConfigurationModal', () => {
       label('fieldOrder'),
       label('filters'),
       label('sorts'),
+      label('decorations'),
       label('defaultRowValues'),
     ])
     expect(disabledSwitchLabels(wrapper)).toEqual([
       label('fieldWidths'),
       label('viewSettings'),
       label('groupBys'),
-      label('decorations'),
     ])
   })
 
@@ -187,6 +187,7 @@ describe('CopyViewConfigurationModal', () => {
       label('filters'),
       label('sorts'),
       label('groupBys'),
+      label('decorations'),
       label('defaultRowValues'),
     ])
 

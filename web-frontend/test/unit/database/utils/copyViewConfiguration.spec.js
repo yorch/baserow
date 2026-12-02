@@ -2,7 +2,6 @@ import { readFileSync } from 'fs'
 import { resolve } from 'path'
 import { TestApp } from '@baserow/test/helpers/testApp'
 import { expect } from 'vitest'
-import { ViewDecoratorType } from '@baserow/modules/database/viewDecorators'
 
 import {
   getCompatibleSourceViews,
@@ -47,8 +46,8 @@ describe('getEnabledCopyOptionKeys', () => {
 
   const view = (type) => ({ id: 1, type })
 
-  // Core registers no view decorator type, so the `decorations` option stays
-  // disabled until a feature module registers a compatible one.
+  // The `decorations` option is enabled because the view_features module registers
+  // decorator types compatible with grid views.
   test('grid to grid enables every option with an available decorator', () => {
     const registry = testApp.getRegistry()
     expect(
@@ -61,25 +60,9 @@ describe('getEnabledCopyOptionKeys', () => {
       'filters',
       'sorts',
       'group_bys',
+      'decorations',
       'default_row_values',
     ])
-
-    class CompatibleDecoratorType extends ViewDecoratorType {
-      static getType() {
-        return 'compatible_decorator'
-      }
-
-      isCompatible(view) {
-        return view.type === 'grid'
-      }
-    }
-    registry.register(
-      'viewDecorator',
-      new CompatibleDecoratorType({ app: testApp })
-    )
-    expect(
-      getEnabledCopyOptionKeys(registry, view('grid'), view('grid'))
-    ).toContain('decorations')
   })
 
   test('grid to gallery disables grid specific options', () => {
@@ -91,6 +74,7 @@ describe('getEnabledCopyOptionKeys', () => {
       'field_order',
       'filters',
       'sorts',
+      'decorations',
       'default_row_values',
     ])
     // The intersection is symmetric on the option keys.
