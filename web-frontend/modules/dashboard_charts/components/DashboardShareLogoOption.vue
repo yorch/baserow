@@ -32,12 +32,9 @@ const toggle = async (checked) => {
   const previous = props.dashboard.show_logo
   emit('update-dashboard', { show_logo: !checked })
   try {
-    await DashboardService($client).updateLogoVisibility(
-      props.dashboard.id,
-      {
-        show_logo: !checked,
-      }
-    )
+    await DashboardService($client).updateLogoVisibility(props.dashboard.id, {
+      show_logo: !checked,
+    })
   } catch (error) {
     emit('update-dashboard', { show_logo: previous })
     notifyIf(error, 'application')
