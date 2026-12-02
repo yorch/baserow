@@ -11,6 +11,7 @@ from rest_framework.status import (
     HTTP_200_OK,
     HTTP_204_NO_CONTENT,
     HTTP_400_BAD_REQUEST,
+    HTTP_401_UNAUTHORIZED,
     HTTP_404_NOT_FOUND,
 )
 
@@ -68,10 +69,11 @@ def test_list_workspace_invitations(api_client, data_fixture):
         ),
         HTTP_AUTHORIZATION=f"JWT {token_2}",
     )
-    assert response.status_code == HTTP_400_BAD_REQUEST
-    assert response.json()["error"] == "ERROR_USER_INVALID_GROUP_PERMISSIONS"
+    assert response.status_code == HTTP_401_UNAUTHORIZED
+    assert response.json()["error"] == "PERMISSION_DENIED"
     assert (
-        response.json()["detail"] == "You need workspace.list_invitations permissions."
+        response.json()["detail"]
+        == "You don't have the required permission to execute this operation."
     )
 
     response = api_client.get(
@@ -215,8 +217,8 @@ def test_create_workspace_invitation(api_client, data_fixture):
         HTTP_AUTHORIZATION=f"JWT {token_3}",
     )
     response_json = response.json()
-    assert response.status_code == HTTP_400_BAD_REQUEST
-    assert response_json["error"] == "ERROR_USER_INVALID_GROUP_PERMISSIONS"
+    assert response.status_code == HTTP_401_UNAUTHORIZED
+    assert response_json["error"] == "PERMISSION_DENIED"
 
     # Custom messages are no longer supported: any `message` in the request body is
     # silently ignored and neither persisted nor returned.
@@ -305,8 +307,8 @@ def test_get_workspace_invitation(api_client, data_fixture):
         HTTP_AUTHORIZATION=f"JWT {token_2}",
     )
     response_json = response.json()
-    assert response.status_code == HTTP_400_BAD_REQUEST
-    assert response_json["error"] == "ERROR_USER_INVALID_GROUP_PERMISSIONS"
+    assert response.status_code == HTTP_401_UNAUTHORIZED
+    assert response_json["error"] == "PERMISSION_DENIED"
 
     response = api_client.get(
         reverse(
@@ -375,8 +377,8 @@ def test_update_workspace_invitation(api_client, data_fixture):
         HTTP_AUTHORIZATION=f"JWT {token_2}",
     )
     response_json = response.json()
-    assert response.status_code == HTTP_400_BAD_REQUEST
-    assert response_json["error"] == "ERROR_USER_INVALID_GROUP_PERMISSIONS"
+    assert response.status_code == HTTP_401_UNAUTHORIZED
+    assert response_json["error"] == "PERMISSION_DENIED"
 
     response = api_client.patch(
         reverse(
@@ -462,8 +464,8 @@ def test_delete_workspace_invitation(api_client, data_fixture):
         HTTP_AUTHORIZATION=f"JWT {token_2}",
     )
     response_json = response.json()
-    assert response.status_code == HTTP_400_BAD_REQUEST
-    assert response_json["error"] == "ERROR_USER_INVALID_GROUP_PERMISSIONS"
+    assert response.status_code == HTTP_401_UNAUTHORIZED
+    assert response_json["error"] == "PERMISSION_DENIED"
 
     response = api_client.delete(
         reverse(

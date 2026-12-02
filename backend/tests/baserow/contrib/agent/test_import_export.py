@@ -220,8 +220,10 @@ def test_a_restored_snapshot_keeps_run_as_for_members_who_may_bind_it(
 ):
     people = {"admin": data_fixture.create_user(), "member": data_fixture.create_user()}
     agent = configured_agent(user=people["admin"])
+    # With roles, only admins create and restore snapshots, so the other person
+    # needs that role to take part.
     data_fixture.create_user_workspace(
-        workspace=agent.workspace, user=people["member"], permissions="MEMBER"
+        workspace=agent.workspace, user=people["member"], permissions="ADMIN"
     )
     identity = data_fixture.create_identity(workspace=agent.workspace)
     agent.run_as_subject_type, agent.run_as_subject_id = "auth.User", identity.id
@@ -246,7 +248,7 @@ def test_run_as_copy_clears_invalid_references(data_fixture, configured_agent, s
     user = data_fixture.create_user()
     agent = configured_agent(user=user)
     identity = IdentityHandler().create_identity(
-        workspace=agent.workspace, name="Investor"
+        workspace=agent.workspace, name="Investor", role_uid="MEMBER"
     )
     agent.run_as_subject_type, agent.run_as_subject_id = "auth.User", identity.id
     if state == "missing":
@@ -356,7 +358,7 @@ def test_run_as_is_exported_only_for_internal_copies(
 ):
     agent = configured_agent()
     identity = IdentityHandler().create_identity(
-        workspace=agent.workspace, name="Investor"
+        workspace=agent.workspace, name="Investor", role_uid="MEMBER"
     )
     agent.run_as_subject_type, agent.run_as_subject_id = "auth.User", identity.id
     config = ImportExportConfig(include_permission_data=False, **config_values)
@@ -377,7 +379,7 @@ def test_portable_import_clears_run_as_even_when_identity_exists(
 ):
     agent = configured_agent()
     identity = IdentityHandler().create_identity(
-        workspace=agent.workspace, name="Investor"
+        workspace=agent.workspace, name="Investor", role_uid="MEMBER"
     )
     agent.run_as_subject_type, agent.run_as_subject_id = "auth.User", identity.id
     AgentHandler().set_allowed_tools(agent, ["list_tables", "create_rows"])
@@ -400,7 +402,7 @@ def test_template_install_clears_run_as_with_a_destination_identity_collision(
     user = data_fixture.create_user()
     agent = configured_agent(user=user)
     identity = IdentityHandler().create_identity(
-        workspace=agent.workspace, name="Investor"
+        workspace=agent.workspace, name="Investor", role_uid="MEMBER"
     )
     agent.run_as_subject_type, agent.run_as_subject_id = "auth.User", identity.id
     AgentHandler().set_allowed_tools(agent, ["list_tables", "create_rows"])

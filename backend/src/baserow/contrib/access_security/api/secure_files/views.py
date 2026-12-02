@@ -31,7 +31,7 @@ from .errors import ERROR_SECURE_FILE_SERVE_EXCEPTION
 
 class BinaryRenderer(BaseRenderer):
     media_type = "application/octet-stream"
-    format = None
+    format = "binary"
     charset = None
     render_style = "binary"
 

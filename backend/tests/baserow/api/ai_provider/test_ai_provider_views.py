@@ -508,8 +508,8 @@ def test_workspace_provider_api_requires_workspace_admin_permission(
         HTTP_AUTHORIZATION=f"JWT {token}",
     )
 
-    assert response.status_code == HTTP_400_BAD_REQUEST
-    assert response.json()["error"] == "ERROR_USER_INVALID_GROUP_PERMISSIONS"
+    assert response.status_code == HTTP_401_UNAUTHORIZED
+    assert response.json()["error"] == "PERMISSION_DENIED"
 
 
 @pytest.mark.django_db
@@ -929,7 +929,7 @@ def test_reset_workspace_override_while_instance_provider_is_excluded(
         "kuma"
     ] == {
         "is_enabled": False,
-        "state": "invalid",
+        "state": "unavailable",
     }
 
     instance_provider.excluded_workspaces.remove(workspace)
@@ -1315,8 +1315,8 @@ def test_model_usage_requires_workspace_admin_permission(api_client, data_fixtur
         HTTP_AUTHORIZATION=f"JWT {token}",
     )
 
-    assert response.status_code == HTTP_400_BAD_REQUEST
-    assert response.json()["error"] == "ERROR_USER_INVALID_GROUP_PERMISSIONS"
+    assert response.status_code == HTTP_401_UNAUTHORIZED
+    assert response.json()["error"] == "PERMISSION_DENIED"
 
 
 @pytest.mark.django_db

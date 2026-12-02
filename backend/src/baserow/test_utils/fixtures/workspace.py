@@ -13,6 +13,9 @@ class WorkspaceFixtures:
         trashed = kwargs.pop("trashed", False)
         is_active = kwargs.pop("is_active", True)
         kwargs.setdefault("name", self.fake.name())
+        # Identities start without access when roles are enabled, the tests that need
+        # a different role pass it explicitly.
+        kwargs.setdefault("role_uid", "MEMBER")
         identity = IdentityHandler().create_identity(workspace, **kwargs)
         if trashed:
             identity.profile.trashed = True
