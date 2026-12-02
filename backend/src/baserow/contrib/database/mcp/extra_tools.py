@@ -6,6 +6,7 @@ copying fields, and updating, sharing and grouping views.
 
 from baserow.contrib.database.tools import (
     databases,
+    exports,
     field_ops,
     rows,
     view_more,
@@ -152,6 +153,29 @@ class UpdateViewFieldOptionsMcpTool(DomainFunctionMCPTool):
     function = view_more.update_view_field_options
 
 
+class ListExportTypesMcpTool(DomainFunctionMCPTool):
+    type = "list_export_types"
+    group = GROUP_DATABASE_READ
+    title = "List the export file types"
+    read_only = True
+    function = exports.list_export_types
+
+
+class ExportTableMcpTool(DomainFunctionMCPTool):
+    type = "export_table"
+    group = GROUP_DATABASE_EDIT
+    title = "Export a table or view to a file"
+    function = exports.export_table
+
+
+class GetTableExportMcpTool(DomainFunctionMCPTool):
+    type = "get_table_export"
+    group = GROUP_DATABASE_READ
+    title = "Get the progress of a table export"
+    read_only = True
+    function = exports.get_table_export
+
+
 EXTRA_TOOLS = [
     GetRowMcpTool,
     CountRowsMcpTool,
@@ -170,6 +194,9 @@ EXTRA_TOOLS = [
     DeleteViewFilterGroupMcpTool,
     SetViewGroupBysMcpTool,
     UpdateViewFieldOptionsMcpTool,
+    ListExportTypesMcpTool,
+    ExportTableMcpTool,
+    GetTableExportMcpTool,
 ]
 
 

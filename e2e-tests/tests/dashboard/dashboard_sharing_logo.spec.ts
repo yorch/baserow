@@ -1,6 +1,5 @@
 /**
- * Hiding the Baserow logo on a shared dashboard is a premium option of the
- * share popover. The instance wide enterprise licence covers it.
+ * Hiding the Baserow logo on a shared dashboard is an option of the share popover.
  */
 
 import type { Page } from "@playwright/test";
@@ -14,12 +13,6 @@ import {
   publicDashboardUrl,
   SUMMARY_WIDGET_VALUE,
 } from "../../fixtures/dashboard/sharing";
-import {
-  createLicense,
-  deleteLicense,
-  ENTERPRISE_LICENSE,
-  License,
-} from "../../fixtures/licence";
 import { expect, test } from "../baserowTest";
 
 const DASHBOARD_NAME = "Dashboard logo e2e";
@@ -35,17 +28,12 @@ async function expectPublicDashboard(page: Page): Promise<void> {
   );
 }
 
-test.describe("Dashboard sharing premium options", () => {
-  let license: License | undefined;
+test.describe("Dashboard sharing options", () => {
 
   test.beforeAll(async () => {
-    license = await createLicense(ENTERPRISE_LICENSE);
   });
 
   test.afterAll(async () => {
-    if (license) {
-      await deleteLicense(license);
-    }
   });
 
   test("hides the Baserow logo from visitors", async ({

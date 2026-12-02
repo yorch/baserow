@@ -2,22 +2,16 @@ import { getClient } from "../../client";
 import { createBuilderElement } from "../../fixtures/builder/builderElement";
 import { createBuilderPage } from "../../fixtures/builder/builderPage";
 import { publishBuilder } from "../../fixtures/builder/domain";
-import {
-  createLicense,
-  deleteLicense,
-  ENTERPRISE_LICENSE,
-} from "../../fixtures/licence";
 import { baserowConfig } from "../../playwright.config";
 import { expect, test } from "../baserowTest";
 
-test("renders published head HTML in order and executes it once per document @enterprise", async ({
+test("renders published head HTML in order and executes it once per document", async ({
   builderPagePage,
   goto,
   page,
   workspacePage,
 }) => {
   test.setTimeout(90000);
-  const license = await createLicense(ENTERPRISE_LICENSE);
   try {
     const { builder, builderPage } = builderPagePage;
     const nextPage = await createBuilderPage("Next page", "/next", builder);
@@ -82,6 +76,5 @@ test("renders published head HTML in order and executes it once per document @en
     await expect(marker).toHaveAttribute("content", "published");
     expect(await headRuns()).toEqual(["first", "second"]);
   } finally {
-    await deleteLicense(license);
   }
 });

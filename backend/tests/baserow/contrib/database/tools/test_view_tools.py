@@ -1013,3 +1013,23 @@ def test_refused_filters_are_item_errors_with_a_model_hint(data_fixture):
     assert error["message"] == "Field 999999 is not in this view's table."
     assert str(field.id) in error["hint"]
     assert result["error"]["message"] == error["message"]
+
+
+@pytest.mark.django_db
+def test_create_views_can_create_a_personal_view(table_ctx):
+    ctx, table = table_ctx
+
+    result = create_views(
+        ctx,
+        table.id,
+        [
+            ViewItemCreate(name="Mine", type="grid", ownership_type="personal"),
+            ViewItemCreate(name="Shared", type="grid"),
+        ],
+    )
+
+    assert [v["name"] for v in result["created_views"]] == ["Mine", "Shared"]
+    owners = dict(
+        View.objects.filter(table=table).values_list("name", "ownership_type")
+    )
+    assert owners == {"Mine": "personal", "Shared": "collaborative"}
