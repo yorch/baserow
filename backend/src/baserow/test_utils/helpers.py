@@ -279,11 +279,13 @@ def setup_interesting_test_table(
         ],
         "phone_number": "+4412345678",
         "password": "test",
-        "ai": "I'm an AI.",
-        "ai_choice": SelectOption.objects.get(
-            value="Object", field_id=name_to_field_id["ai_choice"]
-        ).id,
     }
+    # The AI field type is provided by an optional app.
+    if "ai" in name_to_field_id:
+        values["ai"] = "I'm an AI."
+        values["ai_choice"] = SelectOption.objects.get(
+            value="Object", field_id=name_to_field_id["ai_choice"]
+        ).id
 
     with freeze_time("2020-02-01 01:23"):
         data_fixture.create_user_file(

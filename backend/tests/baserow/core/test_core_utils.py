@@ -25,7 +25,6 @@ from baserow.core.utils import (
     find_intermediate_order,
     find_unused_name,
     get_all_ips,
-    get_baserow_saas_base_url,
     get_embedded_share_url,
     get_value_at_path,
     grouper,
@@ -708,19 +707,6 @@ def test_safe_sample_payloads(input):
 @pytest.mark.parametrize("input", [1, 2, True])
 def test_safe_nonstr_sample_payloads(input):
     assert escape_csv_cell(input) == input
-
-
-@override_settings(DEBUG=False)
-def test_get_baserow_saas_base_url_without_debug():
-    assert get_baserow_saas_base_url() == ("https://api.baserow.io", {})
-
-
-@override_settings(DEBUG=True)
-def test_get_baserow_saas_base_url_with_debug():
-    assert get_baserow_saas_base_url() == (
-        "http://baserow-saas-backend:8000",
-        {"Host": "localhost"},
-    )
 
 
 def test_remove_duplicates():

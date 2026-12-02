@@ -469,10 +469,15 @@ def get_example_multiple_rows_metadata_serializer() -> serializers.Serializer:
     :return: A serializer containing a dictionary of row id to row metadata.
     """
 
-    per_row_serializer = get_example_row_metadata_serializer()
+    # Without any registered metadata type the per row serializer would be empty,
+    # which can't be documented.
+    if row_metadata_registry.get_all():
+        child = get_example_row_metadata_serializer()()
+    else:
+        child = serializers.DictField()
 
     return serializers.DictField(
-        child=per_row_serializer(),
+        child=child,
         required=False,
         help_text="An object keyed by row id with a value being an object containing "
         "additional metadata about that row. A row might not have metadata and will "

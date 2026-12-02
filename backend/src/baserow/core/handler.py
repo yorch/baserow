@@ -353,7 +353,9 @@ class CoreHandler:
         undetermined_checks = set(checks)
         load_user_types(check.actor for check in checks)
 
-        for permission_manager_name in settings.PERMISSION_MANAGERS:
+        for (
+            permission_manager_name
+        ) in permission_manager_type_registry.get_enabled_names():
             if not undetermined_checks:
                 break
 
@@ -559,7 +561,9 @@ class CoreHandler:
         """
 
         result = []
-        for permission_manager_name in settings.PERMISSION_MANAGERS:
+        for (
+            permission_manager_name
+        ) in permission_manager_type_registry.get_enabled_names():
             permission_manager_type = permission_manager_type_registry.get(
                 permission_manager_name
             )
@@ -624,7 +628,9 @@ class CoreHandler:
         :return: The queryset, potentially filtered.
         """
 
-        for permission_manager_name in settings.PERMISSION_MANAGERS:
+        for (
+            permission_manager_name
+        ) in permission_manager_type_registry.get_enabled_names():
             permission_manager_type = permission_manager_type_registry.get(
                 permission_manager_name
             )
@@ -695,7 +701,9 @@ class CoreHandler:
         filters_per_workspace: Dict[int, List[Q]] = defaultdict(list)
         denied_workspace_ids = set()
 
-        for permission_manager_name in settings.PERMISSION_MANAGERS:
+        for (
+            permission_manager_name
+        ) in permission_manager_type_registry.get_enabled_names():
             if not pending:
                 break
 
@@ -1294,7 +1302,7 @@ class CoreHandler:
     def get_workspace_role_uid(self, role_uid: str, workspace: Workspace) -> str:
         """Resolve a role alias using the workspace's active permission managers."""
 
-        for manager_name in settings.PERMISSION_MANAGERS:
+        for manager_name in permission_manager_type_registry.get_enabled_names():
             manager = permission_manager_type_registry.get(manager_name)
             resolved_role_uid = manager.get_workspace_role_uid(role_uid, workspace)
             if resolved_role_uid is not None:
@@ -1314,7 +1322,9 @@ class CoreHandler:
         :raises InvalidWorkspaceRole: If the role is not available.
         """
 
-        for permission_manager_name in settings.PERMISSION_MANAGERS:
+        for (
+            permission_manager_name
+        ) in permission_manager_type_registry.get_enabled_names():
             is_valid = permission_manager_type_registry.get(
                 permission_manager_name
             ).is_workspace_role_uid_valid(role_uid, workspace)
@@ -1338,7 +1348,9 @@ class CoreHandler:
         :return: The resolved role uid.
         """
 
-        for permission_manager_name in settings.PERMISSION_MANAGERS:
+        for (
+            permission_manager_name
+        ) in permission_manager_type_registry.get_enabled_names():
             role_uid = permission_manager_type_registry.get(
                 permission_manager_name
             ).get_workspace_user_role_uid(workspace_user)
@@ -1372,7 +1384,9 @@ class CoreHandler:
         :return: True if the new role is an upgrade.
         """
 
-        for permission_manager_name in settings.PERMISSION_MANAGERS:
+        for (
+            permission_manager_name
+        ) in permission_manager_type_registry.get_enabled_names():
             is_upgrade = permission_manager_type_registry.get(
                 permission_manager_name
             ).is_workspace_role_upgrade(current_role_uid, new_role_uid, workspace)

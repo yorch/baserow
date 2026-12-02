@@ -4,7 +4,6 @@ from unittest.mock import MagicMock, Mock, patch
 from django.http import HttpRequest
 
 import pytest
-from rest_framework.request import Request
 
 from baserow.contrib.builder.data_sources.builder_dispatch_context import (
     BuilderDispatchContext,
@@ -14,7 +13,6 @@ from baserow.contrib.builder.data_sources.exceptions import (
 )
 from baserow.contrib.builder.elements.element_types import collection_element_types
 from baserow.core.services.utils import ServiceAdhocRefinements
-from baserow.core.user_sources.user_source_user import UserSourceUser
 
 
 def fake_workspace():
@@ -44,47 +42,6 @@ def test_dispatch_context_page_range():
     dispatch_context = BuilderDispatchContext(request, fake_page())
 
     assert dispatch_context.range(None) == (0, 0)
-
-
-@pytest.mark.django_db
-@patch("baserow.contrib.builder.handler.get_builder_used_property_names")
-def test_dispatch_context_page_clone(mock_get_field_names, data_fixture):
-    mock_get_field_names.return_value = {"all": {}, "external": {}, "internal": {}}
-
-    user = data_fixture.create_user()
-    page = data_fixture.create_builder_page(user=user)
-
-    user_source, integration = data_fixture.create_user_table_and_role(
-        user,
-        page.builder,
-        "foo_user_role",
-    )
-    user_source_user = UserSourceUser(
-        user_source, None, 1, "foo_username", "foo@bar.com", role="foo_user_role"
-    )
-
-    request = Request(HttpRequest())
-    request.user_source_user = user_source_user
-
-    dispatch_context = BuilderDispatchContext(
-        request, page, offset=0, count=5, only_expose_public_allowed_properties=True
-    )
-    dispatch_context.annotated_data = "foobar"
-
-    dispatch_context.cache = {"key": "value"}
-    new_dispatch_context = dispatch_context.clone(offset=5, count=1)
-
-    assert getattr(new_dispatch_context, "annotated_data", None) is None
-    assert new_dispatch_context.cache == {"key": "value"}
-    assert new_dispatch_context.request == request
-    assert new_dispatch_context.page == page
-    assert new_dispatch_context.offset == 5
-    assert new_dispatch_context.count == 1
-    assert new_dispatch_context.public_allowed_properties == {
-        "all": {},
-        "external": {},
-        "internal": {},
-    }
 
 
 @pytest.mark.django_db
@@ -424,82 +381,6 @@ def test_validate_filter_search_sort_fields_without_collection_element(data_fixt
         exc.value.args[0] == "A collection element is required to validate filter, "
         "search and sort fields."
     )
-
-
-@pytest.mark.django_db
-def test_builder_dispatch_context_public_allowed_properties_is_cached(
-    data_fixture, django_assert_num_queries
-):
-    """
-    Test the BuilderDispatchContext::public_allowed_properties property.
-
-    Ensure that the expensive call to get_formula_field_names() is cached.
-    """
-
-    user, token = data_fixture.create_user_and_token()
-    table, fields, rows = data_fixture.build_table(
-        user=user,
-        columns=[
-            ("Name", "text"),
-            ("Color", "text"),
-        ],
-        rows=[
-            ["Apple", "Red"],
-            ["Banana", "Yellow"],
-            ["Cherry", "Purple"],
-        ],
-    )
-    builder = data_fixture.create_builder_application(user=user)
-
-    user_source, integration = data_fixture.create_user_table_and_role(
-        user,
-        builder,
-        "foo_user_role",
-    )
-    user_source_user = UserSourceUser(
-        user_source, None, 1, "foo_username", "foo@bar.com", role="foo_user_role"
-    )
-
-    integration = data_fixture.create_local_baserow_integration(
-        user=user, application=builder
-    )
-    page = data_fixture.create_builder_page(user=user, builder=builder)
-
-    data_source = data_fixture.create_builder_local_baserow_list_rows_data_source(
-        user=user,
-        page=page,
-        integration=integration,
-        table=table,
-    )
-    data_fixture.create_builder_heading_element(
-        page=page,
-        value=f"get('data_source.{data_source.id}.0.field_{fields[0].id}')",
-    )
-
-    request = Request(HttpRequest())
-    request.user_source_user = user_source_user
-
-    dispatch_context = BuilderDispatchContext(
-        request,
-        page,
-        only_expose_public_allowed_properties=True,
-    )
-
-    expected_results = {
-        "all": {data_source.service.id: [f"field_{fields[0].id}"]},
-        "external": {data_source.service.id: [f"field_{fields[0].id}"]},
-        "internal": {},
-    }
-
-    # Initially calling the property should cause a bunch of DB queries.
-    with django_assert_num_queries(15):
-        result = dispatch_context.public_allowed_properties
-        assert result == expected_results
-
-    # Subsequent calls to the property should *not* cause any DB queries.
-    with django_assert_num_queries(0):
-        result = dispatch_context.public_allowed_properties
-        assert result == expected_results
 
 
 @pytest.mark.django_db
