@@ -28,30 +28,26 @@
       {% load i18n %}
   </mj-raw>
   <mj-head>
-    <mj-font
-            href="https://fonts.googleapis.com/css?family=Inter:400,600"
-            name="Inter"
-    ></mj-font>
     <mj-attributes>
       <mj-class
               name="title"
               font-size="22px"
               color="#070810"
-              font-family="Inter,sans-serif"
+              font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif"
               font-weight="600"
       />
       <mj-class
               name="text"
               font-size="13px"
               color="#070810"
-              font-family="Inter,sans-serif"
+              font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif"
               line-height="170%"
       />
       <mj-class
               name="button"
               font-size="15px"
               color="#ffffff"
-              font-family="Inter,sans-serif"
+              font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif"
               font-weight="600"
               align="left"
               background-color="#5190ef"
@@ -62,13 +58,13 @@
               name="button-url"
               font-size="12px"
               color="#9c9c9f"
-              font-family="Inter,sans-serif"
+              font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif"
       />
       <mj-class
               name="notification-title"
               font-size="14px"
               color="#070810"
-              font-family="Inter,sans-serif"
+              font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif"
               line-height="170%"
       />
       <mj-class
@@ -76,7 +72,7 @@
               font-size="12px"
               line-height="18px"
               color="#838387"
-              font-family="Inter,sans-serif"
+              font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif"
       />
       <mj-class
               name="mb-20"

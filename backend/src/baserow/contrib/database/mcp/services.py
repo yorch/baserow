@@ -16,7 +16,7 @@ from baserow.core.mcp.exceptions import MCPToolInputError
 from baserow.core.models import Workspace
 
 # ---------------------------------------------------------------------------
-# Query helpers (shared with enterprise assistant)
+# Query helpers (shared with the assistant)
 # ---------------------------------------------------------------------------
 
 
@@ -69,28 +69,3 @@ def get_table(user: AbstractUser, workspace: Workspace, table_id: int) -> Table:
     :raises Table.DoesNotExist: if the table is not found or not accessible.
     """
     return filter_tables(user, workspace).get(id=table_id)
-
-
-# ---------------------------------------------------------------------------
-# Table operations
-# ---------------------------------------------------------------------------
-
-
-def update_table(
-    user: AbstractUser, workspace: Workspace, table_id: int, name: str
-) -> dict:
-    """Rename a table."""
-    from baserow.contrib.database.table.actions import UpdateTableActionType
-
-    table = get_table(user, workspace, table_id)
-    UpdateTableActionType.do(user, table, name=name)
-    # UpdateTableActionType mutates table in-place via the handler
-    return {"id": table.id, "name": table.name, "database_id": table.database_id}
-
-
-def delete_table(user: AbstractUser, workspace: Workspace, table_id: int) -> None:
-    """Delete (trash) a table."""
-    from baserow.contrib.database.table.actions import DeleteTableActionType
-
-    table = get_table(user, workspace, table_id)
-    DeleteTableActionType.do(user, table)

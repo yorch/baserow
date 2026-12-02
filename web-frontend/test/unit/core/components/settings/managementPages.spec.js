@@ -31,6 +31,7 @@ describe('Management pages', () => {
           name: 'Alex Taylor Morgan',
           email: 'alex@example.com',
           permissions: 'ADMIN',
+          teams: [],
           two_factor_auth: { is_enabled: true },
         },
       ])

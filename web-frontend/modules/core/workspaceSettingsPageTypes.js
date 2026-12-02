@@ -8,7 +8,7 @@ export function getFallbackSettingsRoute(pages, routeName) {
   if (pages.some((page) => page.to?.name === routeName)) {
     return null
   }
-  return pages.find((page) => page.navigable)?.to ?? null
+  return pages[0]?.to ?? null
 }
 
 export class WorkspaceSettingsPageType extends Registerable {
@@ -49,18 +49,6 @@ export class WorkspaceSettingsPageType extends Registerable {
    */
   hasPermission(workspace) {
     return true
-  }
-
-  /**
-   * Responsible for returning whether the user has access to
-   * this page's features in this workspace.
-   */
-  isFeatureActive(workspace) {
-    return true
-  }
-
-  getFeatureDeactivatedModal(workspace) {
-    return null
   }
 
   getRoute() {

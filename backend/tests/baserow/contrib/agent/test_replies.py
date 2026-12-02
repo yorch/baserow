@@ -11,7 +11,6 @@ from django.test import override_settings
 from django.urls import reverse
 
 import pytest
-import sentry_sdk
 from asgiref.sync import sync_to_async
 from mcp.server.fastmcp import FastMCP
 from opentelemetry.sdk.trace import TracerProvider
@@ -109,7 +108,6 @@ from baserow.core.registries import Plugin, plugin_registry
 from baserow.core.signals import application_pending_count_updated
 from baserow.core.tools.errors import ToolInputError
 from baserow.core.trash.handler import TrashHandler
-from baserow.test_utils.sentry import make_openai_error, sent_exception_types
 
 from ..integrations.mcp.utils import serve
 from .utils import (
@@ -158,7 +156,9 @@ def allow_tools(
         database=data_fixture.create_database_application(workspace=agent.workspace)
     )
     data_fixture.create_text_field(table=table, name="Name", primary=True)
-    identity = IdentityHandler().create_identity(workspace=agent.workspace, name="Ops")
+    identity = IdentityHandler().create_identity(
+        workspace=agent.workspace, name="Ops", role_uid="MEMBER"
+    )
     AgentHandler().update_configuration(
         agent,
         run_as_subject_type="auth.User" if with_identity else None,
@@ -3127,34 +3127,3 @@ def test_a_failing_plugin_does_not_break_persisting_the_reply(reply_run):
 
     assert reply["plugin_data"] == {}
     assert reply_state(reply_id)[0] == "completed"
-
-
-@pytest.mark.django_db
-@pytest.mark.parametrize(
-    "error, error_code, sent",
-    [
-        # The reply tells why it failed, so the provider's fault isn't sent.
-        (make_openai_error(429), "provider_rate_limited", []),
-        # A request Baserow built that the provider rejects is still sent.
-        (make_openai_error(400), "failed", ["BadRequestError"]),
-    ],
-)
-def test_a_failed_reply_reports_only_baserow_errors_to_sentry(
-    reply_run, mocker, sentry_events, error, error_code, sent
-):
-    async def stream(messages, info):
-        # Like the Sentry AI client integrations, which capture the client error
-        # before re-raising it.
-        sentry_sdk.capture_exception(error)
-        raise error
-        yield
-
-    mocker.patch(
-        "baserow.contrib.agent.chat_run_type.create_reply_model",
-        return_value=(FunctionModel(stream_function=stream), {}),
-    )
-
-    run_reply(reply_run)
-
-    assert reply_state(reply_run.context["reply_id"])[:2] == ("failed", error_code)
-    assert sent_exception_types(sentry_events) == sent

@@ -11,7 +11,7 @@ copy made as described below, `in #N` when an open pull request enforces it, and
 otherwise. Owner is the team that owns the code: `core/database`, or `WAB` (builder,
 automation, dashboard, integrations). Statuses reflect the code as of October 2026; rows
 are added as new cases come up. The WAB fixes tracked in
-[issue #6330](https://github.com/baserow/baserow/issues/6330#issuecomment-6295816218)
+[issue #6330](https://github.com/yorch/baserow/issues/6330#issuecomment-6295816218)
 are reflected below.
 
 ## How a user-template copy is made

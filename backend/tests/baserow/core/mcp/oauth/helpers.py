@@ -64,7 +64,7 @@ def authorize_query(client_id, challenge, redirect_uri=REDIRECT_URI, state="s1")
 def enabled_tool_names():
     from baserow.core.mcp.registries import mcp_tool_registry
 
-    return [tool.name for tool in mcp_tool_registry.get_enabled_tools()]
+    return [tool.name for tool in mcp_tool_registry.get_enabled_tools("workspace")]
 
 
 def obtain_tokens(

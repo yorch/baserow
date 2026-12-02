@@ -490,6 +490,24 @@ class CoreConfig(AppConfig):
         mcp_tool_registry.register(UndoMcpTool())
         mcp_tool_registry.register(RedoMcpTool())
 
+        from baserow.core.mcp.groups import (
+            TrashEditMCPToolGroup,
+            TrashReadMCPToolGroup,
+        )
+        from baserow.core.mcp.trash.tools import (
+            ListTrashMcpTool,
+            RestoreFromTrashMcpTool,
+        )
+
+        mcp_tool_group_registry.register(TrashReadMCPToolGroup())
+        mcp_tool_group_registry.register(TrashEditMCPToolGroup())
+        mcp_tool_registry.register(ListTrashMcpTool())
+        mcp_tool_registry.register(RestoreFromTrashMcpTool())
+
+        from baserow.core.mcp.management.tools import register_management_tools
+
+        register_management_tools()
+
         action_type_registry.register(CreateMCPEndpointActionType())
         action_type_registry.register(UpdateMCPEndpointActionType())
         action_type_registry.register(UpdateMCPEndpointToolsActionType())
@@ -706,9 +724,6 @@ class CoreConfig(AppConfig):
         generative_ai_model_type_registry.register(OllamaGenerativeAIModelType())
         generative_ai_model_type_registry.register(OpenRouterGenerativeAIModelType())
 
-        # Must import the Posthog signal, otherwise it won't work.
-        import baserow.core.posthog  # noqa: F403, F401
-
         self._setup_health_checks()
 
         # Clear the key after migration so we will trigger a new template sync.
@@ -725,13 +740,16 @@ class CoreConfig(AppConfig):
             dispatch_uid="baserow_core_user_template_archive_stamp",
         )
 
+        from baserow.core.migration_guard import refuse_legacy_database
+
+        pre_migrate.connect(
+            refuse_legacy_database,
+            sender=self,
+            dispatch_uid="baserow_core_refuse_legacy_database",
+        )
+
         if settings.CACHALOT_ENABLED:
             pre_migrate.connect(lambda *a, **kw: clear_cachalot_cache(), sender=self)
-
-        if settings.SENTRY_DSN:
-            from baserow.core.sentry import patch_user_model_str
-
-            patch_user_model_str()
 
         import baserow.core.identities.receivers  # noqa: F401
         import baserow.core.last_viewed.receivers  # noqa: F401

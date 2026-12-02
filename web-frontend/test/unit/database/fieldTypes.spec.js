@@ -351,14 +351,6 @@ const mockedFields = {
     type: 'password',
     testingRowData: [null, true, 'test'],
   },
-  ai: {
-    id: 26,
-    name: 'ai',
-    order: 26,
-    primary: false,
-    table_id: 42,
-    ai_output_type: 'text',
-  },
   button: {
     id: 28,
     name: 'button',
@@ -367,6 +359,16 @@ const mockedFields = {
     table_id: 42,
     type: 'button',
     label: 'Open',
+  },
+  ai: {
+    id: 29,
+    name: 'ai',
+    order: 29,
+    primary: false,
+    table_id: 42,
+    type: 'ai',
+    ai_output_type: 'text',
+    testing_row_data: ['test', ''],
   },
 }
 

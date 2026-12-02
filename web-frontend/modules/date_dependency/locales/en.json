@@ -1,0 +1,39 @@
+{
+  "dateDependencyModal": {
+    "errorTitle": "Date dependencies",
+    "dependencyFieldTooltip": "Configure date dependencies",
+    "dependencyFieldTooltipError": "A field rule contains an error",
+    "dependencyFieldForReaderTooltip": "A date dependency rule uses this field",
+    "contextMenuItemLabel": "Configure date dependencies",
+    "title": "Date dependency for {tableName}",
+    "description": "Declare which rows come after others. Moving a row shifts the rows that depend on it.",
+    "enableDateDependency": "Turn on date dependencies in {tableName}",
+    "startDateFieldLabel": "Start date",
+    "endDateFieldLabel": "End date",
+    "durationFieldLabel": "Duration",
+    "durationFieldHint": "This field must use the \"d h\" format.",
+    "dependencyLinkrowFieldLabel": "Predecessors",
+    "dependencyLinkrowFieldHint": "Pick a link-to-table field to tie each row to the rows it follows.",
+    "fieldInvalidTitle": "The rule is invalid",
+    "addNewField": "Add new field",
+    "linkRowFieldTitle": "Parents",
+    "selectField": "Select a field",
+    "noLinkRowField": "No predecessors",
+    "sameStartEndField": "Choose two distinct fields for the start and end dates.",
+    "save": "Save",
+    "saved": "Date dependencies saved"
+  },
+  "dateDependency": {
+    "successorInvalid": "Successor row is invalid",
+    "predecessorInvalid": "Predecessor row is invalid",
+    "predecessorEndAfterSuccessorStart": "A preceding row finishes after this row begins",
+    "startEmpty": "Start date is empty",
+    "endEmpty": "End date is empty",
+    "endBeforeStart": "End date is before start date",
+    "durationEmpty": "Duration is empty",
+    "durationInvalid": "Duration value is not valid",
+    "durationMismatch": "Duration value mismatch",
+    "removeConnection": "Click to remove this connection",
+    "connectionLabel": "Dependency"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "viewOwnershipType": {
+    "personal": "Personal",
+    "personalDescription": "Only you can see the view."
+  },
+  "viewDecoratorType": {
+    "leftBorderColor": "Left border",
+    "leftBorderColorDescription": "Color the left border of a row",
+    "backgroundColor": "Background color",
+    "backgroundColorDescription": "Color the background of a row",
+    "onlyOneDecoratorPerView": "A view can contain just one decoration of this kind"
+  },
+  "decoratorValueProviderType": {
+    "singleSelectColor": "Single select",
+    "singleSelectColorDescription": "Use the color of a single select option for the row",
+    "conditionalColor": "Conditions",
+    "conditionalColorDescription": "Color the rows that satisfy your conditions"
+  },
+  "conditionalColorValueProviderForm": {
+    "title": "Colors",
+    "addColor": "Add color",
+    "deleteColor": "Delete color",
+    "addCondition": "Add condition",
+    "addConditionGroup": "Add condition group",
+    "colorAlwaysApplyTitle": "This color applies by default.",
+    "colorAlwaysApply": "Press the \"Add condition\" button to define when a color is used."
+  },
+  "singleSelectColorValueProviderForm": {
+    "chooseAColor": "Which single select field determines the row color?"
+  },
+  "formViewModeType": {
+    "survey": "Survey",
+    "surveyDescription": "One field is visible at the same time."
+  },
+  "formViewModeSurvey": {
+    "next": "Next",
+    "previousQuestion": "Previous question",
+    "nextQuestion": "Next question"
+  },
+  "formViewModePreviewSurvey": {
+    "orderFields": "Order fields",
+    "previousQuestion": "Previous question",
+    "nextQuestion": "Next question"
+  }
+}

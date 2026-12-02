@@ -1,0 +1,153 @@
+{
+  "authProviders": {
+    "title": "Authentication Providers",
+    "noProviders": "Nothing has been set up for signing in yet.",
+    "addProvider": "Add provider",
+    "enabled": "Enabled",
+    "lastEnabledProvider": "Keep one sign-in method switched on at all times."
+  },
+  "authProviderForm": {
+    "invalidValue": "This value is not valid."
+  },
+  "authProviderTypes": {
+    "password": "Email and password authentication",
+    "saml": "SSO SAML provider",
+    "google": "Google",
+    "facebook": "Facebook",
+    "github": "GitHub",
+    "gitlab": "GitLab",
+    "openIdConnect": "OpenID Connect",
+    "ssoSamlProviderName": "SSO SAML: {domain}",
+    "ssoSamlProviderNameUnconfigured": "Unconfigured SSO SAML",
+    "ssoOIDCProviderNameUnconfigured": "Unconfigured OpenId connect"
+  },
+  "editAuthProviderMenuContext": {
+    "edit": "Edit",
+    "delete": "Delete"
+  },
+  "createSettingsAuthProviderModal": {
+    "title": "Add a new {type}"
+  },
+  "updateSettingsAuthProviderModal": {
+    "title": "Edit {name}"
+  },
+  "deleteAuthProviderModal": {
+    "title": "Delete {name}",
+    "comment": "Remove this {type} permanently?"
+  },
+  "samlSettingsForm": {
+    "domain": "SAML Domain",
+    "domainPlaceholder": "Insert the company domain name...",
+    "invalidDomain": "Invalid domain name",
+    "domainAlreadyExists": "Another SAML provider already uses this domain",
+    "metadata": "Metadata",
+    "metadataPlaceholder": "Paste the Identity Provider metadata...",
+    "invalidMetadata": "The identity provider metadata is not well-formed XML",
+    "relayStateUrl": "Default Relay State URL",
+    "acsUrl": "Single Sign On URL",
+    "providerIsVerified": "The provider has been verified",
+    "samlResponseSettings": "SAML Response Attributes",
+    "defaultAttrs": "Default",
+    "customAttrs": "Custom",
+    "emailAttrKey": "Email",
+    "emailAttrKeyHelper": "Attribute holding the address that becomes the account's login name.",
+    "firstNameAttrKey": "First name",
+    "firstNameAttrKeyHelper": "Attribute for the given name; it may contain the whole name when no last name attribute is set.",
+    "lastNameAttrKey": "Last name",
+    "lastNameAttrKeyHelper": "Attribute for the family name (optional). Leave it blank to read the complete name from the first name attribute.",
+    "emailVerificationNotice": "Make sure your identity provider only issues assertions for addresses it has confirmed. A valid signature proves who the provider is, not who owns the mailbox."
+  },
+  "loginWithSaml": {
+    "signInWithSaml": "Login with SAML SSO",
+    "redirecting": "Redirecting to the Identity Provider...",
+    "continueWithSaml": "Continue to the SAML SSO provider",
+    "requestError": "SAML sign-in is not available for this domain",
+    "loginText": "Already have a password?"
+  },
+  "loginError": {
+    "title": "Something went wrong:",
+    "loginText": "Already have an account?",
+    "help": "Reach out to an administrator if this keeps happening.",
+    "defaultErrorMessage": "the single sign-on attempt could not be finished.",
+    "errorInvalidSamlRequest": "SAML request is invalid.",
+    "errorInvalidSamlResponse": "SAML response is invalid.",
+    "errorUserDeactivated": "user has been disabled.",
+    "errorProviderDoesNotExist": "that sign-in provider was not found or has been switched off.",
+    "errorAuthFlowError": "the provider reported a problem while signing you in.",
+    "errorDifferentProvider": "sign in with the provider you used when you created the account.",
+    "errorUnverifiedEmail": "your provider did not confirm your email address. Confirm it there, then retry.",
+    "errorWorkspaceInvitationEmailMismatch": "the invitation was sent to a different email address.",
+    "errorSignupDisabled": "new accounts can't be created at the moment.",
+    "errorInvitationLinkInvalid": "the invite link is no longer valid."
+  },
+  "oauthSettingsForm": {
+    "providerName": "Name",
+    "providerNamePlaceholder": "Custom provider name",
+    "clientId": "Client ID",
+    "clientIdPlaceholder": "Provider's client ID",
+    "secret": "Secret",
+    "secretPlaceholder": "Provider's secret",
+    "baseUrl": "URL",
+    "baseUrlPlaceholder": "Provider's base URL",
+    "duplicateBaseUrl": "Another provider already uses this URL",
+    "invalidBaseUrl": "This URL does not point to a valid provider",
+    "useIdToken": "Use id token to get user information",
+    "responseSettings": "OIDC Response Attributes",
+    "defaultAttrs": "Default",
+    "customAttrs": "Custom",
+    "emailAttrKey": "Email",
+    "emailAttrKeyHelper": "Attribute holding the address that becomes the account's login name.",
+    "firstNameAttrKey": "First name",
+    "firstNameAttrKeyHelper": "Attribute for the given name; it may contain the whole name when no last name attribute is set.",
+    "lastNameAttrKey": "Last Name",
+    "lastNameAttrKeyHelper": "Attribute for the family name (optional). Leave it blank to read the complete name from the first name attribute.",
+    "callbackUrl": "Callback URL",
+    "emailVerificationNotice": "Sign-ins are only accepted when the provider reports the email address as verified (for OpenID Connect, through the email_verified claim)."
+  },
+  "loginButton": {
+    "continueWith": "Continue with"
+  },
+  "localBaserowUserSourceType": {
+    "name": "Local Baserow table",
+    "notConfigured": "Not configured"
+  },
+  "localBaserowUserSourceForm": {
+    "description": "Each row of the chosen table becomes one account. Map the table fields below; the email field is what identifies a person.",
+    "tableLabel": "Select table",
+    "tablePlaceholder": "Select a table...",
+    "emailFieldLabel": "Select email field",
+    "emailFieldLabelPlaceholder": "Select a field...",
+    "noFields": "No fields",
+    "nameFieldLabel": "Select name field",
+    "nameFieldPlaceholder": "Select a field...",
+    "roleFieldLabel": "Select role field",
+    "roleFieldPlaceholder": "Select a field..."
+  },
+  "appAuthProviderType": {
+    "localBaserowPassword": "Email/Password",
+    "commonSaml": "Saml SSO",
+    "openIdConnect": "OpenID Connect"
+  },
+  "localBaserowPasswordAppAuthProviderForm": {
+    "passwordFieldLabel": "Select password field",
+    "noFields": "No compatible fields"
+  },
+  "commonSamlSettingForm": {
+    "relayStateTitle": "Default Relay State URL (Click to copy)",
+    "acsTitle": "Single Sign On url (Click to copy)",
+    "addDomainNotice": "This becomes usable once at least one domain exists"
+  },
+  "commonOidcSettingForm": {
+    "callbackTitle": "Callback URLs (Click to copy)",
+    "callbackHelperText": "Register these URLs as allowed redirect URIs in your OpenID Connect provider.",
+    "preview": "Preview"
+  },
+  "samlAuthLink": {
+    "placeholderWithSaml": "{login} with SAML",
+    "provideEmail": "Provide your SAML account email",
+    "emailPlaceholder": "Enter your email..."
+  },
+  "oidcAuthLink": {
+    "placeholderWithOIDC": "{login} with {provider}"
+  }
+}

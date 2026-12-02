@@ -1,7 +1,7 @@
 # AI assistant routing and action memory
 
 Kuma uses one agent with database, application, automation, and explanation modes.
-The implementation lives in `baserow_enterprise.assistant`. Modes control tool
+The implementation lives in `baserow.contrib.assistant`. Modes control tool
 discovery and schema size; the domain services still enforce the acting user's
 permissions and workspace boundaries.
 
@@ -168,7 +168,7 @@ scoped to the affected models.
 Run the assistant and prompt tests with:
 
 ```bash
-just b test ../enterprise/backend/tests/baserow_enterprise_tests/assistant/ ../premium/backend/tests/baserow_premium_tests/prompts/test_prompt_assets.py -n=auto -q
+just b test tests/baserow/contrib/assistant/ -n=auto -q
 ```
 
 The routing tests exercise discovery, immediate execution of complete calls,

@@ -200,7 +200,6 @@ exports[`GridViewRows component > With row details 1`] = `
         <!--v-if-->
         <a
           class="grid-view__row-more"
-          row="[object Object]"
         >
           <i
             class="baserow-icon-enlarge-row"
@@ -284,7 +283,6 @@ exports[`GridViewRows component > With row details 1`] = `
         <!--v-if-->
         <a
           class="grid-view__row-more"
-          row="[object Object]"
         >
           <i
             class="baserow-icon-enlarge-row"
@@ -370,7 +368,6 @@ exports[`GridViewRows component > With row details 1`] = `
         <!--v-if-->
         <a
           class="grid-view__row-more"
-          row="[object Object]"
         >
           <i
             class="baserow-icon-enlarge-row"

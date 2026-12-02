@@ -53,7 +53,6 @@ class ConnectOAuthAccountActionType(ActionType):
         ),
         OAUTH_ACCOUNT_ACTION_CONTEXT,
     )
-    analytics_params = ["integration_id", "integration_type", "application_id"]
 
     @dataclass
     class Params:
@@ -109,7 +108,6 @@ class DisconnectOAuthAccountActionType(ActionType):
         ),
         OAUTH_ACCOUNT_ACTION_CONTEXT,
     )
-    analytics_params = ["integration_id", "integration_type", "application_id"]
 
     @dataclass
     class Params:

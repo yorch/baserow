@@ -124,7 +124,7 @@ def workspace_data(data_fixture):
     table = data_fixture.create_database_table(database=database, name="Tasks")
     name = data_fixture.create_text_field(table=table, name="Name", primary=True)
     identity = IdentityHandler().create_identity(
-        workspace=database.workspace, name="Ops"
+        workspace=database.workspace, name="Ops", role_uid="MEMBER"
     )
     return SimpleNamespace(
         ctx=ToolContext(user=identity, workspace=database.workspace),
@@ -204,8 +204,9 @@ def test_tool_names_and_whether_they_change_data_stay_the_same():
     assert {
         tool_type.type: tool_type.changes_data
         for tool_type in agent_tool_type_registry.get_all()
-        # The other editions pin the tools they register.
+        # The apps that add tools pin the tools they register.
         if type(tool_type).__module__.startswith("baserow.")
+        and not type(tool_type).__module__.startswith("baserow.contrib.agents.")
     } == {name: changes_data for name, (changes_data, _) in TOOLS.items()}
     assert set(PRESENTATIONS) == set(TOOLS)
     assert list(ToolErrorCode) == PRESENTATION_CONTRACT["step_error_codes"]
@@ -399,7 +400,9 @@ def test_agent_form_creation_does_not_notify_user_with_same_id(
     table = data_fixture.create_database_table(user=user)
     field = data_fixture.create_text_field(table=table, name="Name", primary=True)
     workspace = table.database.workspace
-    identity = IdentityHandler().create_identity(workspace=workspace, name="Ops")
+    identity = IdentityHandler().create_identity(
+        workspace=workspace, name="Ops", role_uid="MEMBER"
+    )
 
     result = call_tool(
         agent_tool_type_registry.get("create_views"),

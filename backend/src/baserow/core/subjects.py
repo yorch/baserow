@@ -53,9 +53,12 @@ def without_prefetched_memberships(workspace: Workspace) -> Workspace:
     read the current database state instead of a snapshot.
 
     :param workspace: The workspace, which is left untouched.
-    :return: The copy to run permission checks against.
+    :return: The copy to run permission checks against. None stays None, for the
+        tools of a staff-scoped endpoint, which have no workspace.
     """
 
+    if workspace is None:
+        return None
     fresh_workspace = copy(workspace)
     prefetched = getattr(workspace, "_prefetched_objects_cache", {})
     fresh_workspace._prefetched_objects_cache = {

@@ -17,14 +17,7 @@
     </span>
     <span class="item-picker-card__label">
       <span v-if="loading" class="loading" />
-      <template v-else>
-        {{ name }}
-        <i
-          v-if="locked"
-          class="item-picker-card__lock iconoir-lock"
-          aria-hidden="true"
-        />
-      </template>
+      <template v-else>{{ name }}</template>
     </span>
     <slot />
   </button>
@@ -37,7 +30,6 @@ const props = defineProps({
   loading: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
   unavailable: { type: Boolean, default: false },
-  locked: { type: Boolean, default: false },
   framed: { type: Boolean, default: false },
 })
 

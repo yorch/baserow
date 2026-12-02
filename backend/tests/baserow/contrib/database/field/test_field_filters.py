@@ -108,7 +108,7 @@ def test_building_filter_with_annotated_qs_annotates_prior_to_filter(data_fixtur
             q={f"field_{text_field.id}": "name"},
         )
     )
-    builder.filter(Q(**{f"reversed_name": "eman"}))
+    builder.filter(Q(**{"reversed_name": "eman"}))
 
     queryset = builder.apply_to_queryset(model.objects)
     assert queryset.count() == 1
@@ -185,7 +185,7 @@ def test_can_invert_an_annotated_q(data_fixture):
     builder = FilterBuilder(filter_type=FILTER_TYPE_AND)
     q_to_invert = AnnotatedQ(
         annotation={"reversed_name": Reverse(f"field_{text_field.id}")},
-        q={f"reversed_name": "eman"},
+        q={"reversed_name": "eman"},
     )
     builder.filter(~q_to_invert)
 

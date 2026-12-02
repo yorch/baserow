@@ -53,11 +53,21 @@ else:
     BASEROW_PLUGIN_FOLDERS = []
 
 BASEROW_BACKEND_PLUGIN_NAMES = [d.name for d in BASEROW_PLUGIN_FOLDERS]
-BASEROW_OSS_ONLY = bool(os.getenv("BASEROW_OSS_ONLY", ""))
-if BASEROW_OSS_ONLY:
-    BASEROW_BUILT_IN_PLUGINS = []
-else:
-    BASEROW_BUILT_IN_PLUGINS = ["baserow_premium", "baserow_enterprise"]
+# Everything is MIT and always enabled. First-party feature apps that ship a
+# `config.settings.settings.setup()` hook are listed here (the hook is run below and the
+# app is added to INSTALLED_APPS); apps without settings are listed in INSTALLED_APPS.
+BASEROW_BUILT_IN_PLUGINS = [
+    "baserow.contrib.view_features",
+    "baserow.contrib.dashboard_charts",
+    "baserow.contrib.data_sync_types",
+    "baserow.contrib.semantic_search",
+    "baserow.contrib.builder_extras",
+    "baserow.contrib.sso",
+    "baserow.contrib.workspace_automation",
+    "baserow.contrib.rbac",
+    "baserow.contrib.access_security",
+    "baserow.contrib.agents",
+]
 
 # SECURITY WARNING: keep the secret key used in production secret!
 if "SECRET_KEY" in os.environ:
@@ -91,8 +101,7 @@ SECRET_KEY_FALLBACKS = _read_keys("SECRET_KEY_FALLBACKS")
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv("BASEROW_BACKEND_DEBUG", "off") == "on"
 
-# The `testserver` is needed for the
-# `src/baserow/core/mcp/utils.py::internal_api_request`.
+# `testserver` is the host of Django's test client.
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "testserver"]
 ALLOWED_HOSTS += os.getenv("BASEROW_EXTRA_ALLOWED_HOSTS", "").split(",")
 
@@ -125,6 +134,12 @@ INSTALLED_APPS = [
     "baserow.contrib.dashboard",
     "baserow.contrib.automation",
     "baserow.contrib.agent",
+    "baserow.contrib.assistant",
+    "baserow.contrib.export_types",
+    "baserow.contrib.row_comments",
+    "baserow.contrib.ai_field",
+    "baserow.contrib.extra_views",
+    "baserow.contrib.date_dependency",
     *BASEROW_BUILT_IN_PLUGINS,
 ]
 
@@ -220,7 +235,6 @@ REDIS_URL = os.getenv(
 BASEROW_GROUP_STORAGE_USAGE_QUEUE = os.getenv(
     "BASEROW_GROUP_STORAGE_USAGE_QUEUE", "export"
 )
-BASEROW_ROLE_USAGE_QUEUE = os.getenv("BASEROW_GROUP_STORAGE_USAGE_QUEUE", "export")
 
 CELERY_BROKER_URL = REDIS_URL
 # Without these, a broker connection that is dropped silently (e.g. by a NAT or
@@ -634,6 +648,14 @@ if BASEROW_MAX_CONCURRENT_USER_REQUESTS > 0:
 
 BASEROW_ABUSE_REPORT_THROTTLE_RATE = os.getenv(
     "BASEROW_ABUSE_REPORT_THROTTLE_RATE", "5/h"
+)
+# Anonymous visitors of the public agent chats, throttled per IP address and chat. An
+# empty value disables the throttle. Rates use the DRF format, for example `10/m`.
+BASEROW_AGENT_PUBLIC_CHAT_AUTH_THROTTLE_RATE = os.getenv(
+    "BASEROW_AGENT_PUBLIC_CHAT_AUTH_THROTTLE_RATE", "10/m"
+)
+BASEROW_AGENT_PUBLIC_CHAT_START_THROTTLE_RATE = os.getenv(
+    "BASEROW_AGENT_PUBLIC_CHAT_START_THROTTLE_RATE", "30/h"
 )
 BASEROW_ABUSE_REPORT_NOTIFICATION_COOLDOWN_SECONDS = int(
     os.getenv("BASEROW_ABUSE_REPORT_NOTIFICATION_COOLDOWN_SECONDS", 60 * 60 * 24)
@@ -1096,6 +1118,23 @@ except ValueError as exc:
         f"BASEROW_MCP_OAUTH_REGISTRATION_RATE_LIMITS is invalid. It must be a comma "
         f"separated list of rate limits, for example '10/m,60/h'. {exc}"
     ) from exc
+try:
+    # Calls of the `/mcp` endpoint per endpoint or OAuth grant. Empty disables it.
+    BASEROW_MCP_RATE_LIMITS = tuple(
+        RateLimit.from_string(value.strip())
+        for value in (os.getenv("BASEROW_MCP_RATE_LIMITS", "300/m,6000/h")).split(",")
+        if value.strip()
+    )
+except ValueError as exc:
+    raise ImproperlyConfigured(
+        f"BASEROW_MCP_RATE_LIMITS is invalid. It must be a comma separated list of "
+        f"rate limits, for example '300/m,6000/h'. {exc}"
+    ) from exc
+# The most characters of the result of one MCP tool call that list tools keep, so
+# a large table can't flood the model's context. Longer results are cut.
+BASEROW_MCP_MAX_RESPONSE_CHARS = int(
+    os.getenv("BASEROW_MCP_MAX_RESPONSE_CHARS") or 100_000
+)
 MCP_OAUTH_UNUSED_CLIENT_DAYS = 30
 # The domain verification token OpenAI shows when submitting the app. It's served
 # at /.well-known/openai-apps-challenge.
@@ -1258,6 +1297,7 @@ RESET_PASSWORD_TOKEN_MAX_AGE = 60 * 60 * 2  # 2 hours
 CHANGE_EMAIL_TOKEN_MAX_AGE = 60 * 60 * 12  # 12 hours
 
 ROW_PAGE_SIZE_LIMIT = int(os.getenv("BASEROW_ROW_PAGE_SIZE_LIMIT", 200))
+ROW_COMMENT_PAGE_SIZE_LIMIT = 200
 BATCH_ROWS_SIZE_LIMIT = int(
     os.getenv("BATCH_ROWS_SIZE_LIMIT", 200)
 )  # How many rows can be modified at once.
@@ -1507,9 +1547,6 @@ STALE_MENTIONS_CLEANUP_INTERVAL_MINUTES = int(
 BASEROW_UPDATE_WORKSPACE_STORAGE_USAGE_HOURS = 24
 
 ONE_AM_CRONTAB_STR = "0 1 * * *"
-BASEROW_SEAT_USAGE_JOB_CRONTAB = get_crontab_from_env(
-    "BASEROW_SEAT_USAGE_JOB_CRONTAB", default_crontab=ONE_AM_CRONTAB_STR
-)
 
 EMAIL_BACKEND = "djcelery_email.backends.CeleryEmailBackend"
 
@@ -1868,6 +1905,15 @@ BASEROW_IMPORT_EXPORT_TABLE_ROWS_COUNT_LIMIT = int(
     os.getenv("BASEROW_IMPORT_EXPORT_TABLE_ROWS_COUNT_LIMIT", 0)
 )
 
+# How often (in minutes) and how long (in seconds) the user count of user sources is
+# refreshed and cached.
+BASEROW_ENTERPRISE_USER_SOURCE_COUNTING_TASK_INTERVAL_MINUTES = int(
+    os.getenv("BASEROW_ENTERPRISE_USER_SOURCE_COUNTING_TASK_INTERVAL_MINUTES", 15)
+)
+BASEROW_ENTERPRISE_USER_SOURCE_COUNTING_CACHE_TTL_SECONDS = int(
+    os.getenv("BASEROW_ENTERPRISE_USER_SOURCE_COUNTING_CACHE_TTL_SECONDS", 7200)
+)
+
 PERMISSION_MANAGERS = [
     "workspace_role_availability",
     "view_ownership",
@@ -1890,11 +1936,8 @@ PERMISSION_MANAGERS = [
     "automation_node",
 ]
 
-if "baserow_enterprise" not in INSTALLED_APPS:
-    PERMISSION_MANAGERS.remove("write_field_values")
-    PERMISSION_MANAGERS.remove("role")
-if "baserow_premium" not in INSTALLED_APPS:
-    PERMISSION_MANAGERS.remove("view_ownership")
+# Names without a registered permission manager (provided by optional apps that
+# aren't installed) are skipped, see `PermissionManagerTypeRegistry.get_enabled_names`.
 
 
 OLD_ACTION_CLEANUP_INTERVAL_MINUTES = os.getenv(
@@ -1972,9 +2015,6 @@ BASEROW_PERSONAL_VIEW_LOWEST_ROLE_ALLOWED = (
     os.getenv("BASEROW_PERSONAL_VIEW_LOWEST_ROLE_ALLOWED", "viewer").strip().upper()
 )
 
-LICENSE_AUTHORITY_CHECK_TIMEOUT_SECONDS = 10
-ADDITIONAL_INFORMATION_TIMEOUT_SECONDS = 10
-
 MAX_NUMBER_CALENDAR_DAYS = 45
 
 MIGRATION_LOCK_ID = os.getenv("BASEROW_MIGRATION_LOCK_ID", 123456)
@@ -1996,10 +2036,6 @@ PG_FULLTEXT_SEARCH_CONFIG = os.getenv("BASEROW_PG_SEARCH_CONFIG", "simple")
 PG_FULLTEXT_SEARCH_UPDATE_DATA_THROTTLE_SECONDS = float(
     os.getenv("BASEROW_PG_FULLTEXT_SEARCH_UPDATE_DATA_THROTTLE_SECONDS", 2)  # seconds
 )
-
-POSTHOG_PROJECT_API_KEY = os.getenv("POSTHOG_PROJECT_API_KEY", "")
-POSTHOG_HOST = os.getenv("POSTHOG_HOST") or None
-POSTHOG_ENABLED = bool(POSTHOG_PROJECT_API_KEY)
 
 BASEROW_BUILDER_DOMAINS = os.getenv("BASEROW_BUILDER_DOMAINS", None)
 BASEROW_BUILDER_DOMAINS = (
@@ -2037,99 +2073,6 @@ BASEROW_LAZY_LOADED_LIBRARIES = [
     "openpyxl",
     "numpy",
 ]
-
-
-SENTRY_BACKEND_DSN = os.getenv("SENTRY_BACKEND_DSN")
-SENTRY_DSN = SENTRY_BACKEND_DSN or os.getenv("SENTRY_DSN")
-
-if SENTRY_DSN:
-    import sentry_sdk
-    import sentry_sdk.integrations as _sentry_integrations
-    from loguru import logger
-    from sentry_sdk.integrations.celery import CeleryIntegration
-    from sentry_sdk.integrations.django import DjangoIntegration
-    from sentry_sdk.scrubber import DEFAULT_DENYLIST, EventScrubber
-
-    from baserow.core.sentry import before_send, redact_private_link_tokens
-    from baserow.core.sentry_transport import ConsoleSentryTransport
-
-    # Exclude integrations whose module-level imports are incompatible:
-    # - pydantic_ai: sentry-sdk patches ToolManager._call_tool which was
-    #   removed in pydantic-ai >= 1.x (now execute_tool_call)
-
-    _sentry_integrations._AUTO_ENABLING_INTEGRATIONS[:] = [
-        entry
-        for entry in _sentry_integrations._AUTO_ENABLING_INTEGRATIONS
-        if "pydantic_ai" not in entry
-    ]
-
-    SENTRY_DENYLIST = DEFAULT_DENYLIST + [
-        "username",
-        "email",
-        "name",
-        # OAuth token endpoint form fields; the denylist only matches exact keys.
-        "code",
-        "code_verifier",
-        "refresh_token",
-        "access_token",
-        TEMPLATE_PRIVATE_LINK_TOKEN_HEADER.lower(),
-        "private_link_token",
-    ]
-    sentry_transport = None
-
-    if SENTRY_DSN == "fake":
-        logger.info(
-            "[SENTRY] Using fake backend Sentry DSN, events will be logged to the "
-            "console."
-        )
-        SENTRY_DSN = "https://public@example.invalid/1"
-        sentry_transport = ConsoleSentryTransport()
-
-    # Sample rate for performance tracing (transactions), disabled when the console transport is used
-    # (fake DSN in dev) to avoid spamming transaction envelopes to the console.
-    sentry_traces_sample_rate = (
-        0 if sentry_transport else float(os.getenv("SENTRY_TRACES_SAMPLE_RATE", 0.01))
-    )
-
-    # Auto-create Sentry cron monitors for celery beat tasks. Beat dispatches tasks
-    # with sentry-monitor-* headers and workers send the check-ins, so both processes
-    # need this integration; they all load these settings. Disabled with the console
-    # transport (fake DSN in dev) to avoid spamming check-in envelopes to the console.
-    sentry_monitor_beat_tasks = not sentry_transport and str_to_bool(
-        os.getenv("SENTRY_MONITOR_BEAT_TASKS") or "true"
-    )
-    # Validate patterns here: sentry-sdk matches them unguarded on every beat
-    # dispatch, so one invalid regex would stop all periodic tasks from being sent.
-    sentry_exclude_beat_tasks = []
-    for task in (os.getenv("SENTRY_EXCLUDE_BEAT_TASKS") or "").split(","):
-        task = task.strip()
-        if not task:
-            continue
-        try:
-            re.compile(task)
-            sentry_exclude_beat_tasks.append(task)
-        except re.error:
-            logger.warning(f"[SENTRY] Ignoring invalid exclude beat task: {task}")
-
-    sentry_sdk.init(
-        dsn=SENTRY_DSN,
-        integrations=[
-            DjangoIntegration(signals_spans=False, middleware_spans=False),
-            CeleryIntegration(
-                monitor_beat_tasks=sentry_monitor_beat_tasks,
-                exclude_beat_tasks=sentry_exclude_beat_tasks,
-            ),
-        ],
-        traces_sample_rate=sentry_traces_sample_rate,
-        send_default_pii=False,
-        before_send=before_send,
-        before_send_transaction=redact_private_link_tokens,
-        event_scrubber=EventScrubber(recursive=True, denylist=SENTRY_DENYLIST),
-        environment=os.getenv("SENTRY_ENVIRONMENT", ""),
-        transport=sentry_transport,
-    )
-else:
-    BASEROW_LAZY_LOADED_LIBRARIES.append("sentry_sdk")
 
 
 def _parse_int_pairs(env_name: str, default: str) -> tuple[tuple[int, int], ...]:
@@ -2187,6 +2130,33 @@ BASEROW_AGENT_MAX_ACTIVE_RUNS_PER_USER = (
 )
 BASEROW_AGENT_MAX_ACTIONS_PER_AGENT = (
     max(int(os.getenv("BASEROW_AGENT_MAX_ACTIONS_PER_AGENT") or 0), 0) or None
+)
+
+# The Kuma assistant. The model is normally chosen under AI providers; this is the
+# deprecated fallback, written as `provider:model`, like `groq:openai/gpt-oss-120b`.
+BASEROW_ASSISTANT_LLM_MODEL = (
+    os.getenv("BASEROW_ASSISTANT_LLM_MODEL")
+    or os.getenv("BASEROW_ENTERPRISE_ASSISTANT_LLM_MODEL")
+    or os.getenv("UDSPY_LM_MODEL")
+    or ""
+)
+# The assistant can't ask for approval before a tool changes data, so by default it
+# only gets the tools that read. Turn this on to also give it the tools that write.
+BASEROW_ASSISTANT_ALLOW_WRITE_TOOLS = str_to_bool(
+    os.getenv("BASEROW_ASSISTANT_ALLOW_WRITE_TOOLS", "")
+)
+# Overrides the temperature of the assistant's model when set.
+BASEROW_ASSISTANT_LLM_TEMPERATURE = (
+    float(
+        os.getenv("BASEROW_ASSISTANT_LLM_TEMPERATURE")
+        or os.getenv("BASEROW_ENTERPRISE_ASSISTANT_LLM_TEMPERATURE")
+        or "nan"
+    )
+    if (
+        os.getenv("BASEROW_ASSISTANT_LLM_TEMPERATURE")
+        or os.getenv("BASEROW_ENTERPRISE_ASSISTANT_LLM_TEMPERATURE")
+    )
+    else None
 )
 
 # Deprecated provider connection/model environment variables. Manage providers and
@@ -2302,12 +2272,6 @@ else:
         "database_fieldependency",
         "database_linkrowfield",
         "database_selectoption",
-        "baserow_premium_license",
-        "baserow_premium_licenseuser",
-        "baserow_enterprise_role",
-        "baserow_enterprise_roleassignment",
-        "baserow_enterprise_team",
-        "baserow_enterprise_teamsubject",
     ]
 
 # This list will have priority over CACHALOT_ONLY_CACHABLE_TABLES.
@@ -2326,7 +2290,6 @@ CACHALOT_UNCACHABLE_TABLES = [
     "django_migrations",
     "core_action",
     "database_token",
-    "baserow_enterprise_auditlogentry",
 ]
 
 
@@ -2384,3 +2347,14 @@ if REALTIME_REPLAY_RETENTION_HOURS <= 0:
     raise ImproperlyConfigured(
         "BASEROW_REALTIME_REPLAY_RETENTION_HOURS must be a positive integer."
     )
+
+# The number of AI values a single generation job requests from the provider
+# concurrently.
+BASEROW_AI_FIELD_MAX_CONCURRENT_GENERATIONS = max(
+    int(os.getenv("BASEROW_AI_FIELD_MAX_CONCURRENT_GENERATIONS", 5)), 1
+)
+# The seconds to wait for more referenced values of an AI field to change before the
+# values of the rows are automatically regenerated.
+BASEROW_AI_FIELD_AUTO_UPDATE_DEBOUNCE_TIME = max(
+    int(os.getenv("BASEROW_AI_FIELD_AUTO_UPDATE_DEBOUNCE_TIME", 3)), 0
+)

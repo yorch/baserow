@@ -255,7 +255,7 @@ def test_nonmember_identity_mutations_return_user_not_in_workspace(
 
 
 def test_identity_list_openapi_schema_matches_paginated_response(api_client):
-    """The published list contract includes pagination, filters, and team summaries."""
+    """The published list contract includes pagination and filters."""
 
     schema = api_client.get(reverse("api:json_schema")).json()
     operation = schema["paths"]["/api/identities/workspace/{workspace_id}/"]["get"]
@@ -279,13 +279,6 @@ def test_identity_list_openapi_schema_matches_paginated_response(api_client):
         "previous",
         "results",
     }
-
-    identity_ref = pagination["properties"]["results"]["items"]["$ref"]
-    identity_schema = components[identity_ref.split("/")[-1]]
-    teams_schema = identity_schema["properties"]["teams"]
-    assert teams_schema["type"] == "array"
-    team_ref = teams_schema["items"]["$ref"]
-    assert set(components[team_ref.split("/")[-1]]["properties"]) == {"id", "name"}
 
 
 def test_identity_openapi_operations_have_stable_ids_and_explicit_path_parameters(
@@ -330,7 +323,7 @@ def test_duplicate_identity_names_and_model_defaults(data_fixture):
     first = data_fixture.create_identity(workspace=workspace, name="Same")
     second = data_fixture.create_identity(workspace=workspace, name="Same")
 
-    assert IdentityHandler.get_role_uid(first) == "MEMBER"
+    assert IdentityHandler.get_role_uid(first) == "BUILDER"
     assert first.profile.last_active is None
     assert first.id != second.id
 

@@ -3,6 +3,9 @@ import { mergeConfig } from 'vite'
 import { fileURLToPath } from 'node:url'
 
 const config: StorybookConfig = {
+  core: {
+    disableTelemetry: true,
+  },
   previewAnnotations: (entries = []) => [
     fileURLToPath(new URL('./runtime-config.js', import.meta.url)),
     ...entries,
@@ -41,7 +44,6 @@ const config: StorybookConfig = {
           'lodash-es',
           'mitt',
           'papaparse',
-          'posthog-js',
           'flush-promises',
           'vuex',
           'moment',

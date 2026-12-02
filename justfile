@@ -993,7 +993,7 @@ build target="" tag="latest" *ARGS:
             if [[ "{{ tag }}" == "dev" ]]; then
                 UID_GID_ARGS="--build-arg UID=$(id -u) --build-arg GID=$(id -g)"
             fi
-            NAME_ARG="baserow/backend:{{ tag }}"
+            NAME_ARG="ghcr.io/yorch/baserow/backend:{{ tag }}"
             $BUILD_CMD "${BUILD_ARGS[@]}" $UID_GID_ARGS -f backend/Dockerfile $TARGET_ARG -t $NAME_ARG .
             ;;
         "web-frontend")
@@ -1005,29 +1005,29 @@ build target="" tag="latest" *ARGS:
             if [[ "{{ tag }}" == "dev" ]]; then
                 UID_GID_ARGS="--build-arg UID=$(id -u) --build-arg GID=$(id -g)"
             fi
-            NAME_ARG="baserow/web-frontend:{{ tag }}"
+            NAME_ARG="ghcr.io/yorch/baserow/web-frontend:{{ tag }}"
             $BUILD_CMD "${BUILD_ARGS[@]}" $UID_GID_ARGS -f web-frontend/Dockerfile $TARGET_ARG -t $NAME_ARG .
             ;;
         "all-in-one")
             echo "Building backend (prod)..."
-            $BUILD_CMD "${BUILD_ARGS[@]}" -f backend/Dockerfile --target prod -t baserow/backend:{{ tag }} .
-            BUILD_ARGS+=("--build-arg" "BACKEND_IMAGE=baserow/backend:{{ tag }}")
+            $BUILD_CMD "${BUILD_ARGS[@]}" -f backend/Dockerfile --target prod -t ghcr.io/yorch/baserow/backend:{{ tag }} .
+            BUILD_ARGS+=("--build-arg" "BACKEND_IMAGE=ghcr.io/yorch/baserow/backend:{{ tag }}")
             echo "Building web-frontend (prod)..."
-            $BUILD_CMD "${BUILD_ARGS[@]}" -f web-frontend/Dockerfile --target prod -t baserow/web-frontend:{{ tag }} .
-            BUILD_ARGS+=("--build-arg" "WEBFRONTEND_IMAGE=baserow/web-frontend:{{ tag }}")
+            $BUILD_CMD "${BUILD_ARGS[@]}" -f web-frontend/Dockerfile --target prod -t ghcr.io/yorch/baserow/web-frontend:{{ tag }} .
+            BUILD_ARGS+=("--build-arg" "WEBFRONTEND_IMAGE=ghcr.io/yorch/baserow/web-frontend:{{ tag }}")
             echo "Building all-in-one..."
-            NAME_ARG="baserow/baserow:{{ tag }}"
+            NAME_ARG="ghcr.io/yorch/baserow/baserow:{{ tag }}"
             $BUILD_CMD "${BUILD_ARGS[@]}" -f deploy/all-in-one/Dockerfile --target prod -t $NAME_ARG .
             ;;
         "all-in-one-lite")
             echo "Building backend (prod)..."
-            $BUILD_CMD "${BUILD_ARGS[@]}" -f backend/Dockerfile --target prod -t baserow/backend:{{ tag }} .
-            BUILD_ARGS+=("--build-arg" "BACKEND_IMAGE=baserow/backend:{{ tag }}")
+            $BUILD_CMD "${BUILD_ARGS[@]}" -f backend/Dockerfile --target prod -t ghcr.io/yorch/baserow/backend:{{ tag }} .
+            BUILD_ARGS+=("--build-arg" "BACKEND_IMAGE=ghcr.io/yorch/baserow/backend:{{ tag }}")
             echo "Building web-frontend (prod)..."
-            $BUILD_CMD "${BUILD_ARGS[@]}" -f web-frontend/Dockerfile --target prod -t baserow/web-frontend:{{ tag }} .
-            BUILD_ARGS+=("--build-arg" "WEBFRONTEND_IMAGE=baserow/web-frontend:{{ tag }}")
+            $BUILD_CMD "${BUILD_ARGS[@]}" -f web-frontend/Dockerfile --target prod -t ghcr.io/yorch/baserow/web-frontend:{{ tag }} .
+            BUILD_ARGS+=("--build-arg" "WEBFRONTEND_IMAGE=ghcr.io/yorch/baserow/web-frontend:{{ tag }}")
             echo "Building all-in-one-lite (no postgres/redis)..."
-            NAME_ARG="baserow/baserow:lite-{{ tag }}"
+            NAME_ARG="ghcr.io/yorch/baserow/baserow:lite-{{ tag }}"
             $BUILD_CMD "${BUILD_ARGS[@]}" -f deploy/all-in-one/Dockerfile --target prod-lite -t $NAME_ARG .
             ;;
         "heroku")
@@ -1035,7 +1035,7 @@ build target="" tag="latest" *ARGS:
             $BUILD_CMD "${BUILD_ARGS[@]}" -f heroku.Dockerfile -t $NAME_ARG .
             ;;
         "cloudron")
-            NAME_ARG="baserow/cloudron:{{ tag }}"
+            NAME_ARG="ghcr.io/yorch/baserow/cloudron:{{ tag }}"
             $BUILD_CMD "${BUILD_ARGS[@]}" -f deploy/cloudron/Dockerfile -t $NAME_ARG .
             ;;
         "render")

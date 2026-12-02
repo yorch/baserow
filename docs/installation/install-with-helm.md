@@ -2,8 +2,8 @@
 
 ## Official Helm chart
 
-The official Helm chart of Baserow can be found here
-https://artifacthub.io/packages/helm/baserow-chart/baserow. By default, it includes
+The Helm chart of this fork lives in `deploy/helm/baserow`
+(see its README for all values). By default, it includes
 everything you need like PostgreSQL, Redis, MinIO for S3, and Caddy for automatic SSL
 certificates. Here you can also documentation for all the configuration possibilities
 like using an external PostgreSQL server, how to setup Caddy with various Cloud
@@ -23,13 +23,15 @@ Before installing Baserow with Helm, ensure you have:
 
 ### Installation
 
-#### Step 1: Add the Helm repository
+#### Step 1: Get the Helm chart
 
-First, add the Baserow Helm chart repository:
+This fork does not publish its chart to a Helm repository. Clone the repository and use
+the chart in `deploy/helm/baserow` directly. The chart pulls the images from
+`ghcr.io/yorch/baserow` by default (see `global.baserow.imageRegistry`):
 
 ```bash
-helm repo add baserow-chart https://baserow.github.io/baserow-chart
-helm repo update
+git clone https://github.com/yorch/baserow.git
+cd baserow
 ```
 
 #### Step 2: Create configuration file
@@ -50,7 +52,7 @@ global:
 To install the chart with the release name `my-baserow`, run:
 
 ```bash
-helm install my-baserow baserow-chart/baserow \
+helm install my-baserow ./deploy/helm/baserow \
   --namespace baserow \
   --create-namespace \
   --values config.yaml
@@ -100,28 +102,24 @@ Before upgrading, check your current installed version:
 helm list -n baserow
 ```
 
-#### Update Helm repository
+#### Update the chart
 
-Ensure you have the latest chart versions:
-
-```bash
-helm repo update baserow-chart
-```
-
-#### Check available versions
-
-To see available chart versions:
+Pull the latest changes of your checkout of the repository:
 
 ```bash
-helm search repo baserow-chart/baserow --versions
+git pull
 ```
+
+#### Check the chart version
+
+The chart version is set in `deploy/helm/baserow/Chart.yaml`.
 
 #### Upgrade to latest version
 
 To upgrade to the latest Baserow version using the latest chart:
 
 ```bash
-helm upgrade my-baserow baserow-chart/baserow \
+helm upgrade my-baserow ./deploy/helm/baserow \
   --namespace baserow \
   --values config.yaml
 ```
@@ -139,7 +137,7 @@ global:
 Or specify the chart version directly:
 
 ```bash
-helm upgrade my-baserow baserow-chart/baserow \
+helm upgrade my-baserow ./deploy/helm/baserow \
   --namespace baserow \
   --values config.yaml \
   --version 1.0.36
@@ -214,7 +212,7 @@ the pod's IAM role. Their SDK credentials remain supported; see the
 [fallback presets](https://baserow.io/docs/installation%2Fai-assistant#3-legacy-fallback-provider-presets).
 Retain legacy values needed by remaining consumers and the rollback window.
 
-See the [official Helm chart documentation](https://github.com/baserow/baserow/blob/develop/deploy/helm/baserow/README.md) for detailed AI configuration options.
+See the [official Helm chart documentation](https://github.com/yorch/baserow/blob/develop/deploy/helm/baserow/README.md) for detailed AI configuration options.
 
 ### Testing Baserow with Minikube
 
@@ -319,15 +317,11 @@ ingress:
 
 #### Step 5: Install Baserow
 
-Add the Baserow Helm repository and install:
+Install the chart from a checkout of the repository:
 
 ```bash
-# Add Baserow chart repository
-helm repo add baserow-chart https://baserow.github.io/baserow-chart
-helm repo update
-
 # Install Baserow
-helm install baserow baserow-chart/baserow \
+helm install baserow ./deploy/helm/baserow \
   --namespace baserow \
   --create-namespace \
   --values config.yaml

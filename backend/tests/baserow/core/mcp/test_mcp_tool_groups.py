@@ -178,6 +178,7 @@ def test_consent_returns_the_groups_of_the_listed_tools_in_order(
             "title": group.title,
             "area": group.area,
             "read_only_preset": group.read_only_preset,
+            "scope": group.scope,
         }
         for group in mcp_tool_group_registry.get_ordered()
         if group.type in listed

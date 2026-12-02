@@ -37,7 +37,9 @@ class ToolContext:
     """Who a shared tool acts for, and where it reports its progress."""
 
     user: "AbstractUser"
-    workspace: "Workspace"
+    workspace: "Workspace | None"
+    """The workspace of the endpoint. None for the staff-scoped endpoint, whose admin
+    tools act on the whole instance."""
     update_status: Callable[[str], None] = field(default=_ignore_status)
     timezone: str | None = None
     """The timezone date values are in, UTC when None. Set by the caller so

@@ -4,7 +4,7 @@
 | ------------ | ---------------------------------------------- |
 | Status       | Proposed                                       |
 | Date         | 2026-10-12                                     |
-| Issue        | https://github.com/baserow/baserow/issues/6259 |
+| Issue        | https://github.com/yorch/baserow/issues/6259 |
 | Author       | Davide Silvestri (@silvestrid)                 |
 | Contributors | Bram Wipjes                                    |
 
@@ -47,7 +47,7 @@ The identity remains distinct from the configured agent application.
 
 This record decides the ownership model. Execution, orchestration and workspace
 integrations are outside its scope. The
-[delivery issue](https://github.com/baserow/baserow/issues/6259) defines release scope.
+[delivery issue](https://github.com/yorch/baserow/issues/6259) defines release scope.
 
 ## Options considered
 

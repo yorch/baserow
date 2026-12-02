@@ -166,7 +166,7 @@ exports[`Table Component Tests > Adding a row to a table increases the row count
                         <div class="grid-view__row-count grid-view__row-count--hide-on-hover" title="1">
                           <div class="grid-view__row-count-content">1</div>
                         </div>
-                        <div class="grid-view__row-drag"></div><a class="grid-view__row-more" row="[object Object]"><i class="baserow-icon-enlarge-row"></i></a>
+                        <div class="grid-view__row-drag"></div><a class="grid-view__row-more"><i class="baserow-icon-enlarge-row"></i></a>
                       </div>
                     </div>
                     <!--v-if-->
@@ -512,7 +512,7 @@ exports[`Table Component Tests > Adding a row to a table increases the row count
                         <div class="grid-view__row-count grid-view__row-count--hide-on-hover" title="1">
                           <div class="grid-view__row-count-content">1</div>
                         </div>
-                        <div class="grid-view__row-drag"></div><a class="grid-view__row-more" row="[object Object]"><i class="baserow-icon-enlarge-row"></i></a>
+                        <div class="grid-view__row-drag"></div><a class="grid-view__row-more"><i class="baserow-icon-enlarge-row"></i></a>
                       </div>
                     </div>
                     <!--v-if-->

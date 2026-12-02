@@ -1,0 +1,114 @@
+.agent-channels__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.agent-channels__title {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  color: $palette-neutral-1200;
+}
+
+.agent-channels__add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.agent-channels__empty {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: $palette-neutral-700;
+}
+
+.agent-channels__list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.agent-channel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  background: $palette-neutral-25;
+
+  @include rounded($rounded-md);
+}
+
+.agent-channel-card__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.agent-channel-card__icon {
+  font-size: 16px;
+  color: $palette-neutral-900;
+}
+
+.agent-channel-card__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  color: $palette-neutral-1200;
+}
+
+.agent-channel-card__description {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: $palette-neutral-700;
+}
+
+.agent-channel-form,
+.agent-channel-appearance {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.agent-channel-form__hint {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: $palette-neutral-700;
+}
+
+.agent-channel-form__password {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.agent-copy-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.agent-copy-field__value {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  font-family: monospace;
+  font-size: 12px;
+  color: $palette-neutral-1200;
+  background: $palette-neutral-0;
+  border: 1px solid $palette-neutral-200;
+
+  @include rounded($rounded);
+}

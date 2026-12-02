@@ -1,0 +1,70 @@
+{
+  "dashboardShareLogoOption": {
+    "hideLogo": "Hide Baserow logo on shared dashboard"
+  },
+  "chart": {
+    "true": "true",
+    "false": "false",
+    "other": "Other",
+    "empty": "Empty",
+    "noData": "No data to show"
+  },
+  "groupedAggregateRowsDataSourceForm": {
+    "series": "Series",
+    "addSeries": "Add series",
+    "data": "Data",
+    "sourceFieldLabel": "Source",
+    "viewFieldLabel": "View",
+    "notSelected": "Not selected"
+  },
+  "aggregationSeriesForm": {
+    "aggregationFieldLabel": "Field",
+    "aggregationTypeLabel": "Summary",
+    "deleteSeries": "Delete series",
+    "chartType": "Chart type",
+    "seriesColor": "Color",
+    "automaticColor": "Use automatic color",
+    "barChart": "Bar",
+    "lineChart": "Line",
+    "pieChart": "Pie",
+    "doughnutChart": "Doughnut"
+  },
+  "aggregationGroupByForm": {
+    "groupByFieldLabel": "Group by",
+    "groupByNone": "None",
+    "groupByRowId": "Row Id",
+    "groupedByField": "Grouped by {field}",
+    "bucketLimit": "Maximum buckets",
+    "bucketLimitHelp": "Counts the Other bucket too. When empty, the server maximum applies.",
+    "modeLabel": "Group multiple selections",
+    "completeSelection": "Complete selection",
+    "eachOption": "Each selected option"
+  },
+  "aggregationSortByForm": {
+    "sortByFieldLabel": "Sort by",
+    "none": "None",
+    "ascending": "Ascending",
+    "descending": "Descending"
+  },
+  "serviceType": {
+    "localBaserowGroupedAggregateRows": "Group and summarize rows",
+    "localBaserowGroupedAggregateRowsDescription": "Bundle the rows of a Baserow table into groups and compute summaries for each.",
+    "errorNoAggregationSeriesDefined": "No summary series defined.",
+    "errorIncompleteAggregationSeries": "Some of the summary series are not fully configured.",
+    "errorTrashedAggregationField": "A field used in this configuration is in the trash."
+  },
+  "chartWidget": {
+    "name": "Chart",
+    "bar": "Bar chart",
+    "barDescription": "Compares values as bars",
+    "line": "Line chart",
+    "lineDescription": "Shows how values change as a line"
+  },
+  "pieChartWidget": {
+    "name": "Pie chart",
+    "pie": "Pie chart",
+    "pieDescription": "Shows each value's share of the whole",
+    "doughnut": "Doughnut chart",
+    "doughnutDescription": "A pie chart with a hole in the middle"
+  }
+}

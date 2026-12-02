@@ -11,15 +11,16 @@ developer.
 
 ## Installation
 
-We provide a hosted version of Baserow which you can sign up and start using immediately
-at [https://baserow.io](https://baserow.io). Alternatively you can easily self-host
-Baserow by following one the guides below:
+This fork of Baserow is MIT licensed and fully open source. Every feature that used to
+be a paid add-on upstream is included and always on, see the
+[feature overview](features.md). Self-host it by following one of the guides below. The
+Docker images are published to `ghcr.io/yorch/baserow/<image>`.
 
 * [Install with Docker](installation/install-with-docker.md): A step-by-step guide to
   install Baserow using docker.
 * [Install with Docker Compose](installation/install-with-docker-compose.md): A
   step-by-step guide to install Baserow using Docker Compose.
-* [Install with Helm](installation/install-with-helm.md): A community maintained helm 
+* [Install with Helm](installation/install-with-helm.md): The helm 
   chart for installing Baserow on a K8S cluster easily.
 * [Install on AWS](installation/install-on-aws.md): An overview of your options to 
   install Baserow on AWS with two specific guides for ECS.
@@ -48,6 +49,12 @@ Baserow by following one the guides below:
   when using a Nginx reverse proxy.
 * [Install behind Apache](installation/install-behind-apache.md): How to configure Baserow
   when using an Apache reverse proxy.
+* [Configuration](installation/configuration.md): Every environment variable.
+* [Fresh installs only](installation/fresh-installs-only.md): Why this fork refuses to
+  migrate a database created by an upstream premium or enterprise install, and how to
+  move your data.
+* [MCP server](mcp/index.md): Connect MCP clients, the tool groups and the staff-scoped
+  admin endpoint.
 * [MCP OAuth sign-in](installation/mcp-oauth.md): What a self-hosted Baserow needs so
   MCP clients can sign in with OAuth.
 * [Integrations that connect an account](installation/oauth-account-integrations.md):

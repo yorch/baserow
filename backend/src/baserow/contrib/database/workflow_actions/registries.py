@@ -58,7 +58,7 @@ class DatabaseWorkflowActionType(WorkflowActionType, CustomFieldsInstanceMixin):
     def is_deactivated(self, workspace: Workspace) -> bool:
         """
         Whether this type cannot be used here, because the instance is not
-        configured for it or the workspace lacks the licence. A deactivated
+        configured for it. A deactivated
         type is refused on create, on a type swap, and on click.
 
         :param workspace: The workspace the button field belongs to.

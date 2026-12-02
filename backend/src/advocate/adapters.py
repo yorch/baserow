@@ -1,17 +1,46 @@
 from requests.adapters import DEFAULT_POOLBLOCK, HTTPAdapter
+from urllib3 import PoolManager
 
 from .addrvalidator import AddrValidator
+from .connectionpool import (
+    ValidatingHTTPConnectionPool,
+    ValidatingHTTPSConnectionPool,
+)
 from .exceptions import ProxyDisabledException
-from .poolmanager import ValidatingPoolManager
+
+
+class ValidatingPoolManager(PoolManager):
+    """
+    A pool manager whose pools hand their validator to every connection they
+    open. One manager serves one adapter and so one validator, which is why
+    the validator doesn't have to be part of the pool key.
+    """
+
+    def __init__(self, *args, validator=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.validator = validator or AddrValidator()
+        self.pool_classes_by_scheme = {
+            "http": ValidatingHTTPConnectionPool,
+            "https": ValidatingHTTPSConnectionPool,
+        }
+
+    def _new_pool(self, scheme, host, port, request_context=None):
+        pool = super()._new_pool(scheme, host, port, request_context=request_context)
+        # `conn_kw` is what a pool passes on to each connection it creates.
+        pool.conn_kw["validator"] = self.validator
+        return pool
 
 
 class ValidatingHTTPAdapter(HTTPAdapter):
+    """
+    An adapter that only connects to destinations its validator allows. Every
+    request it sends, redirect hops included, goes through a new validation.
+    """
+
     __attrs__ = HTTPAdapter.__attrs__ + ["_validator"]
 
-    def __init__(self, *args, **kwargs):
-        self._validator = kwargs.pop("validator", None)
-        if not self._validator:
-            self._validator = AddrValidator()
+    def __init__(self, *args, validator=None, **kwargs):
+        self._validator = validator or AddrValidator()
         super().__init__(*args, **kwargs)
 
     def init_poolmanager(
@@ -29,4 +58,4 @@ class ValidatingHTTPAdapter(HTTPAdapter):
         )
 
     def proxy_manager_for(self, proxy, **proxy_kwargs):
-        raise ProxyDisabledException("Proxies cannot be used with Advocate")
+        raise ProxyDisabledException("Proxies can't be used with a validating adapter")

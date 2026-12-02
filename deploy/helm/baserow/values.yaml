@@ -44,7 +44,7 @@
 ##
 global:
   baserow:
-    imageRegistry: baserow
+    imageRegistry: ghcr.io/yorch/baserow
     image:
       tag: 3.0.0
     imagePullSecrets: []
@@ -111,7 +111,6 @@ frontendConfigMap:
 # frontendConfigMap:
 #   ADDITIONAL_MODULES: ""
 #   BASEROW_DISABLE_PUBLIC_URL_CHECK: "yes"
-#   BASEROW_DISABLE_GOOGLE_DOCS_FILE_PREVIEW: ""
 #   DOWNLOAD_FILE_VIA_XHR: "1"
 #   BASEROW_MAX_IMPORT_FILE_SIZE_MB: "512"
 
@@ -686,6 +685,8 @@ baserow-celery-flower:
 baserow-embeddings:
   enabled: false
   image:
+    # Published to GHCR by .github/workflows/publish-embeddings-image.yml; joined with
+    # global.baserow.imageRegistry.
     repository: embeddings
     tag: "1.1.1"
   workingDir: ""

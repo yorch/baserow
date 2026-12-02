@@ -57,9 +57,6 @@ function makeNodeType({
     getType: () => type,
     getOrder: () => order,
     isEnabled: () => isEnabled,
-    isDeactivated: () => false,
-    isDeactivatedReason: () => null,
-    getDeactivatedClickModal: () => null,
   }
 }
 
@@ -116,8 +113,7 @@ const triggerNodeType = makeNodeType({
 })
 
 // A trigger the instance is not configured for, e.g. the email trigger without
-// an inbound email domain: it must be left out of the menu entirely rather than
-// listed as deactivated.
+// an inbound email domain: it must be left out of the menu entirely.
 const disabledTriggerNodeType = makeNodeType({
   type: 'email_trigger',
   name: 'Email Trigger',
@@ -169,7 +165,6 @@ const mountComponent = ({
       provide: {
         automation: { id: 1 },
         workflow: { id: 1, nodes: workflowNodes },
-        workspace: { id: 1 },
       },
       directives: {
         autoOverflowScroll: {},

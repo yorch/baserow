@@ -1,8 +1,8 @@
 ARG UID="9999"
 ARG GID="9999"
 
-ARG BACKEND_IMAGE=baserow/backend
-ARG WEBFRONTEND_IMAGE=baserow/web-frontend
+ARG BACKEND_IMAGE=ghcr.io/yorch/baserow/backend
+ARG WEBFRONTEND_IMAGE=ghcr.io/yorch/baserow/web-frontend
 ARG CADDY_VERSION=2.11.7
 # hadolint ignore=DL3006
 FROM ${BACKEND_IMAGE} AS backend_image
@@ -81,7 +81,7 @@ ENV POSTGRES_LOCATION=/etc/postgresql/15/main \
     UV_VERBOSE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/baserow/venv/bin:$PATH" \
-    PYTHONPATH="/baserow/backend/src:/baserow/premium/backend/src:/baserow/enterprise/backend/src" \
+    PYTHONPATH="/baserow/backend/src" \
     DJANGO_SETTINGS_MODULE='baserow.config.settings.base' \
     NODE_OPTIONS="--max-old-space-size=4096" \
     NODE_ENV=production
@@ -99,8 +99,6 @@ COPY --chown=$UID:$GID --from=web_frontend_image /baserow/web-frontend /baserow/
 
 # Backend
 COPY --chown=$UID:$GID --from=backend_image /baserow/backend /baserow/backend
-COPY --chown=$UID:$GID --from=backend_image /baserow/premium/backend /baserow/premium/backend
-COPY --chown=$UID:$GID --from=backend_image /baserow/enterprise/backend /baserow/enterprise/backend
 COPY --chown=$UID:$GID --from=backend_image /baserow/venv /baserow/venv
 
 # Configuration and startup scripts
@@ -149,8 +147,6 @@ COPY --chown=$UID:$GID --from=web_frontend_image /baserow/web-frontend /baserow/
 
 # Backend
 COPY --chown=$UID:$GID --from=backend_image /baserow/backend /baserow/backend
-COPY --chown=$UID:$GID --from=backend_image /baserow/premium/backend /baserow/premium/backend
-COPY --chown=$UID:$GID --from=backend_image /baserow/enterprise/backend /baserow/enterprise/backend
 COPY --chown=$UID:$GID --from=backend_image /baserow/venv /baserow/venv
 
 # Configuration and startup scripts

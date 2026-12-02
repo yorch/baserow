@@ -4,7 +4,7 @@
 | ------ | ---------------------------------------------- |
 | Status | Proposed                                       |
 | Date   | 2026-11-25                                     |
-| Issue  | https://github.com/baserow/baserow/issues/6259 |
+| Issue  | https://github.com/yorch/baserow/issues/6259 |
 | Author | Davide Silvestri (@silvestrid)                 |
 
 ## Summary

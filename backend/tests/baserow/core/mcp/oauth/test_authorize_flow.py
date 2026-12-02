@@ -300,14 +300,14 @@ def test_consent_get_lists_workspaces_and_enabled_tools(
     ]
     tools = {tool["name"]: tool for tool in data["tools"]}
     assert [tool["name"] for tool in data["tools"]] == enabled_tool_names()
-    # Disabled tools are never offered.
-    assert "delete_table" not in tools
+    assert tools["delete_table"]["group"] == "database_delete"
     assert tools["list_tables"] == {
         "name": "list_tables",
         "title": "List tables",
         "read_only": True,
         "destructive": False,
         "group": "database_read",
+        "scope": "workspace",
     }
     assert tools["delete_rows"]["group"] == "database_delete"
     assert tools["delete_rows"]["read_only"] is False
@@ -465,8 +465,6 @@ def test_long_client_name_is_cut_to_the_endpoint_name_length(
     [
         [],
         ["does_not_exist"],
-        # Disabled tools can't be granted.
-        ["delete_table"],
         ["list_tables", "list_tables"],
         "list_tables",
         None,

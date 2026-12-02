@@ -95,6 +95,11 @@ exports[`User Admin Component Tests > A users attributes will be displayed 1`] =
               </div>
             </div>
           </th>
+          <th style="" class="data-table__table-cell data-table__table-cell--header">
+            <div class="data-table__table-cell-head">
+              <div class="data-table__table-cell-head-title">membersSettings.membersTable.columns.highestRole <i class="help-icon iconoir-chat-bubble-question"></i></div>
+            </div>
+          </th>
         </tr>
       </thead>
       <tbody class="data-table__row-group">
@@ -161,6 +166,11 @@ exports[`User Admin Component Tests > A users attributes will be displayed 1`] =
           <td class="data-table__table-cell data-table__table-cell--sticky-right data-table__table-cell--more">
             <div class="data-table__table-cell-content">
               <div class="data-table__more-wrapper" column="[object Object]"><button type="button" class="data-table__more" aria-label="crudTable.rowActions" aria-haspopup="menu"><i class="data-table__more-icon baserow-icon-more-vertical" aria-hidden="true"></i></button></div>
+              <!--v-if-->
+            </div>
+          </td>
+          <td class="data-table__table-cell data-table__table-cell--highest_role_uid">
+            <div class="data-table__table-cell-content"><span class="highest-role-field"><!--v-if--><!--v-if--></span>
               <!--v-if-->
             </div>
           </td>
@@ -277,6 +287,11 @@ exports[`User Admin Component Tests > you can sort by multiple columns which wil
               </div>
             </div>
           </th>
+          <th style="" class="data-table__table-cell data-table__table-cell--header">
+            <div class="data-table__table-cell-head">
+              <div class="data-table__table-cell-head-title">membersSettings.membersTable.columns.highestRole <i class="help-icon iconoir-chat-bubble-question"></i></div>
+            </div>
+          </th>
         </tr>
       </thead>
       <tbody class="data-table__row-group">
@@ -343,6 +358,11 @@ exports[`User Admin Component Tests > you can sort by multiple columns which wil
           <td class="data-table__table-cell data-table__table-cell--sticky-right data-table__table-cell--more">
             <div class="data-table__table-cell-content">
               <div class="data-table__more-wrapper" column="[object Object]"><button type="button" class="data-table__more" aria-label="crudTable.rowActions" aria-haspopup="menu"><i class="data-table__more-icon baserow-icon-more-vertical" aria-hidden="true"></i></button></div>
+              <!--v-if-->
+            </div>
+          </td>
+          <td class="data-table__table-cell data-table__table-cell--highest_role_uid">
+            <div class="data-table__table-cell-content"><span class="highest-role-field"><!--v-if--><!--v-if--></span>
               <!--v-if-->
             </div>
           </td>
@@ -416,6 +436,11 @@ exports[`User Admin Component Tests > you can sort by multiple columns which wil
               <!--v-if-->
             </div>
           </td>
+          <td class="data-table__table-cell data-table__table-cell--highest_role_uid">
+            <div class="data-table__table-cell-content"><span class="highest-role-field"><!--v-if--><!--v-if--></span>
+              <!--v-if-->
+            </div>
+          </td>
         </tr>
       </tbody>
       <!--v-if-->
@@ -483,6 +508,11 @@ exports[`User Admin Component Tests > you can sort by multiple columns which wil
           <td class="data-table__table-cell data-table__table-cell--sticky-right data-table__table-cell--more">
             <div class="data-table__table-cell-content">
               <div class="data-table__more-wrapper" column="[object Object]"><button type="button" class="data-table__more" aria-label="crudTable.rowActions" aria-haspopup="menu"><i class="data-table__more-icon baserow-icon-more-vertical" aria-hidden="true"></i></button></div>
+              <!--v-if-->
+            </div>
+          </td>
+          <td class="data-table__table-cell data-table__table-cell--highest_role_uid">
+            <div class="data-table__table-cell-content"><span class="highest-role-field"><!--v-if--><!--v-if--></span>
               <!--v-if-->
             </div>
           </td>

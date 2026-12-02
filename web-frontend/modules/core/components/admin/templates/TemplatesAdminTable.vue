@@ -67,7 +67,7 @@
         :template="deletedRow"
         @deleted="(id) => deleted(id, slotProps.deleteRow)"
       ></DeleteUserTemplateModal>
-      <TemplateModal ref="templateModal" source="admin"></TemplateModal>
+      <TemplateModal ref="templateModal"></TemplateModal>
     </template>
   </CrudTable>
 </template>

@@ -1,4 +1,8 @@
-from rest_framework.status import HTTP_400_BAD_REQUEST, HTTP_404_NOT_FOUND
+from rest_framework.status import (
+    HTTP_400_BAD_REQUEST,
+    HTTP_403_FORBIDDEN,
+    HTTP_404_NOT_FOUND,
+)
 
 ERROR_MCP_ENDPOINT_DOES_NOT_EXIST = (
     "ERROR_MCP_ENDPOINT_DOES_NOT_EXIST",
@@ -22,4 +26,10 @@ ERROR_MAXIMUM_UNIQUE_ENDPOINT_TRIES = (
     "ERROR_MAXIMUM_UNIQUE_ENDPOINT_TRIES",
     HTTP_400_BAD_REQUEST,
     "The maximum amount of tries has been exceeded when generating a unique MCP endpoint key.",
+)
+
+ERROR_MCP_ADMIN_SCOPE_REQUIRES_STAFF = (
+    "ERROR_MCP_ADMIN_SCOPE_REQUIRES_STAFF",
+    HTTP_403_FORBIDDEN,
+    "Only staff users can use staff-scoped MCP endpoints.",
 )

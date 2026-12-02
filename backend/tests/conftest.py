@@ -12,6 +12,37 @@ import pytest
 # noinspection PyUnresolvedReferences
 from baserow.test_utils.pytest_conftest import *  # noqa: F403, F401
 
+
+@pytest.fixture(scope="session", autouse=True)
+def _register_stub_ai_provider_features():
+    """
+    The core AI provider handler is generic over the registered feature types, but the
+    features that use it (the assistant) are provided by optional apps. When
+    those apps aren't installed, register minimal stand-ins so the core behaviour that
+    is exercised through them (default model selection, in use guards, ...) is still
+    tested.
+    """
+
+    from baserow.core.ai_provider.constants import AI_PROVIDER_FEATURE_KUMA
+    from baserow.core.ai_provider.registries import (
+        AIProviderModelFeatureType,
+        ai_provider_model_feature_type_registry,
+    )
+
+    class StubKumaFeatureType(AIProviderModelFeatureType):
+        type = AI_PROVIDER_FEATURE_KUMA
+        supports_default_model = True
+
+    registered = []
+    for feature_type in (StubKumaFeatureType(),):
+        if feature_type.type not in ai_provider_model_feature_type_registry.registry:
+            ai_provider_model_feature_type_registry.register(feature_type)
+            registered.append(feature_type)
+    yield
+    for feature_type in registered:
+        ai_provider_model_feature_type_registry.unregister(feature_type)
+
+
 # Per physical database: a checksum of every table that holds rows right after a full
 # flush, which are the tables the post_migrate signal fills (content types,
 # permissions, ...). Lets `_fast_flush` keep those rows instead of recreating them.

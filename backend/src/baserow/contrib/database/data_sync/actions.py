@@ -33,12 +33,6 @@ class CreateDataSyncTableActionType(UndoableActionType):
         _('Data sync table "%(table_name)s" (%(table_id)s) created'),
         DATABASE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "database_id",
-        "table_id",
-        "data_sync_id",
-        "data_sync_type",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -106,11 +100,6 @@ class UpdateDataSyncTableActionType(ActionType):
         _('Data sync table "%(table_name)s" (%(table_id)s) updated'),
         DATABASE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "database_id",
-        "table_id",
-        "data_sync_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -168,7 +157,6 @@ class SyncDataSyncTableActionType(ActionType):
         _("The data sync synchronized"),
         TABLE_ACTION_CONTEXT,
     )
-    analytics_params = ["data_sync_id", "table_id"]
 
     @dataclasses.dataclass
     class Params:

@@ -9,7 +9,7 @@ description = """Baserow is an open-source no-code platform and Airtable \
                     alternative. Organize your data in a shared database, then \
                     build applications, dashboards, automations, and AI agents on \
                     top of it, all without any technical expertise."""
-license = { file = "../LICENSE" }
+license = { text = "MIT" }
 requires-python = "==3.14.*"
 dynamic = ["version"]
 classifiers = []
@@ -81,12 +81,10 @@ dependencies = [
     "loguru==0.7.3",
     "django-cachalot==2.8.0",
     "celery-singleton==0.3.1",
-    "posthog==7.4.2",
     "prosemirror==0.5.2",
     "rich==15.0.0",
     "markdown-it-py==4.0.0",
     "tzdata==2026.2",
-    "sentry-sdk==2.52.0",
     "typing_extensions>=4.14.1",
     "icalendar==6.3.2",
     "jira2markdown==0.5.3",
@@ -101,7 +99,6 @@ dependencies = [
     "pydantic-ai-slim[anthropic,bedrock,google,groq,mistral,openai,web-fetch]==2.55.0",
     "opentelemetry-sdk>=1.20.0",
     "netifaces==0.11.0",
-    "requests-futures>=1.1.0",
     "httpx>=0.28.1,<1",
     "xlrd==2.0.2",
     "django-oauth-toolkit==3.4.1",
@@ -109,10 +106,10 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://baserow.io"
-"Bug Tracker" = "https://github.com/baserow/baserow/issues/"
+"Bug Tracker" = "https://github.com/yorch/baserow/issues/"
 Documentation = "https://baserow.io/user-docs"
 Support = "https://community.baserow.io/"
-Changelog = "https://github.com/baserow/baserow/blob/develop/changelog.md"
+Changelog = "https://github.com/yorch/baserow/blob/develop/changelog.md"
 
 [project.scripts]
 baserow = "baserow.manage:main"
@@ -206,12 +203,11 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*" = ["S101", "S105", "S106", "S608", "F841"]
-"../**/tests/**/*" = ["S101", "S105", "S106", "S608", "F841"]
 "src/baserow/test_utils/**/*" = ["S101", "S105", "S106", "S608", "F841"]
 "src/baserow/config/settings/local.py" = ["S105"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["baserow", "baserow_premium", "baserow_enterprise"]
+known-first-party = ["baserow"]
 section-order = ["future", "standard-library", "django", "third-party", "first-party", "local-folder"]
 
 [tool.ruff.lint.isort.sections]
@@ -221,14 +217,9 @@ django = ["django"]
 package = true
 environments = ["sys_platform == 'linux'", "sys_platform == 'darwin'"]
 
-[tool.uv.workspace]
-members = ["../premium/backend", "../enterprise/backend"]
-
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "baserow.config.settings.test"
 python_files = ["test_*.py", "*_test.py"]
 pythonpath = [
     "tests",
-    "../premium/backend/tests",
-    "../enterprise/backend/tests",
 ]

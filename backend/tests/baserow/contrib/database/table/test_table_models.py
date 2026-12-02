@@ -650,7 +650,7 @@ def test_order_by_fields_string_queryset_with_user_field_names(data_fixture):
         )
 
     results = model.objects.all().order_by_fields_string(
-        f"--Weird FieldName", user_field_names=True
+        "--Weird FieldName", user_field_names=True
     )
     assert results[0].id == rows[1].id
     assert results[1].id == rows[0].id
@@ -658,7 +658,7 @@ def test_order_by_fields_string_queryset_with_user_field_names(data_fixture):
     assert results[3].id == rows[3].id
 
     results = model.objects.all().order_by_fields_string(
-        f"Name,--Weird FieldName", user_field_names=True
+        "Name,--Weird FieldName", user_field_names=True
     )
     assert results[0].id == rows[1].id
     assert results[1].id == rows[0].id
@@ -666,7 +666,7 @@ def test_order_by_fields_string_queryset_with_user_field_names(data_fixture):
     assert results[3].id == rows[3].id
 
     results = model.objects.all().order_by_fields_string(
-        f"++Another Weird Field,My Color", user_field_names=True
+        "++Another Weird Field,My Color", user_field_names=True
     )
     assert results[0].id == rows[2].id
     assert results[1].id == rows[0].id
@@ -683,7 +683,7 @@ def test_order_by_fields_string_queryset_with_user_field_names(data_fixture):
     )
 
     rows[1].order = Decimal("0.1")
-    results = model.objects.all().order_by_fields_string(f"Name", user_field_names=True)
+    results = model.objects.all().order_by_fields_string("Name", user_field_names=True)
     assert results[0].id == row_5.id
     assert results[1].id == rows[1].id
     assert results[2].id == rows[0].id
@@ -790,7 +790,7 @@ def test_filter_by_fields_object_queryset(data_fixture):
     with pytest.raises(ValueError):
         model.objects.all().filter_by_fields_object(
             filter_object={
-                f"filter__field_999999__equal": ["BMW"],
+                "filter__field_999999__equal": ["BMW"],
             },
             filter_type="RANDOM",
         )
@@ -798,7 +798,7 @@ def test_filter_by_fields_object_queryset(data_fixture):
     with pytest.raises(FilterFieldNotFound):
         model.objects.all().filter_by_fields_object(
             filter_object={
-                f"filter__field_999999__equal": ["BMW"],
+                "filter__field_999999__equal": ["BMW"],
             },
             filter_type="AND",
         )
@@ -831,7 +831,7 @@ def test_filter_by_fields_object_queryset(data_fixture):
     # All the entries are not following the correct format and should be ignored.
     results = model.objects.all().filter_by_fields_object(
         filter_object={
-            f"filter__not__equal": ["BMW"],
+            "filter__not__equal": ["BMW"],
             f"filter__field_{price_field.id}_equal": "10000",
             f"filters__field_{price_field.id}__equal": "10000",
         },
@@ -911,7 +911,7 @@ def test_filter_by_fields_object_with_created_on_queryset(data_fixture):
 
     results = model.objects.all().filter_by_fields_object(
         filter_object={
-            f"filter__field_created_on__date_after": "2021-01-02 13:00",
+            "filter__field_created_on__date_after": "2021-01-02 13:00",
         },
         filter_type="AND",
     )
@@ -941,7 +941,7 @@ def test_filter_by_fields_object_with_updated_on_queryset(data_fixture):
 
     results = model.objects.all().filter_by_fields_object(
         filter_object={
-            f"filter__field_updated_on__date_before": "2021-01-02 12:00",
+            "filter__field_updated_on__date_before": "2021-01-02 12:00",
         },
         filter_type="AND",
     )
@@ -1126,10 +1126,10 @@ def test_model_coming_out_of_cache_queries_correctly(
         Field.creation_counter = 0
         table = data_fixture.create_database_table(name="Cars", user=user)
         single_select_1 = data_fixture.create_single_select_field(
-            table=table, name=f"Color 1"
+            table=table, name="Color 1"
         )
         single_select_2 = data_fixture.create_single_select_field(
-            table=table, name=f"Color 1"
+            table=table, name="Color 1"
         )
 
         local_cache.clear()

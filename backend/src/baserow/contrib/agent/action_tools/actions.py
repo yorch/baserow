@@ -27,7 +27,6 @@ class CreateAgentActionActionType(ActionType):
             "(%(agent_id)s)."
         ),
     )
-    analytics_params = ["agent_id", "action_type"]
 
     @dataclass
     class Params:
@@ -85,7 +84,6 @@ class UpdateAgentActionActionType(ActionType):
         _("Update agent action"),
         _("Action (%(action_id)s) updated in agent (%(agent_id)s)."),
     )
-    analytics_params = ["agent_id", "action_type", "changed_fields"]
 
     @dataclass
     class Params:
@@ -152,7 +150,6 @@ class DeleteAgentActionActionType(ActionType):
         _("Delete agent action"),
         _("Action (%(action_id)s) deleted in agent (%(agent_id)s)."),
     )
-    analytics_params = ["agent_id", "action_type"]
 
     @dataclass
     class Params:

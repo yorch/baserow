@@ -21,7 +21,6 @@ class CreateWidgetActionType(UndoableActionType):
         _('Widget "%(widget_title)s" (%(widget_id)s) created'),
         DASHBOARD_ACTION_CONTEXT,
     )
-    analytics_params = ["dashboard_id", "widget_id", "widget_type"]
 
     @dataclass
     class Params:
@@ -122,7 +121,6 @@ class UpdateWidgetActionType(UndoableActionType):
         _('Widget "%(widget_title)s" (%(widget_id)s) updated'),
         DASHBOARD_ACTION_CONTEXT,
     )
-    analytics_params = ["dashboard_id", "widget_id"]
 
     @dataclass
     class Params:
@@ -193,7 +191,6 @@ class UpdateWidgetLayoutActionType(UndoableActionType):
         _("Dashboard widget layout updated"),
         DASHBOARD_ACTION_CONTEXT,
     )
-    analytics_params = ["dashboard_id"]
 
     @dataclass
     class Params:
@@ -275,7 +272,6 @@ class DeleteWidgetActionType(UndoableActionType):
         _('Widget "%(widget_title)s" (%(widget_id)s) deleted'),
         DASHBOARD_ACTION_CONTEXT,
     )
-    analytics_params = ["dashboard_id", "widget_id"]
 
     @dataclass
     class Params:

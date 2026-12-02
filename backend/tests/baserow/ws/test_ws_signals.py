@@ -522,16 +522,13 @@ def test_workspace_user_added(
     assert args[0][1]["workspace_id"] == workspace.id
     assert args[0][1]["workspace_user"]["user_id"] == workspace_user_2.user_id
     assert args[0][1]["workspace_user"]["permissions"] == "MEMBER"
-    assert args[0][1]["workspace_user"]["role_uid"] == "MEMBER"
+    assert args[0][1]["workspace_user"]["role_uid"] == "BUILDER"
 
 
 @pytest.mark.django_db(transaction=True)
-@patch("baserow_enterprise.role.receivers.broadcast_to_users")
 @patch("baserow.ws.signals.broadcast_to_group")
 @pytest.mark.websockets
-def test_workspace_user_updated(
-    mock_broadcast_to_workspace, mock_broadcast_to_users, data_fixture
-):
+def test_workspace_user_updated(mock_broadcast_to_workspace, data_fixture):
     user_1 = data_fixture.create_user()
     user_2 = data_fixture.create_user()
     workspace = data_fixture.create_workspace()
@@ -551,7 +548,7 @@ def test_workspace_user_updated(
     assert args[0][1]["workspace_id"] == workspace.id
     assert args[0][1]["workspace_user"]["user_id"] == workspace_user_1.user_id
     assert args[0][1]["workspace_user"]["permissions"] == "MEMBER"
-    assert args[0][1]["workspace_user"]["role_uid"] == "MEMBER"
+    assert args[0][1]["workspace_user"]["role_uid"] == "BUILDER"
 
 
 @pytest.mark.django_db(transaction=True)

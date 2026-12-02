@@ -76,10 +76,10 @@ describe('Builder workflow action types', () => {
     const registry = testApp.getRegistry()
 
     expect(
-      ['csv_file_reader', 'xls_file_reader'].map(
+      ['csv_file_reader'].map(
         (type) => registry.get('workflowAction', type).group.id
       )
-    ).toEqual(['files', 'files'])
+    ).toEqual(['files'])
     expect(registry.get('workflowAction', 'csv_file_reader').iconColor).toBe(
       'muted-yellow'
     )

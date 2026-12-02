@@ -11,7 +11,7 @@ Baserow consists of two main components:
    backend and is made in [NuxtJS](https://nuxtjs.org/) and
    [Vue.js](https://vuejs.org/). It communicates to the backend via the REST API.
    
-![server_diagram](https://raw.githubusercontent.com/baserow/baserow/refs/heads/master/docs/assets/diagrams/server-architecture.png "Server Architecture")
+![server_diagram](https://raw.githubusercontent.com/baserow/baserow/refs/heads/develop/docs/assets/diagrams/server-architecture.png "Server Architecture")
 
 ## Backend
 
@@ -93,8 +93,6 @@ are accepted.
   download files via XHR query to bypass `Content-Disposition: inline` that
   can't be overridden in another way. If your files are stored under another
   origin, you also must add CORS headers to your server.
-* `BASEROW_DISABLE_GOOGLE_DOCS_FILE_PREVIEW` (default ``): Set to `true` or `1` to
-  disable Google docs file preview in the web-frontend.
 * `PUBLIC_BACKEND_URL` (default `http://localhost:8000`): The publicly accessible URL of
  the backend. For the development environment this is `http://localhost:8000`, but if
  you change the port to 9000 it will be `http://localhost:9000`. You should be able to
@@ -131,7 +129,7 @@ are accepted.
   enable connecting to the SMTP server via TLS.
 * `EMAIL_SMPT_USE_TLS` (default ``): `EMAIL_SMTP_USE_TLS` from above was initially
   wrongly spelled as `EMAIL_SMPT_USE_TLS`. This issue has since been addressed in 
-  [#247](https://gitlab.com/baserow/baserow/-/merge_requests/247). However, 
+  [#247](https://github.com/yorch/baserow/merge_requests/247). However, 
   `EMAIL_SMPT_USE_TLS` is still supported for those who might still be using it in
   their environment. It's highly recommended you use the correct var name if working
   with the latest version as this support might be removed in the future.

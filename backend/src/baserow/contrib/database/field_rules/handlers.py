@@ -324,7 +324,7 @@ class FieldRuleHandler:
             rule_valid = rule_type.validate_rule(rule)
             if rule.is_valid != rule_valid.is_valid:
                 rule.is_valid = rule_valid.is_valid
-                rule.error_text = rule.error_text
+                rule.error_text = rule_valid.error_text
                 rule.save(update_fields=["is_valid", "error_text"])
                 self.emit_signal(field_rule_updated, rule)
 
@@ -489,6 +489,11 @@ class FieldRuleHandler:
     ) -> list[RowRuleChanges]:
         rules = self.applicable_rules_with_types
         collector = self.collector
+        # All the rows of the bulk are starting rows: rules must never cascade a change
+        # into a row that is being updated by the user in the same request.
+        collector.add_starting_rows(
+            [r for r in rows if r.id not in collector.starting_rows_ids]
+        )
 
         out = []
         for row in rows:
@@ -541,6 +546,8 @@ class FieldRuleHandler:
         """
 
         rules = self.applicable_rules_with_types
+        if row.id not in self.collector.starting_rows_ids:
+            self.collector.add_starting_rows([row])
         return self._on_row_update(row, updated_values, rules, self.collector)
 
     def process_row_update(
@@ -568,8 +575,6 @@ class FieldRuleHandler:
         set to True.
         """
 
-        if self.collector.is_starting_row_processed(row):
-            return True
         rules = self.applicable_rules_with_types
 
         for rule, rule_type in rules:

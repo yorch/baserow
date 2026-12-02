@@ -28,7 +28,7 @@ def test_agent_cannot_change_notification_subscription_of_user_with_same_id(
     if subscribed:
         form.users_to_notify_on_submit.add(user)
     identity = IdentityHandler().create_identity(
-        workspace=table.database.workspace, name="Ops"
+        workspace=table.database.workspace, name="Ops", role_uid="MEMBER"
     )
 
     ViewHandler().update_view(

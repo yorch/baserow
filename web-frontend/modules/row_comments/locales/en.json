@@ -1,0 +1,43 @@
+{
+  "rowCommentSidebar": {
+    "name": "Comments",
+    "noComment": "Nobody has commented on this row yet. Write the first comment below.",
+    "readOnlyNoComment": "No comments for this row.",
+    "comment": "Comment"
+  },
+  "rowComment": {
+    "you": "You",
+    "anonymous": "Anonymous",
+    "creating": "creating",
+    "updating": "updating",
+    "deleting": "deleting",
+    "created": "created",
+    "edited": "edited",
+    "commentTrashed": "This comment has been deleted.",
+    "errorUserNotCommentAuthorTitle": "Cannot update or delete.",
+    "errorUserNotCommentAuthor": "Comments can only be edited or removed by the person who wrote them.",
+    "errorInvalidCommentMentionTitle": "Invalid mention",
+    "errorInvalidCommentMention": "The mentioned user does not exist.",
+    "save": "Save",
+    "editedSuffix": "(edited)",
+    "commentsCount": "{count} comments"
+  },
+  "rowCommentContext": {
+    "edit": "Edit comment",
+    "delete": "Delete comment"
+  },
+  "rowCommentMentionNotification": {
+    "title": "{sender} tagged you in a comment on row {row} of {table}",
+    "deletedUser": "A deleted user"
+  },
+  "rowCommentNotification": {
+    "title": "{sender} commented on row {row} of {table}",
+    "deletedUser": "A deleted user"
+  },
+  "rowEditModalCommentNotificationMode": {
+    "modeMentionsTitle": "Only mentions",
+    "modeMentionsDesc": "Get notified only when somebody tags you.",
+    "modeAllTitle": "All comments",
+    "modeAllDesc": "Get notified about every comment written on this row."
+  }
+}

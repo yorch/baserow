@@ -111,6 +111,7 @@ def test_admin_can_see_admin_users_endpoint(api_client, data_fixture):
                 "is_active": True,
                 "last_login": None,
                 "two_factor_auth": None,
+                "highest_role_uid": "ADMIN",
             }
         ],
     }
@@ -249,6 +250,7 @@ def test_admin_can_search_users(api_client, data_fixture):
                 "is_active": True,
                 "last_login": None,
                 "two_factor_auth": None,
+                "highest_role_uid": None,
             }
         ],
     }
@@ -291,6 +293,7 @@ def test_admin_can_sort_users(api_client, data_fixture):
                 "is_active": True,
                 "last_login": None,
                 "two_factor_auth": None,
+                "highest_role_uid": None,
             }
         ],
     }

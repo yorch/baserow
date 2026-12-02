@@ -1332,7 +1332,7 @@ def test_change_primary_field_different_table(api_client, data_fixture):
     table_a = data_fixture.create_database_table(user)
     field_1 = data_fixture.create_text_field(user=user, primary=True, table=table_a)
     field_2 = data_fixture.create_text_field(user=user, primary=False, table=table_a)
-    table_b = data_fixture.create_database_table(user)
+    table_b = data_fixture.create_database_table(database=table_a.database)
 
     response = api_client.post(
         reverse(
@@ -1450,6 +1450,8 @@ def test_change_primary_field_field_with_primary(api_client, data_fixture):
         "description": None,
         "db_index": False,
         "field_constraints": [],
+        "semantic_search_enabled": False,
+        "semantic_search_status": None,
         "related_fields": [
             {
                 "id": field_1.id,
@@ -1462,13 +1464,13 @@ def test_change_primary_field_field_with_primary(api_client, data_fixture):
                 "description": None,
                 "db_index": False,
                 "field_constraints": [],
+                "semantic_search_enabled": False,
+                "semantic_search_status": None,
                 "text_default": "",
                 "immutable_properties": False,
                 "immutable_type": False,
                 "database_id": field_1.table.database.id,
                 "workspace_id": field_1.table.database.workspace.id,
-                "semantic_search_enabled": False,
-                "semantic_search_status": None,
             }
         ],
         "text_default": "",
@@ -1476,8 +1478,6 @@ def test_change_primary_field_field_with_primary(api_client, data_fixture):
         "immutable_type": False,
         "database_id": table_a.database.id,
         "workspace_id": table_a.database.workspace.id,
-        "semantic_search_enabled": False,
-        "semantic_search_status": None,
     }
 
 

@@ -5,10 +5,45 @@ import { locales } from './locales.js'
 import { viteDevelopmentCompatibility } from './viteDevelopmentCompatibility.js'
 import pkg from '../package.json'
 
-function baserowModuleConfig(
-  premiumBase = '../premium/web-frontend',
-  enterpriseBase = '../enterprise/web-frontend'
-) {
+/**
+ * The Baserow feature modules that are always loaded.
+ *
+ * To register a new local feature module:
+ *   1. create `modules/<name>/module.js` (copy an existing module such as
+ *      `modules/dashboard/module.js` as a template; it should register its own
+ *      plugins, locales and SCSS),
+ *   2. add `./modules/<name>/module.js` to the list below.
+ * Keep the list ordered: modules are loaded top to bottom, and `core` must stay first. Modules that live outside
+ * of this repository can be loaded without touching this file by listing them,
+ * comma separated, in the `ADDITIONAL_MODULES` environment variable.
+ */
+const baserowModules = [
+  `./modules/core/module.js`,
+  `./modules/rbac/module.js`,
+  `./modules/assistant/module.js`,
+  `./modules/data_sync_types/module.js`,
+  `./modules/sso/module.js`,
+  `./modules/export_types/module.js`,
+  `./modules/ai_field/module.js`,
+  `./modules/dashboard_charts/module.js`,
+  `./modules/builder_extras/module.js`,
+  `./modules/database/module.js`,
+  `./modules/row_comments/module.js`,
+  `./modules/view_features/module.js`,
+  `./modules/extra_views/module.js`,
+  `./modules/date_dependency/module.js`,
+  `./modules/workspace_automation/module.js`,
+  `./modules/dashboard/module.js`,
+  `./modules/agent/module.js`,
+  `./modules/builder/module.js`,
+  `./modules/automation/module.js`,
+  `./modules/integrations/module.js`,
+  `./modules/semantic_search/module.js`,
+  `./modules/access_security/module.js`,
+  `./modules/agents/module.js`,
+]
+
+function baserowModuleConfig() {
   const additionalModulesCsv = process.env.ADDITIONAL_MODULES
   const additionalModules = additionalModulesCsv
     ? additionalModulesCsv
@@ -21,24 +56,7 @@ function baserowModuleConfig(
     console.log(`Loading extra plugin modules: ${additionalModules}`)
   }
 
-  const baseModules = [
-    `./modules/core/module.js`,
-    `./modules/database/module.js`,
-    `./modules/dashboard/module.js`,
-    `./modules/agent/module.js`,
-    `./modules/builder/module.js`,
-    `./modules/automation/module.js`,
-    `./modules/integrations/module.js`,
-  ]
-
-  if (!process.env.BASEROW_OSS_ONLY) {
-    baseModules.push(
-      premiumBase + '/modules/baserow_premium/module.js',
-      enterpriseBase + '/modules/baserow_enterprise/module.js'
-    )
-  }
-
-  const modules = baseModules.concat(additionalModules)
+  const modules = baserowModules.concat(additionalModules)
 
   const zipPkgDir = path.dirname(require.resolve('@zip.js/zip.js/package.json'))
   const zipUmdPath = path.join(zipPkgDir, 'dist/zip.min.js')
@@ -59,6 +77,8 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-11-15',
   // Nuxt 4 defaults to srcDir "app/"; keep v3-style layout (app.vue and modules at project root).
   srcDir: '.',
+  // Never send anonymous usage data to the Nuxt team.
+  telemetry: false,
   alias: {
     '@baserow': '',
   },
@@ -68,7 +88,7 @@ export default defineNuxtConfig({
       version: pkg.version,
     },
   },
-  modules: [...baserow.modules, '@nuxtjs/i18n', '@sentry/nuxt/module'],
+  modules: [...baserow.modules, '@nuxtjs/i18n'],
   i18n: {
     strategy: 'no_prefix',
     customRoutes: 'meta',
@@ -133,7 +153,6 @@ export default defineNuxtConfig({
         '@vue/devtools-kit',
         'vuex',
         'vuejs3-datepicker',
-        'posthog-js',
         'flush-promises', // CJS
         'papaparse', // CJS
         'mitt',
@@ -210,7 +229,6 @@ export default defineNuxtConfig({
         'chartjs-adapter-moment',
         'xlsx',
         '@tiptap/pm/transform',
-        '@sentry/core',
         'lodash/isObject',
       ],
     },

@@ -3,7 +3,12 @@ from django.shortcuts import reverse
 from django.test.utils import CaptureQueriesContext
 
 import pytest
-from rest_framework.status import HTTP_200_OK, HTTP_400_BAD_REQUEST, HTTP_404_NOT_FOUND
+from rest_framework.status import (
+    HTTP_200_OK,
+    HTTP_400_BAD_REQUEST,
+    HTTP_401_UNAUTHORIZED,
+    HTTP_404_NOT_FOUND,
+)
 
 from baserow.core.ai_provider.constants import (
     AI_PROVIDER_FEATURE_AI_FIELDS,
@@ -51,45 +56,6 @@ def test_listing_workspaces_resolves_ai_models_in_a_workspace_independent_way(
         data_fixture.create_user_workspace(user=user, permissions="ADMIN")
 
     assert count_queries_for_listing() == one_workspace
-
-
-@pytest.mark.django_db
-@pytest.mark.parametrize(
-    "legacy_api_key, expected_models",
-    [("", ["database-model"]), ("workspace-secret", ["legacy-model"])],
-)
-def test_listing_workspaces_resolves_legacy_models_alongside_instance_provider(
-    api_client, data_fixture, legacy_api_key, expected_models
-):
-    user, token = data_fixture.create_user_and_token()
-    data_fixture.create_workspace(
-        user=user,
-        generative_ai_models_settings={
-            "openai": {
-                "api_key": legacy_api_key,
-                "models": ["legacy-model"],
-            }
-        },
-    )
-    AIProviderHandler.create_provider(
-        "openai",
-        api_key="instance-secret",
-        models_data=[{"model_identifier": "database-model"}],
-    )
-
-    response = api_client.get(
-        reverse("api:workspaces:list"),
-        HTTP_AUTHORIZATION=f"JWT {token}",
-    )
-
-    assert response.status_code == HTTP_200_OK
-    assert (
-        response.json()[0]["generative_ai_models_enabled"]["openai"] == expected_models
-    )
-    assert response.json()[0]["ai_features"]["ai_fields"] == {
-        "is_enabled": True,
-        "models": {"openai": expected_models},
-    }
 
 
 @pytest.mark.django_db
@@ -168,7 +134,7 @@ def test_listing_workspaces_includes_effective_kuma_availability(
     assert response.status_code == HTTP_200_OK
     assert response.json()[0]["ai_features"]["kuma"] == {
         "is_enabled": True,
-        "state": "inherited",
+        "state": "database",
     }
 
     AIProviderHandler.update_feature_setting(
@@ -180,84 +146,6 @@ def test_listing_workspaces_includes_effective_kuma_availability(
     assert response.json()[0]["ai_features"]["kuma"] == {
         "is_enabled": False,
         "state": "disabled",
-    }
-
-
-@pytest.mark.django_db
-def test_listing_workspaces_keeps_inherited_kuma_after_instance_provider_switch_off(
-    api_client, data_fixture, settings
-):
-    settings.BASEROW_ENTERPRISE_ASSISTANT_LLM_MODEL = ""
-    user, token = data_fixture.create_user_and_token()
-    workspace = data_fixture.create_workspace(user=user)
-    provider = AIProviderConfig.objects.create(
-        provider_type="openai", api_key="instance-secret"
-    )
-    kuma_model = AIProviderModel.objects.create(
-        provider_config=provider,
-        model_identifier="kuma-model",
-        feature_types=[AI_PROVIDER_FEATURE_KUMA],
-    )
-    AIProviderModel.objects.create(
-        provider_config=provider,
-        model_identifier="fields-model",
-        feature_types=[AI_PROVIDER_FEATURE_AI_FIELDS],
-    )
-    AIProviderHandler.set_workspace_provider_enabled(workspace, provider, False)
-    AIProviderHandler.update_feature_setting(
-        AI_PROVIDER_FEATURE_KUMA, AI_PROVIDER_FEATURE_MODE_MODEL, model=kuma_model
-    )
-
-    response = api_client.get(
-        reverse("api:workspaces:list"), HTTP_AUTHORIZATION=f"JWT {token}"
-    )
-
-    assert response.status_code == HTTP_200_OK
-    ai_features = response.json()[0]["ai_features"]
-    assert ai_features["kuma"] == {"is_enabled": True, "state": "inherited"}
-    assert ai_features["ai_fields"] == {"is_enabled": False, "models": {}}
-
-
-@pytest.mark.django_db
-def test_listing_workspaces_keeps_generic_models_and_filters_ai_fields(
-    api_client, data_fixture
-):
-    user, token = data_fixture.create_user_and_token()
-    data_fixture.create_workspace(user=user)
-    provider = AIProviderConfig.objects.create(
-        provider_type="openai", api_key="instance-secret"
-    )
-    AIProviderModel.objects.create(
-        provider_config=provider,
-        model_identifier="ai-fields-model",
-        feature_types=[AI_PROVIDER_FEATURE_AI_FIELDS],
-    )
-    AIProviderModel.objects.create(
-        provider_config=provider,
-        model_identifier="kuma-model",
-        feature_types=[AI_PROVIDER_FEATURE_KUMA],
-    )
-    AIProviderModel.objects.create(
-        provider_config=provider,
-        model_identifier="unassigned-model",
-        feature_types=[],
-    )
-
-    response = api_client.get(
-        reverse("api:workspaces:list"),
-        HTTP_AUTHORIZATION=f"JWT {token}",
-    )
-
-    assert response.status_code == HTTP_200_OK
-    workspace = response.json()[0]
-    assert workspace["generative_ai_models_enabled"]["openai"] == [
-        "ai-fields-model",
-        "kuma-model",
-        "unassigned-model",
-    ]
-    assert workspace["ai_features"]["ai_fields"] == {
-        "is_enabled": True,
-        "models": {"openai": ["ai-fields-model"]},
     }
 
 
@@ -526,8 +414,8 @@ def test_update_workspace(api_client, data_fixture):
     response = api_client.patch(
         url, {"name": "New name"}, format="json", HTTP_AUTHORIZATION=f"JWT {token_2}"
     )
-    assert response.status_code == HTTP_400_BAD_REQUEST
-    assert response.json()["error"] == "ERROR_USER_INVALID_GROUP_PERMISSIONS"
+    assert response.status_code == HTTP_401_UNAUTHORIZED
+    assert response.json()["error"] == "PERMISSION_DENIED"
 
     url = reverse("api:workspaces:item", kwargs={"workspace_id": workspace.id})
     response = api_client.patch(
@@ -601,8 +489,8 @@ def test_delete_workspace(api_client, data_fixture):
 
     url = reverse("api:workspaces:item", kwargs={"workspace_id": workspace.id})
     response = api_client.delete(url, HTTP_AUTHORIZATION=f"JWT {token_2}")
-    assert response.status_code == HTTP_400_BAD_REQUEST
-    assert response.json()["error"] == "ERROR_USER_INVALID_GROUP_PERMISSIONS"
+    assert response.status_code == HTTP_401_UNAUTHORIZED
+    assert response.json()["error"] == "PERMISSION_DENIED"
 
     url = reverse("api:workspaces:item", kwargs={"workspace_id": workspace.id})
     response = api_client.delete(url, HTTP_AUTHORIZATION=f"JWT {token}")
@@ -680,43 +568,6 @@ def test_legacy_workspace_generative_ai_settings_endpoint_is_removed(
     assert patch_response.status_code == HTTP_404_NOT_FOUND
     workspace.refresh_from_db()
     assert workspace.generative_ai_models_settings == {}
-
-
-@pytest.mark.django_db
-@pytest.mark.parametrize(
-    "legacy_api_key, expected_models",
-    [("", []), ("workspace-secret", ["gpt-5"])],
-)
-def test_list_workspaces_resolves_disabled_instance_models_with_legacy_settings(
-    api_client, data_fixture, legacy_api_key, expected_models
-):
-    user, token = data_fixture.create_user_and_token()
-    workspace = data_fixture.create_workspace(user=user)
-    workspace.generative_ai_models_settings = {
-        "openai": {
-            "api_key": legacy_api_key,
-            "models": ["gpt-5"],
-        }
-    }
-    workspace.save(update_fields=("generative_ai_models_settings",))
-    AIProviderHandler.create_provider(
-        "openai",
-        api_key="instance-secret",
-        models_data=[{"model_identifier": "gpt-5", "is_enabled": False}],
-    )
-
-    response = api_client.get(
-        reverse("api:workspaces:list"),
-        HTTP_AUTHORIZATION=f"JWT {token}",
-    )
-
-    assert response.status_code == HTTP_200_OK
-    enabled_models = response.json()[0]["generative_ai_models_enabled"]
-    assert enabled_models.get("openai", []) == expected_models
-    assert response.json()[0]["ai_features"]["ai_fields"] == {
-        "is_enabled": bool(expected_models),
-        "models": {"openai": expected_models} if expected_models else {},
-    }
 
 
 @pytest.mark.django_db

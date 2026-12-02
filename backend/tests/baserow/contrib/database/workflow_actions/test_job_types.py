@@ -371,7 +371,7 @@ def test_a_deleted_row_fails_the_job_with_a_readable_message(data_fixture):
 def test_the_job_restores_the_clickers_ip_and_session_for_the_audit_log(
     data_fixture,
 ):
-    """The audit log reads the IP address and PostHog the session id from the
+    """The audit log reads the IP address and the session id from the
     user, so the job carries both over from the request that clicked."""
 
     user = data_fixture.create_user()

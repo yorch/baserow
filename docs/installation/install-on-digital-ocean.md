@@ -47,10 +47,25 @@ Keys` tab, click on `Generate New Key`, and create a new key. Copy the `Access K
 
 ## Application
 
-Navigate to the `Apps` page in the left sidebar of your Digital Ocean dashboard. Click
-on `Create App`, select `Docker Hub`, and fill out the following:
+Digital Ocean Apps cannot pull from GitHub Container Registry (GHCR) directly, so
+first mirror the image into a registry that it supports, for example the DigitalOcean
+Container Registry (DOCR) or Docker Hub. The images are published to GHCR as
+`ghcr.io/yorch/baserow/baserow`. On a machine with Docker, run:
 
-Repository: `baserow/baserow`
+```
+docker login registry.digitalocean.com   # use `doctl registry login`
+docker pull ghcr.io/yorch/baserow/baserow:3.0.0
+docker tag ghcr.io/yorch/baserow/baserow:3.0.0 registry.digitalocean.com/(your-registry)/baserow:3.0.0
+docker push registry.digitalocean.com/(your-registry)/baserow:3.0.0
+```
+
+Repeat these steps for every new version you want to deploy.
+
+Navigate to the `Apps` page in the left sidebar of your Digital Ocean dashboard. Click
+on `Create App`, select `DigitalOcean Container Registry` (or `Docker Hub` if you
+mirrored the image there), and fill out the following:
+
+Repository: `(your-registry)/baserow`
 Image tag or digest: `3.0.0`
 
 Click on `Next`, then on the `Edit` button of the `baserow-baserow` web service. Here

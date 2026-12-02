@@ -9,6 +9,7 @@ from django.utils.translation import gettext as _
 
 from pydantic import Field
 
+from baserow.contrib.builder.data_sources.actions import DeleteDataSourceActionType
 from baserow.contrib.builder.data_sources.handler import DataSourceHandler
 from baserow.contrib.builder.data_sources.models import DataSource
 from baserow.contrib.builder.pages.models import Page
@@ -199,3 +200,30 @@ def update_data_source(
     if formula_errors:
         result["formula_errors"] = formula_errors
     return result
+
+
+@tool_execution
+def delete_data_source(
+    ctx: ToolContext,
+    data_source_id: Annotated[
+        int, Field(description="The ID of the data source, from list_data_sources.")
+    ],
+) -> dict[str, Any]:
+    """
+    Move a data source to the trash. Elements that read it show an error until they
+    use another one. It can be restored with restore_from_trash until the trash is
+    emptied.
+    """
+
+    data_source = DataSourceHandler().get_data_source(
+        data_source_id,
+        base_queryset=DataSource.objects.filter(
+            page__builder__workspace=ctx.workspace, page__builder__trashed=False
+        ),
+    )
+    get_page_in_workspace(ctx, data_source.page_id)
+    ctx.update_status(_("Deleting data source %(id)d...") % {"id": data_source_id})
+    details = {"id": data_source.id, "name": data_source.name}
+    with transaction.atomic():
+        DeleteDataSourceActionType.do(ctx.user, data_source)
+    return {"deleted_data_source": details}

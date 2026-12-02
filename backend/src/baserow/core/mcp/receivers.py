@@ -37,3 +37,17 @@ def revoke_oauth_tokens_on_password_change(sender, user, **kwargs):
     from baserow.core.mcp.oauth.tokens import revoke_user_tokens
 
     revoke_user_tokens(user)
+
+
+@receiver(pre_delete, sender="core.Workspace")
+def delete_mcp_endpoints_of_deleted_workspace(sender, instance, **kwargs):
+    """
+    Deletes the endpoints of the workspace before it. The workspace column is nullable
+    for the staff-scoped endpoints, so Django doesn't order the cascade for it: the
+    workspace row could otherwise be deleted while an endpoint still references it.
+    Deleting through the queryset revokes the tokens of every grant, see above.
+    """
+
+    from baserow.core.mcp.models import MCPEndpoint
+
+    MCPEndpoint.objects_and_trash.filter(workspace_id=instance.pk).delete()

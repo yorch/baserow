@@ -160,7 +160,7 @@ export const Outline = {
     template: `
       <div style="display: flex; gap: 8px;">
         <Badge v-bind="args" color="neutral">Free</Badge>
-        <Badge v-bind="args" color="cyan">Premium</Badge>
+        <Badge v-bind="args" color="cyan">New</Badge>
       </div>
     `,
   }),

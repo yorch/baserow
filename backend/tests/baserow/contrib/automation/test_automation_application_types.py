@@ -90,6 +90,7 @@ def test_automation_export_serialized(data_fixture):
         "id": automation.id,
         "name": automation.name,
         "order": automation.order,
+        "role_assignments": [],
         "type": "automation",
         "integrations": [
             {

@@ -27,7 +27,7 @@ where they live.
 | Field extensions        | `FieldExtensionType` and `field_extension_registry` in `backend/src/baserow/contrib/database/fields/registries.py`    |
 | Advanced field settings | `web-frontend/modules/database/fieldFormAdvancedSettingTypes.js`                                                      |
 | Embeddings and chunking | `backend/src/baserow/core/embeddings.py`, `backend/src/baserow/core/text_chunking.py`                                 |
-| Semantic search         | `enterprise/backend/src/baserow_enterprise/semantic_search/`                                                          |
+| Semantic search         | `backend/src/baserow/contrib/semantic_search/`                                                          |
 
 ## How the parts connect
 
@@ -65,7 +65,7 @@ deleting many fields or rows is cheap and a failure is retried by its next run.
 
 1. A user enables semantic search on a **Support notes** long text field. The field
    form sends `semantic_search_enabled` with the other field values, the extension
-   checks the license and the instance, creates the `SemanticSearchField` and queues an
+   checks the instance, creates the `SemanticSearchField` and queues an
    update of all rows of the field.
 2. The semantic search task indexes the rows in batches: it reads the values, skips the
    cells of which the content hash is unchanged, chunks and embeds the others outside a

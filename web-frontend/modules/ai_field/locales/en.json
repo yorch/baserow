@@ -1,0 +1,60 @@
+{
+  "aiFieldType": {
+    "name": "AI prompt"
+  },
+  "aiFieldOutputType": {
+    "text": "Text",
+    "choice": "Choice"
+  },
+  "aiFieldsAIProviderModelFeature": {
+    "name": "AI fields",
+    "description": "Let AI produce the values of AI prompt fields and AI formulas."
+  },
+  "fieldAISubForm": {
+    "outputTypeLabel": "Output type",
+    "choicesLabel": "Choices",
+    "choicesHelper": "For each row the model selects exactly one of these options.",
+    "promptLabel": "Prompt",
+    "promptHelper": "Explain what should be produced. Mention other fields to include their values.",
+    "promptPlaceholder": "Write a one sentence summary of the text field",
+    "fileFieldLabel": "Files",
+    "fileFieldHelper": "The model receives the files stored in this field together with the prompt.",
+    "noFileField": "No files",
+    "enableRichText": "Enable rich text formatting",
+    "autoUpdate": "Update automatically",
+    "autoUpdateHelper": "Produce a fresh value whenever a field referenced in the prompt is modified."
+  },
+  "rowEditFieldAI": {
+    "generate": "Generate"
+  },
+  "generateAIValuesSelectionItem": {
+    "generate": "Generate values with AI"
+  },
+  "generateAIValuesContextItem": {
+    "generate": "Generate values with AI"
+  },
+  "generateAIValuesModal": {
+    "title": "Generate values",
+    "description": "Use AI to fill in the field {name}. Values that already exist are overwritten.",
+    "scopeLabel": "Rows",
+    "scopeView": "Rows of the view {name}",
+    "scopeTable": "All rows of the table",
+    "onlyEmpty": "Only generate empty values",
+    "generate": "Generate"
+  },
+  "generateAIValuesJobType": {
+    "failedTitle": "Generating values failed",
+    "failed": "The values could not be generated."
+  },
+  "formulaFieldAI": {
+    "generateWithAI": "Generate formula with AI"
+  },
+  "aiFormulaModal": {
+    "title": "Generate formula with AI",
+    "promptLabel": "What should the formula do?",
+    "promptHelper": "The model has access to every field of this table.",
+    "promptPlaceholder": "Combine first name and last name into the full name",
+    "generate": "Generate",
+    "generationFailed": "The formula could not be generated."
+  }
+}

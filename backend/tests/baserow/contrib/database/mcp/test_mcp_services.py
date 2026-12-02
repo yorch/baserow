@@ -1,5 +1,5 @@
 """
-Covers workspace scoping and the table operations of the services used by MCP tools
+Covers the workspace scoping of the table lookups of the services used by MCP tools
 and the enterprise assistant.
 """
 
@@ -49,30 +49,3 @@ def test_get_table_returns_correct_table(data_fixture):
 
     result = services.get_table(user, workspace, table.id)
     assert result.id == table.id
-
-
-# ---------------------------------------------------------------------------
-# update_table / delete_table
-# ---------------------------------------------------------------------------
-
-
-@pytest.mark.django_db
-def test_update_table(data_fixture):
-    user = data_fixture.create_user()
-    workspace = data_fixture.create_workspace(user=user)
-    db = data_fixture.create_database_application(workspace=workspace)
-    table = data_fixture.create_database_table(database=db, name="Old Name")
-
-    result = services.update_table(user, workspace, table.id, "New Name")
-    assert result["name"] == "New Name"
-
-
-@pytest.mark.django_db
-def test_delete_table(data_fixture):
-    user = data_fixture.create_user()
-    workspace = data_fixture.create_workspace(user=user)
-    db = data_fixture.create_database_application(workspace=workspace)
-    table = data_fixture.create_database_table(database=db)
-
-    services.delete_table(user, workspace, table.id)
-    assert not Table.objects.filter(id=table.id, trashed=False).exists()

@@ -114,8 +114,8 @@ def recover_from_open_db_transaction(sender, **kwargs):
     the connection would be unusable for every later task that runs in this worker
     process. With autocommit turned off, the task's writes would be lost without a
     trace. Either way, the connection is discarded so the process stays healthy,
-    and the occurrence is reported to Sentry and counted, because it is always a
-    bug in the task.
+    and the occurrence is logged and counted, because it is always a bug in the
+    task.
 
     Connected before `close_old_db_connections` on `task_postrun`, so the connection
     is discarded before it can be flagged `closed_in_transaction`. It also recovers
@@ -138,7 +138,6 @@ def recover_from_open_db_transaction(sender, **kwargs):
     for alias in open_transactions:
         _discard_connection_in_open_transaction(connections[alias])
 
-    import sentry_sdk
     from loguru import logger
 
     from baserow.core.telemetry.celery import (
@@ -148,22 +147,7 @@ def recover_from_open_db_transaction(sender, **kwargs):
 
     queue = _get_task_queue(sender)
     message = f"Celery task {sender.name} finished with an open database transaction"
-    # A warning, because Sentry's Loguru integration would capture an error as a
-    # second, ungrouped event. The error-level event is captured below.
-    logger.warning(f"{message} on {', '.join(open_transactions)}.")
-    with sentry_sdk.new_scope() as scope:
-        scope.fingerprint = ["celery-task-open-database-transaction", sender.name]
-        scope.set_tag("task_name", sender.name)
-        scope.set_tag("queue", queue)
-        scope.set_context(
-            "open_database_transaction",
-            {
-                "task_id": kwargs.get("task_id"),
-                "task_state": kwargs.get("state"),
-                "transactions": open_transactions,
-            },
-        )
-        sentry_sdk.capture_message(message, level="error")
+    logger.error(f"{message} on {', '.join(open_transactions)}.")
     task_open_transaction_counter.add(1, {"task_name": sender.name, "queue": queue})
 
 

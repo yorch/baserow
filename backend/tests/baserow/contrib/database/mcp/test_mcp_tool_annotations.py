@@ -34,16 +34,12 @@ EXPECTED = {
     "search_workspace": (True, False),
     "undo": (False, True),
     "redo": (False, True),
-    "list_row_comments": (True, False),
-    "search_row_comments": (True, False),
-    "create_row_comments": (False, False),
     "set_view_sorts": (False, True),
     "set_field_visibility": (False, False),
     "add_row_colours": (False, False),
     "delete_views": (False, True),
     "delete_view_filters": (False, True),
     "delete_row_colours": (False, True),
-    "list_audit_log": (True, False),
     "list_dashboards": (True, False),
     "list_widgets": (True, False),
     "get_widget_data": (True, False),
@@ -63,7 +59,6 @@ EXPECTED = {
     "create_pages": (False, False),
     "update_page": (False, True),
     "setup_page": (False, False),
-    "setup_user_source": (False, False),
     "set_theme": (False, True),
     "list_data_sources": (True, False),
     "create_data_sources": (False, False),
@@ -80,9 +75,40 @@ EXPECTED = {
     "list_element_actions": (True, False),
     "create_element_actions": (False, False),
     "update_element_action": (False, True),
-    # Disabled tools, annotated so they are ready when enabled.
+    "list_row_comments": (True, False),
+    "search_row_comments": (True, False),
+    "create_row_comments": (False, False),
     "update_table": (False, True),
     "delete_table": (False, True),
+    # Data plane tools.
+    "get_row": (True, False),
+    "count_rows": (True, False),
+    "aggregate_rows": (True, False),
+    "list_row_history": (True, False),
+    "move_row": (False, True),
+    "delete_database": (False, True),
+    "change_primary_field": (False, True),
+    "duplicate_field": (False, False),
+    "update_view": (False, True),
+    "duplicate_view": (False, False),
+    "add_view_filter": (False, False),
+    "update_view_filter": (False, True),
+    "create_view_filter_group": (False, False),
+    "update_view_filter_group": (False, True),
+    "delete_view_filter_group": (False, True),
+    "set_view_group_bys": (False, True),
+    "update_view_field_options": (False, True),
+    "delete_automation": (False, True),
+    "delete_workflow": (False, True),
+    "duplicate_workflow": (False, False),
+    "test_workflow": (False, True),
+    "list_workflow_history": (True, False),
+    "delete_builder": (False, True),
+    "delete_page": (False, True),
+    "delete_data_source": (False, True),
+    "delete_dashboard": (False, True),
+    "list_trash": (True, False),
+    "restore_from_trash": (False, False),
 }
 
 # Tools that can reach outside the workspace: a public view link, or workflow nodes
@@ -93,6 +119,8 @@ OPEN_WORLD = {
     "add_nodes",
     "update_nodes",
     "publish_workflow",
+    "update_view",
+    "test_workflow",
 }
 
 
@@ -115,7 +143,8 @@ def test_enabled_tools_have_annotations(data_fixture):
 @pytest.mark.django_db
 def test_all_registered_tools_are_annotated(data_fixture):
     endpoint = data_fixture.create_mcp_endpoint()
-    assert set(mcp_tool_registry.registry) == set(EXPECTED)
+    # Workspace-management and admin tools are annotated by their own tests.
+    assert set(EXPECTED) <= set(mcp_tool_registry.registry)
     for name, (read_only, destructive) in EXPECTED.items():
         tool = async_to_sync(mcp_tool_registry.get(name).list)(endpoint)[0]
         assert tool.annotations.title

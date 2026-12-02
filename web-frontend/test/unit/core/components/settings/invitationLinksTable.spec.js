@@ -15,8 +15,8 @@ vi.mock('@baserow/modules/core/utils/clipboard', () => ({
 }))
 
 const roles = [
-  { uid: 'ADMIN', name: 'Admin', isVisible: true, isDeactivated: false },
-  { uid: 'MEMBER', name: 'Member', isVisible: true, isDeactivated: false },
+  { uid: 'ADMIN', name: 'Admin', isVisible: true },
+  { uid: 'MEMBER', name: 'Member', isVisible: true },
 ]
 
 const workspace = { id: 1, name: 'Acme', _: { roles } }
@@ -24,7 +24,7 @@ const workspace = { id: 1, name: 'Acme', _: { roles } }
 const URL = '/workspaces/invitation-links/workspace/1/manageable/'
 
 /**
- * Stands in for the targets that enterprise registers, so that a link to an
+ * Stands in for the targets that a feature module registers, so that a link to an
  * object gets the same treatment as one to the workspace.
  */
 class TableInvitationTargetType extends InvitationTargetType {

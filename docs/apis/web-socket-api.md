@@ -215,7 +215,7 @@ To stop receiving updates related to a page you are subscribed to, you will need
 * `view_field_options_updated`
 * `views_reordered`
 
-### Premium message types
+### Row comment message types
 
 * `row_comment_created`
 * `row_comment_updated`

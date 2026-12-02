@@ -422,7 +422,7 @@ def test_import_export_formula_field(data_fixture, api_client):
     assert formula_field.name == formula_field_imported.name
     assert formula_field.order == formula_field_imported.order
     assert formula_field.primary == formula_field_imported.primary
-    assert formula_field_imported.formula == f"field('Text name')"
+    assert formula_field_imported.formula == "field('Text name')"
     assert id_mapping["database_fields"][formula_field.id] == formula_field_imported.id
 
 

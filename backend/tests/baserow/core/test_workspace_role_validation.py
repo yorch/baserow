@@ -34,7 +34,7 @@ def test_handler_accepts_basic_workspace_roles(data_fixture, role_uid):
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("role_uid", ["SUPERUSER", "VIEWER", "", "admin"])
+@pytest.mark.parametrize("role_uid", ["SUPERUSER", "", "admin"])
 def test_handler_rejects_unknown_workspace_roles(data_fixture, role_uid):
     admin = data_fixture.create_user()
     workspace = data_fixture.create_workspace(user=admin)

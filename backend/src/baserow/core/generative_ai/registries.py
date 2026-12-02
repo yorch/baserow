@@ -43,7 +43,7 @@ if TYPE_CHECKING:
     from pydantic_ai.models import Model
     from pydantic_ai.settings import ModelSettings, ThinkingLevel
 
-    from baserow_premium.fields.ai_file import AIFile
+    from baserow.core.generative_ai.ai_file import AIFile
 
     from .output_validation import ModelOutputValidator
 
@@ -1245,10 +1245,7 @@ class GenerativeAIModelType(Instance):
             validated output_type instance.
         """
 
-        from .exceptions import (
-            GenerativeAIPromptError,
-            ignore_provider_faults_in_sentry,
-        )
+        from .exceptions import GenerativeAIPromptError
 
         try:
             resolved = self.resolve_model_settings(model, workspace, settings_override)
@@ -1272,14 +1269,13 @@ class GenerativeAIModelType(Instance):
                 ),
             )
 
-            with ignore_provider_faults_in_sentry():
-                result = run_agent_sync_with_model(
-                    agent,
-                    user_prompt,
-                    model=ai_model,
-                    model_settings=model_settings,
-                    timeout_seconds=timeout_seconds,
-                )
+            result = run_agent_sync_with_model(
+                agent,
+                user_prompt,
+                model=ai_model,
+                model_settings=model_settings,
+                timeout_seconds=timeout_seconds,
+            )
 
             if self._is_choices(output_type):
                 return self._resolve_choices(result.output, output_type)

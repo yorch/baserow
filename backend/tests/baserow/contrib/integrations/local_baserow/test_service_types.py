@@ -53,6 +53,11 @@ def test_local_baserow_service_type_dispatch_types():
             DispatchTypes.DATA,
             DispatchTypes.ACTION,
         ],
+        "local_baserow_semantic_search": [
+            DispatchTypes.DATA,
+            DispatchTypes.ACTION,
+        ],
+        "local_baserow_grouped_aggregate_rows": [DispatchTypes.DATA],
         LocalBaserowUpsertRowServiceType.type: [
             DispatchTypes.ACTION,
         ],
@@ -69,9 +74,6 @@ def test_local_baserow_service_type_dispatch_types():
         LocalBaserowRowsUpdatedTriggerServiceType.type: [DispatchTypes.EVENT],
         LocalBaserowRowsDeletedTriggerServiceType.type: [DispatchTypes.EVENT],
         LocalBaserowFieldsUpdatedTriggerServiceType.type: [DispatchTypes.EVENT],
-        "local_baserow_row_comment_posted": [DispatchTypes.EVENT],
-        "local_baserow_grouped_aggregate_rows": [DispatchTypes.DATA],
-        "local_baserow_semantic_search": [DispatchTypes.DATA, DispatchTypes.ACTION],
     }
 
 
@@ -1095,12 +1097,12 @@ def test_local_baserow_table_service_generate_schema_with_interesting_test_table
             "filterable": True,
             "original_type": "ai",
             "metadata": {},
+            "type": "object",
             "properties": {
-                "color": {"title": "color", "type": "string"},
                 "id": {"title": "id", "type": "number"},
                 "value": {"title": "value", "type": "string"},
+                "color": {"title": "color", "type": "string"},
             },
-            "type": "object",
         },
         "id": {
             "type": "number",

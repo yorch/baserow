@@ -22,10 +22,6 @@ class AdminDisableTwoFactorAuthActionType(ActionType):
             "(%(disabled_user_id)s)."
         ),
     )
-    analytics_params = [
-        "user_id",
-        "disabled_user_id",
-    ]
 
     @dataclasses.dataclass
     class Params:

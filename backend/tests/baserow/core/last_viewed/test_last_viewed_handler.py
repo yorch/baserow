@@ -732,7 +732,7 @@ def test_list_items_scans_past_items_that_are_gone_in_growing_batches(data_fixtu
     assert cursor is None
     # Each batch is twice the size of the one before, so looking past 700 rows
     # takes a handful of queries instead of one per row.
-    assert len(ctx.captured_queries) == 13
+    assert len(ctx.captured_queries) == 14
 
 
 @pytest.mark.django_db

@@ -450,6 +450,11 @@ class ViewItemCreate(BaseModel):
     name: str = Field(..., max_length=255, description="Descriptive view name.")
     public: bool = Field(False, description="Publicly accessible? Default false.")
     type: ViewType = Field(..., description="View type.")
+    ownership_type: Literal["collaborative", "personal"] = Field(
+        "collaborative",
+        description="collaborative views are shared with the workspace. A personal "
+        "view is only seen and changed by you, which needs the view_features app.",
+    )
 
     # -- grid --
     row_height: Literal["small", "medium", "large"] = Field(
@@ -531,6 +536,8 @@ class ViewItemCreate(BaseModel):
 
     def to_django_orm_kwargs(self, table: Table) -> dict[str, Any]:
         base = {"name": self.name, "public": self.public}
+        if self.ownership_type != "collaborative":
+            base["ownership_type"] = self.ownership_type
         builder = _TO_DJANGO_ORM.get(self.type)
         if builder:
             base.update(builder(self, table))

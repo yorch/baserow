@@ -31,13 +31,6 @@ export class BaserowPlugin extends Registerable {
   }
 
   /**
-   * Every registered plugin can have a component displaying a badge with the highest license type
-   */
-  getHighestLicenseTypeBadge() {
-    return null
-  }
-
-  /**
    * Every registered plugin can display an additional item in the sidebar within
    * the workspace context.
    */
@@ -373,16 +366,6 @@ export class BaserowPlugin extends Registerable {
    * @returns {boolean}
    */
   canCreateScopedIdentities(workspace) {
-    return false
-  }
-
-  /**
-   * Some features are optionally enabled, this function will be called when the
-   * $hasFeature directive is called on each plugin to check if any of the plugins
-   * enable the particular feature.
-   * @returns {boolean}
-   */
-  hasFeature(feature, forSpecificWorkspace) {
     return false
   }
 

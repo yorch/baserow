@@ -1,0 +1,30 @@
+.html-element {
+  position: relative;
+}
+
+.html-element__iframe {
+  display: block;
+  border: none;
+  width: 100%;
+}
+
+.html-element__loading {
+  width: 100%;
+}
+
+.html-element__hint {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+}
+
+.html-element__placeholder {
+  border: 1px solid $palette-neutral-700;
+  color: $palette-neutral-700;
+  margin: 0;
+  padding: 16px;
+
+  &:empty {
+    display: none;
+  }
+}

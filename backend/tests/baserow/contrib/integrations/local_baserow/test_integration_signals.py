@@ -171,7 +171,10 @@ def test_local_baserow_service_filters_delete_when_field_type_changes_to_incompa
 ):
     user = data_fixture.create_user()
     table = data_fixture.create_database_table(user=user)
-    link_field = data_fixture.create_link_row_field(table=table)
+    link_field = data_fixture.create_link_row_field(
+        table=table,
+        link_row_table=data_fixture.create_database_table(database=table.database),
+    )
     number_field = data_fixture.create_number_field(table=table)
     service = data_fixture.create_local_baserow_list_rows_service(table=table)
     link_row_filter = data_fixture.create_local_baserow_table_service_filter(

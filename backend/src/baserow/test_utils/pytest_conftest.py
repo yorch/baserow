@@ -142,20 +142,6 @@ class StreamingAPIClient(APIClient):
         return response
 
 
-@pytest.fixture
-def sentry_events(settings):
-    """
-    Enables Sentry and collects the events it would send, see
-    `collect_sentry_events`.
-    """
-
-    from baserow.test_utils.sentry import TEST_SENTRY_DSN, collect_sentry_events
-
-    settings.SENTRY_DSN = TEST_SENTRY_DSN
-    with collect_sentry_events() as events:
-        yield events
-
-
 @pytest.fixture()
 def api_client():
     return StreamingAPIClient()
@@ -650,9 +636,8 @@ def patch_filefield_storage(tmpdir):
     return patch
 
 
-# We reuse this file in the premium/enterprise backend folder, if you run a pytest
-# session over plugins and the core at the same time pytest will crash if this
-# called multiple times.
+# If this file is loaded by more than one conftest in the same pytest session, pytest
+# will crash if this is called multiple times.
 def pytest_addoption(parser):
     # Unfortunately a simple decorator doesn't work here as pytest is doing some
     # exciting reflection of sorts over this function and crashes if it is wrapped.

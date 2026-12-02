@@ -691,8 +691,7 @@ def test_patch_view_validate_ownership_type_invalid_type(api_client, data_fixtur
     assert view.ownership_type == previous_ownership_type
     assert (
         response_data["detail"]["ownership_type"][0]["error"]
-        == "Ownership type must be one of the above: 'collaborative','personal'"
-        ",'restricted'."
+        == "Ownership type must be one of the above: 'collaborative','personal'."
     )
 
 
@@ -956,7 +955,7 @@ def test_user_with_invalid_token_cant_get_info_about_a_public_password_protected
     response = api_client.get(
         reverse("api:database:views:public_info", kwargs={"slug": grid_view.slug}),
         format="json",
-        HTTP_BASEROW_VIEW_AUTHORIZATION=f"JWT token",
+        HTTP_BASEROW_VIEW_AUTHORIZATION="JWT token",
     )
     assert response.status_code == HTTP_401_UNAUTHORIZED
 

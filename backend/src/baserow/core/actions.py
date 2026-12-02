@@ -49,9 +49,6 @@ class DeleteWorkspaceActionType(UndoableActionType):
         _("Delete group"),
         _('Group "%(group_name)s" (%(group_id)s) deleted.'),
     )
-    analytics_params = [
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -113,9 +110,6 @@ class CreateWorkspaceActionType(UndoableActionType):
         _("Create group"),
         _('Group "%(group_name)s" (%(group_id)s) created.'),
     )
-    analytics_params = [
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -178,9 +172,6 @@ class UpdateWorkspaceActionType(UndoableActionType):
             '"%(original_group_name)s" to "%(group_name)s."'
         ),
     )
-    analytics_params = [
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -318,9 +309,6 @@ class OrderApplicationsActionType(UndoableActionType):
     description = ActionTypeDescription(
         _("Order applications"), _("Applications reordered"), WORKSPACE_ACTION_CONTEXT
     )
-    analytics_params = [
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -402,12 +390,6 @@ class CreateApplicationActionType(UndoableActionType):
         _('"%(application_name)s" (%(application_id)s) %(application_type)s created'),
         WORKSPACE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "workspace_id",
-        "application_type",
-        "application_id",
-        "with_data",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -485,11 +467,6 @@ class DeleteApplicationActionType(UndoableActionType):
         ),
         WORKSPACE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "workspace_id",
-        "application_type",
-        "application_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -552,11 +529,6 @@ class UpdateApplicationActionType(UndoableActionType):
         ),
         WORKSPACE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "workspace_id",
-        "application_type",
-        "application_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -670,12 +642,6 @@ class DuplicateApplicationActionType(UndoableActionType):
         ),
         WORKSPACE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "workspace_id",
-        "application_type",
-        "application_id",
-        "original_application_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -753,14 +719,6 @@ class InstallTemplateActionType(UndoableActionType):
         ),
         WORKSPACE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "workspace_id",
-        "template_id",
-        "installed_application_ids",
-        "template_type",
-        "template_slug",
-        "is_own",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -769,6 +727,8 @@ class InstallTemplateActionType(UndoableActionType):
         template_id: int
         template_name: str
         installed_application_ids: List[int]
+        # Only kept to deserialize the actions that were registered by an earlier
+        # version, they are not populated anymore.
         template_type: Optional[str] = None
         template_slug: Optional[str] = None
         is_own: Optional[bool] = None
@@ -823,7 +783,6 @@ class InstallTemplateActionType(UndoableActionType):
             template.family_id,
             template.name,
             [app.id for app in installed_applications],
-            **UserTemplateHandler().get_install_analytics_properties(template, user),
         )
         cls.register_action(
             user, params, scope=cls.scope(workspace.id), workspace=workspace
@@ -857,10 +816,6 @@ class CreateWorkspaceInvitationActionType(ActionType):
             '"%(group_name)s" (%(group_id)s) as %(permissions)s.'
         ),
     )
-    analytics_params = [
-        "permissions",
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -912,11 +867,6 @@ class DeleteWorkspaceInvitationActionType(ActionType):
             'to join "%(group_name)s" (%(group_id)s) as %(permissions)s.'
         ),
     )
-    analytics_params = [
-        "invitation_id",
-        "permissions",
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -972,11 +922,6 @@ class AcceptWorkspaceInvitationActionType(ActionType):
             '"%(group_name)s" (%(group_id)s) as %(permissions)s was accepted.'
         ),
     )
-    analytics_params = [
-        "invitation_id",
-        "permissions",
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -1033,11 +978,6 @@ class RejectWorkspaceInvitationActionType(ActionType):
             '"%(group_name)s" (%(group_id)s) as %(permissions)s was rejected.'
         ),
     )
-    analytics_params = [
-        "invitation_id",
-        "permissions",
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -1094,12 +1034,6 @@ class UpdateWorkspaceInvitationActionType(ActionType):
             ' on group "%(group_name)s" (%(group_id)s).'
         ),
     )
-    analytics_params = [
-        "invitation_id",
-        "permissions",
-        "workspace_id",
-        "original_permissions",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -1158,11 +1092,6 @@ class CreateWorkspaceInvitationLinkActionType(ActionType):
             "(%(group_id)s) as %(permissions)s."
         ),
     )
-    analytics_params = [
-        "invitation_link_id",
-        "permissions",
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -1262,13 +1191,6 @@ class UpdateWorkspaceInvitationLinkActionType(ActionType):
             '%(original_permissions)s to "%(name)s" as %(permissions)s.'
         ),
     )
-    analytics_params = [
-        "invitation_link_id",
-        "permissions",
-        "workspace_id",
-        "original_permissions",
-        "password_change",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -1348,11 +1270,6 @@ class DeleteWorkspaceInvitationLinkActionType(ActionType):
             '"%(group_name)s" (%(group_id)s) as %(permissions)s deleted.'
         ),
     )
-    analytics_params = [
-        "invitation_link_id",
-        "permissions",
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -1409,12 +1326,6 @@ class JoinWorkspaceViaInvitationLinkActionType(ActionType):
             "(%(scope_id)s)."
         ),
     )
-    analytics_params = [
-        "invitation_link_id",
-        "permissions",
-        "workspace_id",
-        "scope_type_name",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -1491,9 +1402,6 @@ class LeaveWorkspaceActionType(ActionType):
         _("Leave group"),
         _('Group "%(group_name)s" (%(group_id)s) left.'),
     )
-    analytics_params = [
-        "workspace_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -1597,7 +1505,6 @@ class CreateInitialWorkspaceActionType(ActionType):
         _("Create initial workspace"),
         _("Initial workspace created"),
     )
-    analytics_params = []
 
     @dataclasses.dataclass
     class Params:
@@ -1627,11 +1534,6 @@ class ExportApplicationsActionType(ActionType):
         _('Applications "%(application_names)s" (%(application_ids)s) exported'),
         WORKSPACE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "workspace_id",
-        "application_ids",
-        "resource_id",
-    ]
 
     @dataclasses.dataclass
     class Params:
@@ -1702,11 +1604,6 @@ class ImportApplicationsActionType(ActionType):
         _('Applications "%(application_names)s" (%(application_ids)s) imported'),
         WORKSPACE_ACTION_CONTEXT,
     )
-    analytics_params = [
-        "workspace_id",
-        "resource_id",
-        "application_ids",
-    ]
 
     @dataclasses.dataclass
     class Params:

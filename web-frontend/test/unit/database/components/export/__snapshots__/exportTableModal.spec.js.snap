@@ -215,12 +215,10 @@ exports[`Preview exportTableModal > Modal with no view 1`] = `
                           <span>
                             exporterType.csv
                           </span>
-                          <!--v-if-->
                           <i
                             class="choice-items__icon-active iconoir-check-circle"
                           />
                         </a>
-                        <!--v-if-->
                       </li>
                       <li>
                         <a
@@ -230,22 +228,10 @@ exports[`Preview exportTableModal > Modal with no view 1`] = `
                             class="choice-items__icon baserow-icon-file-code"
                           />
                           <span>
-                            premium.exporterType.json
+                            exporterType.json
                           </span>
-                          <div
-                            class="deactivated-label"
-                          >
-                            <i
-                              class="iconoir-lock"
-                            />
-                          </div>
                           <!--v-if-->
                         </a>
-                        <teleport-stub
-                          to="body"
-                        >
-                          <!--v-if-->
-                        </teleport-stub>
                       </li>
                       <li>
                         <a
@@ -255,22 +241,10 @@ exports[`Preview exportTableModal > Modal with no view 1`] = `
                             class="choice-items__icon baserow-icon-file-code"
                           />
                           <span>
-                            premium.exporterType.xml
+                            exporterType.xml
                           </span>
-                          <div
-                            class="deactivated-label"
-                          >
-                            <i
-                              class="iconoir-lock"
-                            />
-                          </div>
                           <!--v-if-->
                         </a>
-                        <teleport-stub
-                          to="body"
-                        >
-                          <!--v-if-->
-                        </teleport-stub>
                       </li>
                       <li>
                         <a
@@ -280,22 +254,10 @@ exports[`Preview exportTableModal > Modal with no view 1`] = `
                             class="choice-items__icon baserow-icon-file-excel"
                           />
                           <span>
-                            premium.exporterType.excel
+                            exporterType.excel
                           </span>
-                          <div
-                            class="deactivated-label"
-                          >
-                            <i
-                              class="iconoir-lock"
-                            />
-                          </div>
                           <!--v-if-->
                         </a>
-                        <teleport-stub
-                          to="body"
-                        >
-                          <!--v-if-->
-                        </teleport-stub>
                       </li>
                       <li>
                         <a
@@ -305,22 +267,10 @@ exports[`Preview exportTableModal > Modal with no view 1`] = `
                             class="choice-items__icon baserow-icon-file-code"
                           />
                           <span>
-                            premium.exporterType.file
+                            exporterType.file
                           </span>
-                          <div
-                            class="deactivated-label"
-                          >
-                            <i
-                              class="iconoir-lock"
-                            />
-                          </div>
                           <!--v-if-->
                         </a>
-                        <teleport-stub
-                          to="body"
-                        >
-                          <!--v-if-->
-                        </teleport-stub>
                       </li>
                       
                     </ul>
@@ -2218,12 +2168,10 @@ exports[`Preview exportTableModal > Modal with view 1`] = `
                           <span>
                             exporterType.csv
                           </span>
-                          <!--v-if-->
                           <i
                             class="choice-items__icon-active iconoir-check-circle"
                           />
                         </a>
-                        <!--v-if-->
                       </li>
                       <li>
                         <a
@@ -2233,22 +2181,10 @@ exports[`Preview exportTableModal > Modal with view 1`] = `
                             class="choice-items__icon baserow-icon-file-code"
                           />
                           <span>
-                            premium.exporterType.json
+                            exporterType.json
                           </span>
-                          <div
-                            class="deactivated-label"
-                          >
-                            <i
-                              class="iconoir-lock"
-                            />
-                          </div>
                           <!--v-if-->
                         </a>
-                        <teleport-stub
-                          to="body"
-                        >
-                          <!--v-if-->
-                        </teleport-stub>
                       </li>
                       <li>
                         <a
@@ -2258,22 +2194,10 @@ exports[`Preview exportTableModal > Modal with view 1`] = `
                             class="choice-items__icon baserow-icon-file-code"
                           />
                           <span>
-                            premium.exporterType.xml
+                            exporterType.xml
                           </span>
-                          <div
-                            class="deactivated-label"
-                          >
-                            <i
-                              class="iconoir-lock"
-                            />
-                          </div>
                           <!--v-if-->
                         </a>
-                        <teleport-stub
-                          to="body"
-                        >
-                          <!--v-if-->
-                        </teleport-stub>
                       </li>
                       <li>
                         <a
@@ -2283,22 +2207,10 @@ exports[`Preview exportTableModal > Modal with view 1`] = `
                             class="choice-items__icon baserow-icon-file-excel"
                           />
                           <span>
-                            premium.exporterType.excel
+                            exporterType.excel
                           </span>
-                          <div
-                            class="deactivated-label"
-                          >
-                            <i
-                              class="iconoir-lock"
-                            />
-                          </div>
                           <!--v-if-->
                         </a>
-                        <teleport-stub
-                          to="body"
-                        >
-                          <!--v-if-->
-                        </teleport-stub>
                       </li>
                       <li>
                         <a
@@ -2308,22 +2220,10 @@ exports[`Preview exportTableModal > Modal with view 1`] = `
                             class="choice-items__icon baserow-icon-file-code"
                           />
                           <span>
-                            premium.exporterType.file
+                            exporterType.file
                           </span>
-                          <div
-                            class="deactivated-label"
-                          >
-                            <i
-                              class="iconoir-lock"
-                            />
-                          </div>
                           <!--v-if-->
                         </a>
-                        <teleport-stub
-                          to="body"
-                        >
-                          <!--v-if-->
-                        </teleport-stub>
                       </li>
                       
                     </ul>

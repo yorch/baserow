@@ -10,14 +10,13 @@ import {
 import { TestApp } from '@baserow/test/helpers/testApp'
 import buttonField from '@baserow/modules/database/mixins/buttonField'
 
-function context({ executeResults, posthog }) {
+function context({ executeResults }) {
   const execute = vi.fn()
   executeResults.forEach((result) => execute.mockResolvedValueOnce(result))
   return {
     field: { id: 7 },
     allFieldsInTable: [{ id: 1 }],
     $registry: { get: () => ({ execute }) },
-    $posthog: posthog,
     resultsBefore: buttonField.methods.resultsBefore,
     execute,
   }
@@ -29,39 +28,16 @@ const actions = [
 ]
 
 describe('buttonField runClientActions', () => {
-  test('captures whether each client action ran', async () => {
-    const posthog = { capture: vi.fn() }
-    const ctx = context({ executeResults: [undefined, false], posthog })
+  test('stops after an action that could not run', async () => {
+    const ctx = context({ executeResults: [false, true] })
 
     await buttonField.methods.runClientActions.call(ctx, actions, {})
 
-    expect(posthog.capture.mock.calls).toEqual([
-      [
-        'button_field_client_action',
-        { field_id: 7, workflow_action_type: 'open_url', ran: true },
-      ],
-      [
-        'button_field_client_action',
-        { field_id: 7, workflow_action_type: 'open_url', ran: false },
-      ],
-    ])
+    expect(ctx.execute).toHaveBeenCalledTimes(1)
   })
 
-  test('runs the actions when PostHog is not configured', async () => {
-    const ctx = context({ executeResults: [true, true], posthog: undefined })
-
-    await buttonField.methods.runClientActions.call(ctx, actions, {})
-
-    expect(ctx.execute).toHaveBeenCalledTimes(2)
-  })
-
-  test('a failing capture does not stop the next action', async () => {
-    const posthog = {
-      capture: vi.fn(() => {
-        throw new Error('blocked')
-      }),
-    }
-    const ctx = context({ executeResults: [true, true], posthog })
+  test('runs all the actions', async () => {
+    const ctx = context({ executeResults: [true, true] })
 
     await buttonField.methods.runClientActions.call(ctx, actions, {})
 

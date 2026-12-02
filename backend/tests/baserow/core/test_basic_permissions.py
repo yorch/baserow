@@ -21,14 +21,12 @@ from baserow.core.exceptions import (
     UserNotInWorkspace,
 )
 from baserow.core.handler import CoreHandler
-from baserow.core.integrations.models import Integration
 from baserow.core.integrations.operations import (
     ListIntegrationsApplicationOperationType,
     UpdateIntegrationOperationType,
 )
 from baserow.core.models import Template, User, Workspace
 from baserow.core.operations import (
-    CreateApplicationsWorkspaceOperationType,
     ListApplicationsWorkspaceOperationType,
     ListWorkspacesOperationType,
     ReadWorkspaceOperationType,
@@ -52,12 +50,6 @@ from baserow.core.registries import (
     subject_type_registry,
 )
 from baserow.core.types import PermissionCheck
-from baserow.core.user_sources.models import UserSource
-from baserow.core.user_sources.operations import (
-    ListUserSourcesApplicationOperationType,
-    LoginUserSourceOperationType,
-    UpdateUserSourceOperationType,
-)
 from tests.baserow.core.user_templates.utils import (
     cache_settings,
     turn_user_templates,
@@ -603,6 +595,19 @@ def test_check_multiple_permissions(data_fixture):
     ]
 
 
+def get_basic_permissions(user, workspace=None):
+    """
+    The permissions of the managers of the instance, without the ones of the role
+    permission manager, which are tested with the roles.
+    """
+
+    return [
+        permission
+        for permission in CoreHandler().get_permissions(user, workspace)
+        if permission["name"] != "role"
+    ]
+
+
 @pytest.mark.django_db
 def test_get_permissions(data_fixture):
     admin = data_fixture.create_user(is_staff=True)
@@ -614,7 +619,7 @@ def test_get_permissions(data_fixture):
         custom_permissions=[(user_2, "ADMIN"), (user_3, "MEMBER")],
     )
 
-    result = CoreHandler().get_permissions(admin)
+    result = get_basic_permissions(admin)
 
     assert result == [
         {"name": "view_ownership", "permissions": {}},
@@ -675,7 +680,7 @@ def test_get_permissions(data_fixture):
         {"name": "member", "permissions": False},
     ]
 
-    result = CoreHandler().get_permissions(admin, workspace)
+    result = get_basic_permissions(admin, workspace)
 
     assert result == [
         {"name": "view_ownership", "permissions": {}},
@@ -741,6 +746,19 @@ def test_get_permissions(data_fixture):
             },
         },
         {
+            "name": "write_field_values",
+            "permissions": {
+                "database.table.field.write_values": {
+                    "default": True,
+                    "exceptions": [],
+                },
+                "database.table.field.submit_anonymous_values": {
+                    "default": True,
+                    "exceptions": [],
+                },
+            },
+        },
+        {
             "name": "basic",
             "permissions": {
                 "admin_only_operations": [
@@ -771,18 +789,20 @@ def test_get_permissions(data_fixture):
                     "workspace.integration.update",
                     "workspace.integration.delete",
                     "workspace.integration.restore",
-                    # Added by enterprise.
                     "workspace.read_automatic_snapshot_schedule",
                     "workspace.update_automatic_snapshot_schedule",
                     "application.read_automatic_snapshot_schedule",
                     "application.update_automatic_snapshot_schedule",
+                    "database.table.field.update_permissions",
+                    "database.table.field.read_permissions",
+                    "workspace.list_audit_log_entries",
                 ],
                 "is_admin": True,
             },
         },
     ]
 
-    result = CoreHandler().get_permissions(user_2)
+    result = get_basic_permissions(user_2)
 
     assert result == [
         {"name": "view_ownership", "permissions": {}},
@@ -843,7 +863,7 @@ def test_get_permissions(data_fixture):
         {"name": "member", "permissions": False},
     ]
 
-    result = CoreHandler().get_permissions(user_2, workspace)
+    result = get_basic_permissions(user_2, workspace)
 
     assert result == [
         {"name": "view_ownership", "permissions": {}},
@@ -909,6 +929,19 @@ def test_get_permissions(data_fixture):
             },
         },
         {
+            "name": "write_field_values",
+            "permissions": {
+                "database.table.field.write_values": {
+                    "default": True,
+                    "exceptions": [],
+                },
+                "database.table.field.submit_anonymous_values": {
+                    "default": True,
+                    "exceptions": [],
+                },
+            },
+        },
+        {
             "name": "basic",
             "permissions": {
                 "admin_only_operations": [
@@ -939,18 +972,20 @@ def test_get_permissions(data_fixture):
                     "workspace.integration.update",
                     "workspace.integration.delete",
                     "workspace.integration.restore",
-                    # Added by enterprise.
                     "workspace.read_automatic_snapshot_schedule",
                     "workspace.update_automatic_snapshot_schedule",
                     "application.read_automatic_snapshot_schedule",
                     "application.update_automatic_snapshot_schedule",
+                    "database.table.field.update_permissions",
+                    "database.table.field.read_permissions",
+                    "workspace.list_audit_log_entries",
                 ],
                 "is_admin": True,
             },
         },
     ]
 
-    result = CoreHandler().get_permissions(user_3)
+    result = get_basic_permissions(user_3)
 
     assert result == [
         {"name": "view_ownership", "permissions": {}},
@@ -1011,7 +1046,7 @@ def test_get_permissions(data_fixture):
         {"name": "member", "permissions": False},
     ]
 
-    result = CoreHandler().get_permissions(user_3, workspace)
+    result = get_basic_permissions(user_3, workspace)
 
     assert result == [
         {"name": "view_ownership", "permissions": {}},
@@ -1077,6 +1112,19 @@ def test_get_permissions(data_fixture):
             },
         },
         {
+            "name": "write_field_values",
+            "permissions": {
+                "database.table.field.write_values": {
+                    "default": True,
+                    "exceptions": [],
+                },
+                "database.table.field.submit_anonymous_values": {
+                    "default": True,
+                    "exceptions": [],
+                },
+            },
+        },
+        {
             "name": "basic",
             "permissions": {
                 "admin_only_operations": [
@@ -1107,18 +1155,20 @@ def test_get_permissions(data_fixture):
                     "workspace.integration.update",
                     "workspace.integration.delete",
                     "workspace.integration.restore",
-                    # Added by enterprise.
                     "workspace.read_automatic_snapshot_schedule",
                     "workspace.update_automatic_snapshot_schedule",
                     "application.read_automatic_snapshot_schedule",
                     "application.update_automatic_snapshot_schedule",
+                    "database.table.field.update_permissions",
+                    "database.table.field.read_permissions",
+                    "workspace.list_audit_log_entries",
                 ],
                 "is_admin": False,
             },
         },
     ]
 
-    result = CoreHandler().get_permissions(user_4, workspace)
+    result = get_basic_permissions(user_4, workspace)
 
     assert result == [
         {"name": "view_ownership", "permissions": {}},
@@ -1185,238 +1235,6 @@ def test_get_permissions(data_fixture):
             },
         },
     ]
-
-
-@pytest.mark.django_db
-@pytest.mark.django_db
-@override_settings(
-    PERMISSION_MANAGERS=[
-        "core",
-        "setting_operation",
-        "staff",
-        "allow_if_template",
-        "member",
-        "token",
-        "basic",
-    ]
-)
-def test_allow_if_template_permission_manager(data_fixture):
-    buser = data_fixture.create_user(username="Auth user")
-
-    workspace_0 = data_fixture.create_workspace(user=buser)
-
-    workspace_1 = data_fixture.create_workspace()
-    application_1 = data_fixture.create_builder_application(workspace=workspace_1)
-    integration_1 = data_fixture.create_integration_with_first_type(
-        application=application_1
-    )
-    user_source_1 = data_fixture.create_user_source_with_first_type(
-        application=application_1
-    )
-
-    workspace_2 = data_fixture.create_workspace()
-    data_fixture.create_template(workspace=workspace_2)
-    application_2 = data_fixture.create_builder_application(workspace=workspace_2)
-    integration_2 = data_fixture.create_integration_with_first_type(
-        application=application_2
-    )
-    user_source_2 = data_fixture.create_user_source_with_first_type(
-        application=application_2
-    )
-
-    template = [workspace_2, application_2, integration_2, user_source_2]
-
-    checks = []
-    for user in [
-        buser,
-        AnonymousUser(),
-    ]:
-        for perm_type, scope in [
-            (ListApplicationsWorkspaceOperationType.type, workspace_1),
-            (ListIntegrationsApplicationOperationType.type, application_1),
-            (ListUserSourcesApplicationOperationType.type, application_1),
-            (LoginUserSourceOperationType.type, user_source_1),
-            (CreateApplicationsWorkspaceOperationType.type, workspace_1),
-            (UpdateIntegrationOperationType.type, integration_1),
-            (UpdateUserSourceOperationType.type, user_source_1),
-        ]:
-            checks.append(PermissionCheck(user, perm_type, scope))
-
-    result_1 = CoreHandler().check_multiple_permissions(checks, workspace_1)
-
-    list_result_1 = [
-        (
-            c.actor.username or "Anonymous",
-            c.operation_name,
-            "template" if c.context in template else "Not a template",
-            result_1.get(c, None),
-        )
-        for c in checks
-    ]
-
-    checks = []
-    for user in [
-        buser,
-        AnonymousUser(),
-    ]:
-        for perm_type, scope in [
-            (ListApplicationsWorkspaceOperationType.type, workspace_2),
-            (ListIntegrationsApplicationOperationType.type, application_2),
-            (ListUserSourcesApplicationOperationType.type, application_2),
-            (LoginUserSourceOperationType.type, user_source_2),
-            (CreateApplicationsWorkspaceOperationType.type, workspace_2),
-            (UpdateIntegrationOperationType.type, integration_2),
-            (UpdateUserSourceOperationType.type, user_source_2),
-        ]:
-            checks.append(PermissionCheck(user, perm_type, scope))
-
-    result_2 = CoreHandler().check_multiple_permissions(checks, workspace_2)
-
-    list_result_2 = [
-        (
-            c.actor.username or "Anonymous",
-            c.operation_name,
-            "template" if c.context in template else "Not a template",
-            result_2.get(c, None),
-        )
-        for c in checks
-    ]
-
-    list_result = list_result_1 + list_result_2
-
-    assert list_result == [
-        ("Auth user", "workspace.list_applications", "Not a template", False),
-        ("Auth user", "application.list_integrations", "Not a template", False),
-        ("Auth user", "application.list_user_sources", "Not a template", False),
-        ("Auth user", "application.user_source.login", "Not a template", False),
-        ("Auth user", "workspace.create_application", "Not a template", False),
-        ("Auth user", "application.integration.update", "Not a template", False),
-        ("Auth user", "application.user_source.update", "Not a template", False),
-        ("Anonymous", "workspace.list_applications", "Not a template", False),
-        ("Anonymous", "application.list_integrations", "Not a template", False),
-        ("Anonymous", "application.list_user_sources", "Not a template", False),
-        ("Anonymous", "application.user_source.login", "Not a template", False),
-        ("Anonymous", "workspace.create_application", "Not a template", False),
-        ("Anonymous", "application.integration.update", "Not a template", False),
-        ("Anonymous", "application.user_source.update", "Not a template", False),
-        ("Auth user", "workspace.list_applications", "template", True),
-        ("Auth user", "application.list_integrations", "template", True),
-        ("Auth user", "application.list_user_sources", "template", True),
-        ("Auth user", "application.user_source.login", "template", True),
-        ("Auth user", "workspace.create_application", "template", False),
-        ("Auth user", "application.integration.update", "template", False),
-        ("Auth user", "application.user_source.update", "template", False),
-        ("Anonymous", "workspace.list_applications", "template", True),
-        ("Anonymous", "application.list_integrations", "template", True),
-        ("Anonymous", "application.list_user_sources", "template", True),
-        ("Anonymous", "application.user_source.login", "template", False),
-        ("Anonymous", "workspace.create_application", "template", False),
-        ("Anonymous", "application.integration.update", "template", False),
-        ("Anonymous", "application.user_source.update", "template", False),
-    ]
-
-
-@pytest.mark.django_db
-@pytest.mark.django_db
-@override_settings(
-    PERMISSION_MANAGERS=[
-        "core",
-        "setting_operation",
-        "staff",
-        "allow_if_template",
-        "member",
-        "token",
-        "basic",
-    ]
-)
-def test_allow_if_template_permission_manager_filter_queryset(data_fixture):
-    user = data_fixture.create_user(username="Auth user")
-
-    workspace_0 = data_fixture.create_workspace(user=user)
-
-    workspace_1 = data_fixture.create_workspace()
-    application_1 = data_fixture.create_builder_application(workspace=workspace_1)
-    integration_1 = data_fixture.create_integration_with_first_type(
-        application=application_1
-    )
-    user_source_1 = data_fixture.create_user_source_with_first_type(
-        application=application_1
-    )
-
-    workspace_2 = data_fixture.create_workspace()
-    data_fixture.create_template(workspace=workspace_2)
-    application_2 = data_fixture.create_builder_application(workspace=workspace_2)
-    integration_2 = data_fixture.create_integration_with_first_type(
-        application=application_2
-    )
-    user_source_2 = data_fixture.create_user_source_with_first_type(
-        application=application_2
-    )
-
-    tests_w1 = [
-        (
-            ListApplicationsWorkspaceOperationType.type,
-            workspace_1.application_set.all(),
-        ),
-        (
-            ListIntegrationsApplicationOperationType.type,
-            Integration.objects.filter(application__workspace=workspace_1),
-        ),
-        (
-            ListUserSourcesApplicationOperationType.type,
-            UserSource.objects.filter(application__workspace=workspace_1),
-        ),
-    ]
-
-    for operation_name, queryset in tests_w1:
-        assert (
-            sorted(
-                [
-                    a.id
-                    for a in CoreHandler().filter_queryset(
-                        user,
-                        operation_name,
-                        queryset,
-                        workspace=workspace_1,
-                    )
-                ]
-            )
-            == []
-        )
-
-    tests_w1 = [
-        (
-            ListApplicationsWorkspaceOperationType.type,
-            workspace_2.application_set.all(),
-            [application_2.id],
-        ),
-        (
-            ListIntegrationsApplicationOperationType.type,
-            Integration.objects.filter(application__workspace=workspace_2),
-            [integration_2.id],
-        ),
-        (
-            ListUserSourcesApplicationOperationType.type,
-            UserSource.objects.filter(application__workspace=workspace_2),
-            [user_source_2.id],
-        ),
-    ]
-
-    for operation_name, queryset, expected in tests_w1:
-        assert (
-            sorted(
-                [
-                    a.id
-                    for a in CoreHandler().filter_queryset(
-                        user,
-                        operation_name,
-                        queryset,
-                        workspace=workspace_2,
-                    )
-                ]
-            )
-            == expected
-        ), operation_name
 
 
 @pytest.mark.django_db

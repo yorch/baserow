@@ -20,8 +20,6 @@
         :workspace="workspace"
         :owner-actions="selectedOwnerActions"
         :delete-only="!userTemplatesAllowed"
-        :source="previewSource"
-        :tab="['browser', 'admin'].includes(previewSource) ? tab : null"
         show-back
         class="templates__body"
         @back="selectTemplate(null)"
@@ -162,7 +160,6 @@ import modal from '@baserow/modules/core/mixins/modal'
 import TemplateService from '@baserow/modules/core/services/template'
 import { notifyIf } from '@baserow/modules/core/utils/error'
 import { isOwnTemplate } from '@baserow/modules/core/utils/userTemplate'
-import { captureTemplateEvent } from '@baserow/modules/core/utils/templateAnalytics'
 import { MOST_POPULAR_CATEGORY_NAME } from '@baserow/modules/core/utils/templateCategory'
 import {
   TEMPLATE_MODERATION,
@@ -208,11 +205,6 @@ export default {
       required: false,
       default: null,
     },
-    source: {
-      type: String,
-      required: false,
-      default: null,
-    },
   },
   data() {
     return {
@@ -222,7 +214,6 @@ export default {
       categories: [],
       selectedTemplate: null,
       selectedOwnerActions: false,
-      previewSource: 'browser',
       tab: 'official',
       sharedSearch: '',
       // The list of the user's templates is loaded when its tab is opened first.
@@ -337,13 +328,11 @@ export default {
      */
     async show(templateId = null, ...args) {
       const { listError, ownsError } = await this.openAndLoad(...args)
-      this.previewSource = templateId === null ? 'default' : 'link'
       const linked = typeof templateId === 'string'
       if (ownsError || (listError && !linked)) {
         this.failLoading(ownsError ?? listError)
         return
       }
-      this.captureOpened()
       const template = this.categories
         .flatMap((category) => category.templates)
         .find((t) => t.id === templateId || t.slug === templateId)
@@ -390,7 +379,6 @@ export default {
         this.sharedSearch = search
         this.tab = 'public'
       }
-      this.captureOpened()
     },
     async showOwn() {
       const { listError, ownsError } = await this.openAndLoad()
@@ -401,7 +389,6 @@ export default {
       if (this.tabs.some((tab) => tab.value === 'own')) {
         this.selectTab('own')
       }
-      this.captureOpened()
     },
     /**
      * Opens the modal and fetches all the templates and their categories, so
@@ -441,12 +428,6 @@ export default {
       })
       return data.count > 0
     },
-    captureOpened() {
-      captureTemplateEvent(this.$posthog, 'browser_opened', null, {
-        source: this.source,
-        tab: this.tab,
-      })
-    },
     failLoading(error) {
       notifyIf(error, 'templates')
       this.hide()
@@ -459,7 +440,6 @@ export default {
       }
     },
     browseTemplate(template, own = false) {
-      this.previewSource = this.source === 'admin' ? 'admin' : 'browser'
       this.selectTemplate(template, own)
     },
     selectTemplate(template, own = false) {

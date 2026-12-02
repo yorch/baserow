@@ -1,27 +1,11 @@
 import GuidedTourVideoModal from '@baserow/modules/core/components/guidedTour/GuidedTourVideoModal'
 import { TestApp } from '@baserow/test/helpers/testApp'
 
-const player = {
-  loadVideoById: vi.fn(),
-  destroy: vi.fn(),
-}
-let endVideo = null
-
-vi.mock('@baserow/modules/core/utils/youtube', async (importOriginal) => ({
-  ...(await importOriginal()),
-  createYouTubePlayer: vi.fn((element, videoId, onEnded) => {
-    endVideo = onEnded
-    return Promise.resolve(player)
-  }),
-}))
-
 describe('GuidedTourVideoModal component', () => {
   let testApp = null
 
   beforeEach(() => {
     testApp = new TestApp()
-    player.loadVideoById.mockClear()
-    player.destroy.mockClear()
   })
 
   afterEach(() => {
@@ -40,10 +24,27 @@ describe('GuidedTourVideoModal component', () => {
   const thumbnails = (wrapper) =>
     wrapper.findAll('.guided-tour-video-modal__thumbnail')
 
+  // The mixin hides the modal in a `setTimeout`, so wait for it to run.
+  const waitForHide = () => new Promise((resolve) => setTimeout(resolve))
+
   test('no navigation is shown with a single video', async () => {
     const wrapper = await mountAndShow(['abc'])
     expect(wrapper.find('.guided-tour-video-modal__nav').exists()).toBe(false)
     expect(thumbnails(wrapper).length).toBe(0)
+  })
+
+  test('no iframe is rendered before the modal is shown', async () => {
+    const wrapper = await testApp.mount(GuidedTourVideoModal, {
+      props: { videos: ['abc'] },
+    })
+    expect(wrapper.find('iframe').exists()).toBe(false)
+  })
+
+  test('showing the modal renders a youtube-nocookie iframe', async () => {
+    const wrapper = await mountAndShow(['abc'])
+    const src = wrapper.find('iframe').attributes('src')
+    expect(src).toMatch(/^https:\/\/www\.youtube-nocookie\.com\/embed\/abc\?/)
+    expect(document.querySelector('script[src*="iframe_api"]')).toBeNull()
   })
 
   test('the next button plays the next video', async () => {
@@ -51,7 +52,7 @@ describe('GuidedTourVideoModal component', () => {
 
     await wrapper.find('.guided-tour-video-modal__nav--next').trigger('click')
 
-    expect(player.loadVideoById).toHaveBeenCalledWith('def')
+    expect(wrapper.find('iframe').attributes('src')).toContain('/embed/def')
     expect(
       thumbnails(wrapper)[1].classes(
         'guided-tour-video-modal__thumbnail--active'
@@ -77,25 +78,13 @@ describe('GuidedTourVideoModal component', () => {
     ).toBe(true)
   })
 
-  test('a finished video automatically starts the next one', async () => {
-    const wrapper = await mountAndShow(['abc', 'def'])
-
-    endVideo()
-    await wrapper.vm.$nextTick()
-
-    expect(player.loadVideoById).toHaveBeenCalledWith('def')
-
-    // The last video must not restart the first one.
-    endVideo()
-    expect(player.loadVideoById).toHaveBeenCalledTimes(1)
-  })
-
-  test('closing destroys the player so the video stops playing', async () => {
+  test('closing removes the iframe so the video stops playing', async () => {
     const wrapper = await mountAndShow(['abc'])
 
     await wrapper.find('.guided-tour-video-modal__close').trigger('click')
+    await waitForHide()
 
-    expect(player.destroy).toHaveBeenCalled()
+    expect(wrapper.find('iframe').exists()).toBe(false)
   })
 
   // The modal must only hide on `click` because hiding on `mousedown` makes the
@@ -110,8 +99,9 @@ describe('GuidedTourVideoModal component', () => {
     const wrapper = await mountAndShow(['abc'])
 
     await clickOn(wrapper, '.guided-tour-video-modal__body')
+    await waitForHide()
 
-    expect(player.destroy).toHaveBeenCalled()
+    expect(wrapper.find('iframe').exists()).toBe(false)
   })
 
   test('clicks do not reach the page, keeping open context menus open', async () => {
@@ -133,6 +123,6 @@ describe('GuidedTourVideoModal component', () => {
     await clickOn(wrapper, '.guided-tour-video-modal__player')
     await clickOn(wrapper, '.guided-tour-video-modal__nav--next')
 
-    expect(player.destroy).not.toHaveBeenCalled()
+    expect(wrapper.find('iframe').exists()).toBe(true)
   })
 })

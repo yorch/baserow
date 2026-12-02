@@ -1,0 +1,16 @@
+.identity-teams-form-field__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.identity-teams-form-field__empty {
+  color: $palette-neutral-700;
+}
+
+.identity-teams-form-field__error {
+  color: $palette-red-700;
+}

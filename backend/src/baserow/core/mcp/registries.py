@@ -14,16 +14,18 @@ from typing import (
 )
 from uuid import uuid4
 
+from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 
 from asgiref.sync import sync_to_async
 from pydantic import BaseModel, ConfigDict, ValidationError, create_model
 
 from baserow.core.action.context import undo_redo_session
-from baserow.core.mcp.constants import LEGACY_DEFAULT_TOOLS
+from baserow.core.mcp.constants import LEGACY_DEFAULT_TOOLS, SCOPE_WORKSPACE
 from baserow.core.mcp.exceptions import MCPToolInputError, format_validation_error
 from baserow.core.mcp.models import MCPEndpoint
 from baserow.core.registry import Instance, Registry
+from baserow.core.tools.results import fit_result
 
 if TYPE_CHECKING:
     from mcp import Tool
@@ -72,6 +74,10 @@ class MCPTool(Instance):
 
     open_world: bool = False
     """True when the tool reaches outside the endpoint's workspace."""
+
+    scope: str = SCOPE_WORKSPACE
+    """``workspace`` for tools of a workspace endpoint, ``admin`` for tools only a
+    staff-scoped endpoint gets. A tool is never offered to the other scope."""
 
     group: str | None = None
     """The permission group the tool belongs to, see ``baserow.core.mcp.groups``."""
@@ -161,6 +167,9 @@ class MCPTool(Instance):
         result = await sync_to_async(_call_in_undo_session)(
             endpoint, str(uuid4()), self._sync_call, endpoint, args
         )
+        if not isinstance(result, str):
+            # A result too long for the model's context is cut, never the server's.
+            result = fit_result(result, settings.BASEROW_MCP_MAX_RESPONSE_CHARS)
         text = result if isinstance(result, str) else json.dumps(result)
         return [TextContent(type="text", text=text)]
 
@@ -222,7 +231,7 @@ class FunctionMCPTool(MCPTool):
     def input_schema(self) -> type[BaseModel]:
         # Built on first use rather than at registration, so an input that
         # depends on a registry has every app's types, like the widget
-        # definitions premium adds.
+        # definitions other modules add.
         return _input_model_for(
             type(self).function,
             self.type,
@@ -246,12 +255,35 @@ class FunctionMCPTool(MCPTool):
         )
 
 
+class DomainFunctionMCPTool(FunctionMCPTool):
+    """
+    A shared tool that reports the errors Baserow's domain layer raises for a bad
+    request, like an unknown filter field or an unsupported view, as input errors
+    the client can read and fix.
+    """
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: BaseModel) -> Any:
+        from baserow.core.tools.domain import domain_errors
+
+        with domain_errors():
+            return super()._sync_call(endpoint, args)
+
+
 class MCPToolRegistry(Registry[MCPTool]):
     name = "mcp_tools"
 
-    def get_enabled_tools(self) -> List[MCPTool]:
-        """Return the enabled tools, in registration order."""
-        return [tool for tool in self.registry.values() if tool.enabled]
+    def get_enabled_tools(self, scope: str | None = None) -> List[MCPTool]:
+        """
+        Return the enabled tools, in registration order.
+
+        :param scope: Only the tools of this scope, all of them when None.
+        """
+
+        return [
+            tool
+            for tool in self.registry.values()
+            if tool.enabled and (scope is None or tool.scope == scope)
+        ]
 
     @staticmethod
     def get_allowed_names(endpoint: MCPEndpoint) -> List[str]:
@@ -261,7 +293,8 @@ class MCPToolRegistry(Registry[MCPTool]):
         """
 
         if endpoint.allowed_tools is None:
-            return list(LEGACY_DEFAULT_TOOLS)
+            # Admin endpoints are always created with an explicit allow-list.
+            return list(LEGACY_DEFAULT_TOOLS) if not endpoint.is_admin else []
         return list(endpoint.allowed_tools)
 
     def get_allowed_tools(self, endpoint: MCPEndpoint) -> List[MCPTool]:
@@ -270,7 +303,11 @@ class MCPToolRegistry(Registry[MCPTool]):
         allows the ``LEGACY_DEFAULT_TOOLS`` that are enabled.
         """
         allowed = set(self.get_allowed_names(endpoint))
-        return [tool for tool in self.get_enabled_tools() if tool.name in allowed]
+        return [
+            tool
+            for tool in self.get_enabled_tools(endpoint.scope)
+            if tool.name in allowed
+        ]
 
     async def list_all_tools(self, endpoint: MCPEndpoint) -> List["Tool"]:
         """Return the enabled tools the given endpoint is allowed to use."""
@@ -287,7 +324,7 @@ class MCPToolRegistry(Registry[MCPTool]):
     def get_allowed_tool(self, endpoint: MCPEndpoint, name: str) -> Optional[MCPTool]:
         """Return the tool called ``name`` if the endpoint may call it, or None."""
         tool = self.match_by_name(name)
-        if tool is None or not tool.enabled:
+        if tool is None or not tool.enabled or tool.scope != endpoint.scope:
             return None
         if name not in self.get_allowed_names(endpoint):
             return None

@@ -1,7 +1,5 @@
 import contextvars
-import json
 from typing import TYPE_CHECKING
-from urllib.parse import urlparse
 
 from asgiref.sync import sync_to_async
 from loguru import logger
@@ -82,8 +80,8 @@ class BaserowMCPServer:
         return []
 
     async def get_endpoint(self):
+        from baserow.core.mcp.auth import is_endpoint_usable
         from baserow.core.mcp.models import MCPEndpoint
-        from baserow.core.subjects import UserSubjectType
 
         endpoint = current_endpoint.get(None)
         if endpoint is not None:
@@ -94,10 +92,10 @@ class BaserowMCPServer:
                 "user", "user__profile", "workspace"
             ).aget(**lookup)
             # This call checks if the user is active, account is not deleted, and if it
-            # belongs in the workspace. It's important to check this everytime an
-            # operation is done because the permissions could have changed.
-            check_method = UserSubjectType().is_in_workspace
-            valid = await sync_to_async(check_method)(endpoint.user, endpoint.workspace)
+            # belongs in the workspace (or is still staff for an admin endpoint).
+            # It's important to check this everytime an operation is done because the
+            # permissions could have changed.
+            valid = await sync_to_async(is_endpoint_usable)(endpoint)
             if not valid:
                 return None
             return endpoint
@@ -128,34 +126,11 @@ class BaserowMCPServer:
             if message is None:
                 logger.exception("Unhandled exception in MCP tool '{}'", name)
                 message = INTERNAL_ERROR_MESSAGE
-            self.capture_event(
-                endpoint, "mcp_tool_called", {"tool": name, "success": False}
-            )
             return CallToolResult(
                 content=[TextContent(type="text", text=message)],
                 isError=True,
             )
-        self.capture_event(endpoint, "mcp_tool_called", {"tool": name, "success": True})
         return result
-
-    def capture_event(self, endpoint, event: str, properties: dict):
-        """
-        Sends a PostHog event for the endpoint's user. Tool arguments and results
-        must never be passed in because they can hold row data.
-        """
-
-        from baserow.core.posthog import capture_user_event
-
-        capture_user_event(
-            endpoint.user,
-            event,
-            {
-                "endpoint_id": endpoint.id,
-                **connection_properties(endpoint),
-                **properties,
-            },
-            workspace=endpoint.workspace,
-        )
 
     async def list_tools(self) -> list["Tool"]:
         from baserow.core.mcp.registries import mcp_tool_registry
@@ -241,8 +216,6 @@ class BaserowMCPServer:
                 current_key.reset(key_ctx)
                 return Response("Endpoint not found.", status_code=401)
 
-            self.capture_event(endpoint, "mcp_connected", {})
-
             # connect_sse sends the response itself via the send callable. Wrap it to
             # track that, so we can return a no-op instead of one Starlette would send
             # on top.
@@ -299,6 +272,7 @@ class BaserowMCPServer:
                     resolve_bearer,
                     www_authenticate,
                 )
+                from baserow.core.mcp.ratelimit import check_rate_limit
 
                 request = Request(scope, receive)
                 authorization = request.headers.get("authorization", "")
@@ -328,10 +302,17 @@ class BaserowMCPServer:
                         await response(scope, receive, send)
                         return
 
-                    body = await request.body()
-                    if _is_initialize(body):
-                        server.capture_event(endpoint, "mcp_connected", {})
+                    retry_after = await sync_to_async(check_rate_limit)(endpoint.id)
+                    if retry_after is not None:
+                        response = JSONResponse(
+                            {"error": "rate_limited", "detail": "Too many calls."},
+                            status_code=429,
+                            headers={"Retry-After": str(retry_after)},
+                        )
+                        await response(scope, receive, send)
+                        return
 
+                    body = await request.body()
                     body_sent = False
 
                     async def replay():
@@ -376,54 +357,6 @@ class BaserowMCPServer:
         # The redirect would point clients to an http:// URL behind a TLS proxy.
         app.router.redirect_slashes = False
         return app
-
-
-def oauth_client_properties(client_id: str, client_name: str) -> dict:
-    """
-    PostHog properties naming the OAuth app behind a grant. `client_host` is the host
-    of a CIMD client id, and None for DCR clients, whose name isn't verified.
-    """
-
-    from oauth2_provider.cimd import is_cimd_client_id
-
-    host = urlparse(client_id).hostname if is_cimd_client_id(client_id) else None
-    return {"client_name": client_name, "client_host": host}
-
-
-def connection_properties(endpoint: "MCPEndpoint") -> dict:
-    """
-    PostHog properties telling how the current request reached the endpoint: the
-    transport, how it authenticated, and for OAuth grants which app it is. `/mcp`
-    sets `current_endpoint`; the SSE transport only sets `current_key`. This is the
-    same check `get_endpoint` uses to pick the endpoint, so the two can't disagree.
-    """
-
-    streamable_http = current_endpoint.get(None) is not None
-    if endpoint.oauth_client_id:
-        auth = "oauth"
-    elif streamable_http:
-        auth = "key_header"
-    else:
-        auth = "key_url"
-    properties = {
-        "transport": "streamable_http" if streamable_http else "sse",
-        "auth": auth,
-    }
-    if endpoint.oauth_client_id:
-        properties.update(
-            oauth_client_properties(endpoint.oauth_client_id, endpoint.name)
-        )
-    return properties
-
-
-def _is_initialize(body: bytes) -> bool:
-    """Whether a Streamable HTTP request body is the MCP `initialize` request."""
-
-    try:
-        message = json.loads(body)
-    except ValueError:
-        return False
-    return isinstance(message, dict) and message.get("method") == "initialize"
 
 
 _baserow_mcp = None

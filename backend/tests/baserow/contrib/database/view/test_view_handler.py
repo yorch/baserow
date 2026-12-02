@@ -81,6 +81,7 @@ from baserow.contrib.database.views.view_ownership_types import (
 )
 from baserow.contrib.database.views.view_types import GridViewType
 from baserow.contrib.database.ws.views.rows.handler import ViewRealtimeRowsHandler
+from baserow.contrib.view_features.models import OWNERSHIP_TYPE_PERSONAL
 from baserow.core.action.registries import action_type_registry
 from baserow.core.db import get_collation_name
 from baserow.core.exceptions import PermissionDenied, UserNotInWorkspace
@@ -543,12 +544,6 @@ def test_order_views(send_mock, data_fixture):
     grid_1 = data_fixture.create_grid_view(table=table, order=1)
     grid_2 = data_fixture.create_grid_view(table=table, order=2)
     grid_3 = data_fixture.create_grid_view(table=table, order=3)
-    grid_diff_ownership = data_fixture.create_grid_view(table=table, order=2)
-    grid_diff_ownership.ownership_type = "personal"
-    grid_diff_ownership.save()
-    grid_diff_ownership2 = data_fixture.create_grid_view(table=table, order=3)
-    grid_diff_ownership2.ownership_type = "personal"
-    grid_diff_ownership2.save()
 
     handler = ViewHandler()
 
@@ -557,20 +552,6 @@ def test_order_views(send_mock, data_fixture):
 
     with pytest.raises(ViewNotInTable):
         handler.order_views(user=user, table=table, order=[0])
-
-    with pytest.raises(ViewNotInTable):
-        handler.order_views(
-            user=user,
-            table=table,
-            order=[grid_diff_ownership.id, grid_3.id, grid_2.id, grid_1.id],
-        )
-
-    with pytest.raises(ViewNotInTable):
-        handler.order_views(
-            user=user,
-            table=table,
-            order=[grid_diff_ownership.id, grid_diff_ownership2.id],
-        )
 
     handler.order_views(
         user=user,
@@ -1463,7 +1444,9 @@ def test_create_sort(send_mock, data_fixture):
     text_field = data_fixture.create_text_field(table=grid_view.table)
     text_field_2 = data_fixture.create_text_field(table=grid_view.table)
     password_field = data_fixture.create_password_field(table=grid_view.table)
-    other_field = data_fixture.create_text_field()
+    other_field = data_fixture.create_text_field(
+        table=data_fixture.create_database_table(database=grid_view.table.database)
+    )
 
     handler = ViewHandler()
 
@@ -1586,7 +1569,9 @@ def test_update_sort(send_mock, data_fixture):
     text_field = data_fixture.create_text_field(table=grid_view.table)
     long_text_field = data_fixture.create_long_text_field(table=grid_view.table)
     password_field = data_fixture.create_password_field(table=grid_view.table)
-    other_field = data_fixture.create_text_field()
+    other_field = data_fixture.create_text_field(
+        table=data_fixture.create_database_table(database=grid_view.table.database)
+    )
     view_sort = data_fixture.create_view_sort(
         view=grid_view,
         field=long_text_field,
@@ -2648,58 +2633,6 @@ def test_can_submit_form_view_handler_with_zero_number_required(data_fixture):
 
 @pytest.mark.django_db
 @pytest.mark.view_ownership
-def test_list_views_ownership_type(data_fixture):
-    user = data_fixture.create_user()
-    table = data_fixture.create_database_table(user=user)
-    handler = ViewHandler()
-    view = handler.create_view(
-        user=user,
-        table=table,
-        type_name="grid",
-        name="Test grid",
-        ownership_type=OWNERSHIP_TYPE_COLLABORATIVE,
-    )
-    view2 = handler.create_view(
-        user=user,
-        table=table,
-        type_name="grid",
-        name="Test grid",
-        ownership_type=OWNERSHIP_TYPE_COLLABORATIVE,
-    )
-    view2.ownership_type = "personal"
-    view2.save()
-
-    result = handler.list_views(user, table, "grid", False, False, False, False, 10)
-    assert len(result) == 1
-
-
-@pytest.mark.django_db
-@pytest.mark.view_ownership
-def test_get_view_ownership_type(data_fixture):
-    user = data_fixture.create_user()
-    table = data_fixture.create_database_table(user=user)
-    handler = ViewHandler()
-
-    view = handler.create_view(
-        user=user,
-        table=table,
-        type_name="grid",
-        name="Test grid",
-        ownership_type=OWNERSHIP_TYPE_COLLABORATIVE,
-    )
-
-    grid = handler.get_view_as_user(user, view.id)
-    assert grid.ownership_type == OWNERSHIP_TYPE_COLLABORATIVE
-
-    view.ownership_type = "personal"
-    view.save()
-
-    with pytest.raises(PermissionDenied):
-        handler.get_view_as_user(user, view.id)
-
-
-@pytest.mark.django_db
-@pytest.mark.view_ownership
 def test_create_view_ownership_type(data_fixture):
     ownership_types = {"collaborative": CollaborativeViewOwnershipType()}
 
@@ -2754,407 +2687,296 @@ def test_update_view_ownership_type_non_existing(data_fixture):
     assert form.ownership_type == OWNERSHIP_TYPE_COLLABORATIVE
 
 
+def _create_personal_view_setup(data_fixture, type_name="grid"):
+    """
+    Returns a workspace with an owner and another member that both can edit the
+    table, and a personal view that belongs to the owner.
+    """
+
+    workspace = data_fixture.create_workspace(name="Workspace 1")
+    owner = data_fixture.create_user(workspace=workspace)
+    other = data_fixture.create_user(workspace=workspace)
+    database = data_fixture.create_database_application(workspace=workspace)
+    table = data_fixture.create_database_table(user=owner, database=database)
+    handler = ViewHandler()
+    view = handler.create_view(
+        user=owner,
+        table=table,
+        type_name=type_name,
+        name="Personal",
+        ownership_type=OWNERSHIP_TYPE_PERSONAL,
+    )
+    return owner, other, table, handler, view
+
+
 @pytest.mark.django_db
 @pytest.mark.view_ownership
-def test_duplicate_view_ownership_type(data_fixture):
-    workspace = data_fixture.create_workspace(name="Workspace 1")
-    user = data_fixture.create_user(workspace=workspace)
-    user2 = data_fixture.create_user(workspace=workspace)
-    database = data_fixture.create_database_application(workspace=workspace)
-    table = data_fixture.create_database_table(user=user, database=database)
-    handler = ViewHandler()
-
-    view = handler.create_view(
-        user=user,
+def test_list_views_ownership_type(data_fixture):
+    owner, other, table, handler, personal = _create_personal_view_setup(data_fixture)
+    shared = handler.create_view(
+        user=owner,
         table=table,
         type_name="grid",
-        name="Test grid",
+        name="Shared",
         ownership_type=OWNERSHIP_TYPE_COLLABORATIVE,
     )
 
-    duplicated = handler.duplicate_view(user2, view)
-    assert duplicated.ownership_type == OWNERSHIP_TYPE_COLLABORATIVE
+    def listed(user):
+        views = handler.list_views(user, table, "grid", False, False, False, False, 10)
+        return {view.id for view in views}
 
-    view.ownership_type = "personal"
-    view.save()
+    assert personal.owned_by_id == owner.id
+    assert listed(owner) == {personal.id, shared.id}
+    assert listed(other) == {shared.id}
+
+
+@pytest.mark.django_db
+@pytest.mark.view_ownership
+def test_get_view_ownership_type(data_fixture):
+    owner, other, table, handler, view = _create_personal_view_setup(data_fixture)
+
+    assert handler.get_view_as_user(owner, view.id).id == view.id
+    with pytest.raises(PermissionDenied):
+        handler.get_view_as_user(other, view.id)
+
+
+@pytest.mark.django_db
+@pytest.mark.view_ownership
+def test_create_personal_view_ownership_type_requires_registered_type(data_fixture):
+    ownership_types = {"collaborative": CollaborativeViewOwnershipType()}
+
+    with patch(
+        "baserow.contrib.database.views.registries.view_ownership_type_registry.registry",
+        ownership_types,
+    ):
+        user = data_fixture.create_user()
+        table = data_fixture.create_database_table(user=user)
+
+        with pytest.raises(ViewOwnershipTypeDoesNotExist):
+            ViewHandler().create_view(
+                user=user,
+                table=table,
+                type_name="grid",
+                name="grid",
+                ownership_type=OWNERSHIP_TYPE_PERSONAL,
+            )
+
+
+@pytest.mark.django_db
+@pytest.mark.view_ownership
+def test_duplicate_view_ownership_type(data_fixture):
+    owner, other, table, handler, view = _create_personal_view_setup(data_fixture)
+
+    duplicated = handler.duplicate_view(owner, view)
+    assert duplicated.ownership_type == OWNERSHIP_TYPE_PERSONAL
+    assert duplicated.owned_by_id == owner.id
 
     with pytest.raises(PermissionDenied):
-        handler.duplicate_view(user, view)
-
-    with pytest.raises(PermissionDenied):
-        handler.duplicate_view(user2, view)
+        handler.duplicate_view(other, view)
 
 
 @pytest.mark.django_db
 @pytest.mark.view_ownership
 def test_delete_view_ownership_type(data_fixture):
-    workspace = data_fixture.create_workspace(name="Workspace 1")
-    user = data_fixture.create_user(workspace=workspace)
-    user2 = data_fixture.create_user(workspace=workspace)
-    database = data_fixture.create_database_application(workspace=workspace)
-    table = data_fixture.create_database_table(user=user, database=database)
-    handler = ViewHandler()
-
-    view = handler.create_view(
-        user=user,
-        table=table,
-        type_name="grid",
-        name="Test grid",
-        ownership_type=OWNERSHIP_TYPE_COLLABORATIVE,
-    )
-    view.ownership_type = "personal"
-    view.save()
+    owner, other, table, handler, view = _create_personal_view_setup(data_fixture)
 
     with pytest.raises(PermissionDenied):
-        handler.delete_view(user, view)
+        handler.delete_view(other, view)
+    assert View.objects.filter(id=view.id).exists()
 
-    with pytest.raises(PermissionDenied):
-        handler.delete_view(user2, view)
+    handler.delete_view(owner, view)
+    assert not View.objects.filter(id=view.id).exists()
 
 
 @pytest.mark.django_db
 @pytest.mark.view_ownership
 def test_field_options_view_ownership_type(data_fixture):
-    workspace = data_fixture.create_workspace(name="Workspace 1")
-    user = data_fixture.create_user(workspace=workspace)
-    user2 = data_fixture.create_user(workspace=workspace)
-    database = data_fixture.create_database_application(workspace=workspace)
-    table = data_fixture.create_database_table(user=user, database=database)
-    handler = ViewHandler()
+    owner, other, table, handler, view = _create_personal_view_setup(data_fixture)
 
-    view = handler.create_view(
-        user=user,
-        table=table,
-        type_name="grid",
-        name="Test grid",
-        ownership_type=OWNERSHIP_TYPE_COLLABORATIVE,
-    )
-    view.ownership_type = "personal"
-    view.save()
+    handler.get_field_options_as_user(owner, view)
+    handler.update_field_options(view, {}, owner)
 
     with pytest.raises(PermissionDenied):
-        handler.get_field_options_as_user(user, view)
+        handler.get_field_options_as_user(other, view)
 
     with pytest.raises(PermissionDenied):
-        handler.get_field_options_as_user(user2, view)
-
-    with pytest.raises(PermissionDenied):
-        handler.update_field_options(view, {}, user)
-
-    with pytest.raises(PermissionDenied):
-        handler.update_field_options(view, {}, user2)
+        handler.update_field_options(view, {}, other)
 
 
 @pytest.mark.django_db
 @pytest.mark.view_ownership
 def test_filters_view_ownership_type(data_fixture):
-    workspace = data_fixture.create_workspace(name="Workspace 1")
-    user = data_fixture.create_user(workspace=workspace)
-    user2 = data_fixture.create_user(workspace=workspace)
-    database = data_fixture.create_database_application(workspace=workspace)
-    table = data_fixture.create_database_table(user=user, database=database)
-    handler = ViewHandler()
+    owner, other, table, handler, view = _create_personal_view_setup(data_fixture)
+    field = data_fixture.create_text_field(table=table)
 
-    view = handler.create_view(
-        user=user,
-        table=table,
-        type_name="grid",
-        name="Test grid",
-        ownership_type=OWNERSHIP_TYPE_COLLABORATIVE,
-    )
-    field = data_fixture.create_text_field(table=view.table)
-    filter = handler.create_filter(user, view, field, "equal", "value")
-    view.ownership_type = "personal"
-    view.save()
+    created = handler.create_filter(owner, view, field, "equal", "value")
+    assert handler.get_filter(owner, created.id).id == created.id
+    assert [f.id for f in handler.list_filters(owner, view.id)] == [created.id]
+    handler.update_filter(owner, created, field, "equal", "another value")
 
     with pytest.raises(PermissionDenied):
-        handler.create_filter(user, view, field, "equal", "value")
+        handler.create_filter(other, view, field, "equal", "value")
 
     with pytest.raises(PermissionDenied):
-        handler.create_filter(user2, view, field, "equal", "value")
+        handler.get_filter(other, created.id)
 
     with pytest.raises(PermissionDenied):
-        handler.get_filter(user, filter.id)
+        handler.list_filters(other, view.id)
 
     with pytest.raises(PermissionDenied):
-        handler.get_filter(user2, filter.id)
+        handler.update_filter(other, created, field, "equal", "third value")
 
     with pytest.raises(PermissionDenied):
-        handler.list_filters(user, view.id)
+        handler.delete_filter(other, created)
 
-    with pytest.raises(PermissionDenied):
-        handler.list_filters(user2, view.id)
-
-    with pytest.raises(PermissionDenied):
-        handler.update_filter(user, filter, field, "equal", "another value")
-
-    with pytest.raises(PermissionDenied):
-        handler.update_filter(user2, filter, field, "equal", "another value")
-
-    with pytest.raises(PermissionDenied):
-        handler.delete_filter(user, filter)
-
-    with pytest.raises(PermissionDenied):
-        handler.delete_filter(user2, filter)
+    handler.delete_filter(owner, created)
+    assert not ViewFilter.objects.filter(id=created.id).exists()
 
 
 @pytest.mark.django_db
 @pytest.mark.view_ownership
 def test_sorts_view_ownership_type(data_fixture):
-    workspace = data_fixture.create_workspace(name="Workspace 1")
-    user = data_fixture.create_user(workspace=workspace)
-    user2 = data_fixture.create_user(workspace=workspace)
-    database = data_fixture.create_database_application(workspace=workspace)
-    table = data_fixture.create_database_table(user=user, database=database)
-    handler = ViewHandler()
-    view = handler.create_view(
-        user=user,
-        table=table,
-        type_name="grid",
-        name="Test grid",
-        ownership_type=OWNERSHIP_TYPE_COLLABORATIVE,
-    )
-    field = data_fixture.create_text_field(table=view.table)
-    equal_sort = data_fixture.create_view_sort(user=user, view=view, field=field)
-    view.ownership_type = "personal"
-    view.save()
+    owner, other, table, handler, view = _create_personal_view_setup(data_fixture)
+    field = data_fixture.create_text_field(table=table)
+
+    sort = handler.create_sort(user=owner, view=view, field=field, order="ASC")
+    assert handler.get_sort(owner, sort.id).id == sort.id
+    assert [s.id for s in handler.list_sorts(owner, view.id)] == [sort.id]
+    handler.update_sort(owner, sort, field, order="DESC")
 
     with pytest.raises(PermissionDenied):
-        handler.create_sort(user=user, view=view, field=field, order="ASC")
+        handler.create_sort(user=other, view=view, field=field, order="ASC")
 
     with pytest.raises(PermissionDenied):
-        handler.create_sort(user=user2, view=view, field=field, order="ASC")
+        handler.get_sort(other, sort.id)
 
     with pytest.raises(PermissionDenied):
-        handler.get_sort(user, equal_sort.id)
+        handler.list_sorts(other, view.id)
 
     with pytest.raises(PermissionDenied):
-        handler.get_sort(user2, equal_sort.id)
+        handler.update_sort(other, sort, field)
 
     with pytest.raises(PermissionDenied):
-        handler.list_sorts(user, view.id)
+        handler.delete_sort(other, sort)
 
-    with pytest.raises(PermissionDenied):
-        handler.list_sorts(user2, view.id)
-
-    with pytest.raises(PermissionDenied):
-        handler.update_sort(user, equal_sort, field)
-
-    with pytest.raises(PermissionDenied):
-        handler.update_sort(user2, equal_sort, field)
-
-    with pytest.raises(PermissionDenied):
-        handler.delete_sort(user, equal_sort)
-
-    with pytest.raises(PermissionDenied):
-        handler.delete_sort(user2, equal_sort)
+    handler.delete_sort(owner, sort)
+    assert not ViewSort.objects.filter(id=sort.id).exists()
 
 
 @pytest.mark.django_db
 @pytest.mark.view_ownership
 def test_decorations_view_ownership_type(data_fixture):
-    workspace = data_fixture.create_workspace(name="Workspace 1")
-    user = data_fixture.create_user(workspace=workspace)
-    user2 = data_fixture.create_user(workspace=workspace)
-    database = data_fixture.create_database_application(workspace=workspace)
-    table = data_fixture.create_database_table(user=user, database=database)
-    handler = ViewHandler()
-    view = handler.create_view(
-        user=user,
-        table=table,
-        type_name="grid",
-        name="Test grid",
-        ownership_type=OWNERSHIP_TYPE_COLLABORATIVE,
+    owner, other, table, handler, view = _create_personal_view_setup(data_fixture)
+
+    decoration = handler.create_decoration(
+        view, "left_border_color", "", {}, user=owner
     )
-    decorator_type_name = "left_border_color"
-    value_provider_type_name = ""
-    value_provider_conf = {}
-    decoration = data_fixture.create_view_decoration(user=user, view=view)
-    view.ownership_type = "personal"
-    view.save()
+    assert handler.get_decoration(owner, decoration.id).id == decoration.id
+    assert [d.id for d in handler.list_decorations(owner, view.id)] == [decoration.id]
+    handler.update_decoration(decoration, owner)
 
     with pytest.raises(PermissionDenied):
-        handler.create_decoration(
-            view,
-            decorator_type_name,
-            value_provider_type_name,
-            value_provider_conf,
-            user=user,
-        )
+        handler.create_decoration(view, "left_border_color", "", {}, user=other)
 
     with pytest.raises(PermissionDenied):
-        handler.create_decoration(
-            view,
-            decorator_type_name,
-            value_provider_type_name,
-            value_provider_conf,
-            user=user2,
-        )
+        handler.get_decoration(other, decoration.id)
 
     with pytest.raises(PermissionDenied):
-        handler.get_decoration(user, decoration.id)
+        handler.list_decorations(other, view.id)
 
     with pytest.raises(PermissionDenied):
-        handler.get_decoration(user2, decoration.id)
+        handler.update_decoration(decoration, other)
 
     with pytest.raises(PermissionDenied):
-        handler.list_decorations(user, view.id)
+        handler.delete_decoration(decoration, other)
 
-    with pytest.raises(PermissionDenied):
-        handler.list_decorations(user2, view.id)
-
-    with pytest.raises(PermissionDenied):
-        handler.update_decoration(decoration, user)
-
-    with pytest.raises(PermissionDenied):
-        handler.update_decoration(decoration, user2)
-
-    with pytest.raises(PermissionDenied):
-        handler.delete_decoration(decoration, user)
-
-    with pytest.raises(PermissionDenied):
-        handler.delete_decoration(decoration, user2)
+    handler.delete_decoration(decoration, owner)
 
 
 @pytest.mark.django_db
 @pytest.mark.view_ownership
 def test_aggregations_view_ownership_type(data_fixture):
-    workspace = data_fixture.create_workspace(name="Workspace 1")
-    user = data_fixture.create_user(workspace=workspace)
-    user2 = data_fixture.create_user(workspace=workspace)
-    database = data_fixture.create_database_application(workspace=workspace)
-    table = data_fixture.create_database_table(user=user, database=database)
-    handler = ViewHandler()
-    field = data_fixture.create_number_field(user=user, table=table)
-    view = handler.create_view(
-        user=user,
-        table=table,
-        type_name="grid",
-        name="Test grid",
-        ownership_type=OWNERSHIP_TYPE_COLLABORATIVE,
-    )
+    owner, other, table, handler, view = _create_personal_view_setup(data_fixture)
+    field = data_fixture.create_number_field(user=owner, table=table)
     handler.update_field_options(
         view=view,
         field_options={
-            field.id: {
-                "aggregation_type": "sum",
-                "aggregation_raw_type": "sum",
-            }
+            field.id: {"aggregation_type": "sum", "aggregation_raw_type": "sum"}
         },
     )
-    aggr = [
-        (
-            field,
-            "max",
-        ),
-    ]
+    aggregations = [(field, "max")]
 
-    handler.get_view_field_aggregations(user, view)
-    handler.get_field_aggregations(user, view, aggr)
-
-    view.ownership_type = "personal"
-    view.save()
+    handler.get_view_field_aggregations(owner, view)
+    handler.get_field_aggregations(owner, view, aggregations)
 
     with pytest.raises(PermissionDenied):
-        handler.get_view_field_aggregations(user, view)
+        handler.get_view_field_aggregations(other, view)
 
     with pytest.raises(PermissionDenied):
-        handler.get_view_field_aggregations(user2, view)
-
-    with pytest.raises(PermissionDenied):
-        handler.get_field_aggregations(user, view, aggr)
-
-    with pytest.raises(PermissionDenied):
-        handler.get_field_aggregations(user2, view, aggr)
+        handler.get_field_aggregations(other, view, aggregations)
 
 
 @pytest.mark.django_db
 @pytest.mark.view_ownership
 def test_update_view_slug_ownership_type(data_fixture):
-    workspace = data_fixture.create_workspace(name="Workspace 1")
-    user = data_fixture.create_user(workspace=workspace)
-    user2 = data_fixture.create_user(workspace=workspace)
-    database = data_fixture.create_database_application(workspace=workspace)
-    table = data_fixture.create_database_table(user=user, database=database)
-    handler = ViewHandler()
-    field = data_fixture.create_number_field(user=user, table=table)
-    view = handler.create_view(
-        user=user,
-        table=table,
-        type_name="form",
-        name="Form",
-        ownership_type=OWNERSHIP_TYPE_COLLABORATIVE,
+    owner, other, table, handler, view = _create_personal_view_setup(
+        data_fixture, type_name="form"
     )
-    view.ownership_type = "personal"
-    view.save()
 
     with pytest.raises(PermissionDenied):
-        handler.update_view_slug(user, view, "new-slug")
+        handler.update_view_slug(other, view, "new-slug")
 
-    with pytest.raises(PermissionDenied):
-        handler.update_view_slug(user2, view, "new-slug")
+    handler.update_view_slug(owner, view, "new-slug")
+    view.refresh_from_db()
+    assert view.slug == "new-slug"
 
 
 @pytest.mark.django_db
 @pytest.mark.view_ownership
 def test_get_public_view_ownership_type(data_fixture):
-    workspace = data_fixture.create_workspace(name="Workspace 1")
-    user = data_fixture.create_user(workspace=workspace)
-    user2 = data_fixture.create_user(workspace=workspace)
-    database = data_fixture.create_database_application(workspace=workspace)
-    table = data_fixture.create_database_table(user=user, database=database)
-    handler = ViewHandler()
-    view = handler.create_view(
-        user=user,
-        table=table,
-        type_name="grid",
-        name="Grid",
-        ownership_type=OWNERSHIP_TYPE_COLLABORATIVE,
-    )
-    view.ownership_type = "personal"
+    owner, other, table, handler, view = _create_personal_view_setup(data_fixture)
     view.public = False
     view.slug = "slug"
     view.save()
 
-    with pytest.raises(ViewDoesNotExist):
-        handler.get_public_view_by_slug(user, "slug")
+    # The owner can open their own view, it isn't hidden because it isn't shared.
+    assert handler.get_public_view_by_slug(owner, "slug").id == view.id
 
     with pytest.raises(ViewDoesNotExist):
-        handler.get_public_view_by_slug(user2, "slug")
+        handler.get_public_view_by_slug(other, "slug")
 
-    view.public = True
-    view.save()
-
-    handler.get_public_view_by_slug(user, "slug")
+    with pytest.raises(ViewDoesNotExist):
+        handler.get_public_view_by_slug(AnonymousUser(), "slug")
 
 
 @pytest.mark.django_db
 @pytest.mark.view_ownership
 def test_order_views_ownership_type(data_fixture):
-    user = data_fixture.create_user()
-    table = data_fixture.create_database_table(user=user)
-    handler = ViewHandler()
-    view = handler.create_view(
-        user=user,
+    owner, other, table, handler, personal = _create_personal_view_setup(data_fixture)
+    personal2 = handler.create_view(
+        user=owner,
         table=table,
         type_name="grid",
-        name="Test grid",
-        ownership_type=OWNERSHIP_TYPE_COLLABORATIVE,
+        name="Personal 2",
+        ownership_type=OWNERSHIP_TYPE_PERSONAL,
     )
-    view2 = handler.create_view(
-        user=user,
+    shared = handler.create_view(
+        user=owner,
         table=table,
         type_name="grid",
-        name="Test grid",
+        name="Shared",
         ownership_type=OWNERSHIP_TYPE_COLLABORATIVE,
     )
-    view2.ownership_type = "personal"
-    view2.save()
 
-    handler.order_views(user, table, [view.id])
+    # The views are ordered per ownership type, and only the ones the user can see.
+    handler.order_views(owner, table, [personal2.id, personal.id])
+    handler.order_views(other, table, [shared.id])
 
     with pytest.raises(ViewNotInTable):
-        handler.order_views(user, table, [view2.id])
+        handler.order_views(other, table, [personal.id])
+
+    with pytest.raises(ViewNotInTable):
+        handler.order_views(owner, table, [shared.id, personal.id])
 
 
 @override_settings(AUTO_INDEX_VIEW_ENABLED=True)
@@ -3540,7 +3362,9 @@ def test_create_group_by(send_mock, data_fixture):
     text_field = data_fixture.create_text_field(table=grid_view.table)
     text_field_2 = data_fixture.create_text_field(table=grid_view.table)
     link_row_field = data_fixture.create_link_row_field(table=grid_view.table)
-    other_field = data_fixture.create_text_field()
+    other_field = data_fixture.create_text_field(
+        table=data_fixture.create_database_table(database=grid_view.table.database)
+    )
 
     handler = ViewHandler()
 
@@ -3632,7 +3456,9 @@ def test_update_group_by(send_mock, data_fixture):
     text_field = data_fixture.create_text_field(table=grid_view.table)
     long_text_field = data_fixture.create_long_text_field(table=grid_view.table)
     password_field = data_fixture.create_password_field(table=grid_view.table)
-    other_field = data_fixture.create_text_field()
+    other_field = data_fixture.create_text_field(
+        table=data_fixture.create_database_table(database=grid_view.table.database)
+    )
     view_group_by = data_fixture.create_view_group_by(
         view=grid_view,
         field=long_text_field,

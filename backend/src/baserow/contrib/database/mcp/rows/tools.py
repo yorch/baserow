@@ -10,18 +10,20 @@ from baserow.core.mcp.groups import (
     GROUP_DATABASE_READ,
 )
 from baserow.core.mcp.models import MCPEndpoint
-from baserow.core.mcp.registries import FunctionMCPTool
+from baserow.core.mcp.registries import DomainFunctionMCPTool
+from baserow.core.tools.domain import domain_errors
 
 
-class RowChangeMcpTool(FunctionMCPTool):
+class RowChangeMcpTool(DomainFunctionMCPTool):
     """Reports the row errors a client causes with the REST API's message."""
 
     def _sync_call(self, endpoint: MCPEndpoint, args: BaseModel) -> Any:
-        with services.input_errors():
-            return super()._sync_call(endpoint, args)
+        # The REST API's messages first, the generic domain errors after them.
+        with domain_errors(), services.input_errors():
+            return super(DomainFunctionMCPTool, self)._sync_call(endpoint, args)
 
 
-class ListRowsMcpTool(FunctionMCPTool):
+class ListRowsMcpTool(RowChangeMcpTool):
     type = "list_table_rows"
     group = GROUP_DATABASE_READ
     title = "List rows"

@@ -1,0 +1,57 @@
+{
+  "assistant": {
+    "disclaimer": "Kuma is powered by AI and may be wrong. Double-check anything important.",
+    "runLimitReached": "Too many replies are in progress. Stop one or let it end first.",
+    "runStopped": "Halted. Whatever Kuma had already changed stays in place.",
+    "runErrorInterrupted": "This reply was cut off before it was done.",
+    "runErrorNotStarted": "Kuma was unable to begin. Please retry.",
+    "runErrorTimeout": "Kuma ran out of time. Retry with a narrower request.",
+    "runErrorPersistFailed": "Kuma was unable to store the reply. Please retry.",
+    "runErrorModelUnavailable": "The assistant's AI model can't be reached. An administrator should review the AI settings.",
+    "runErrorAccessLost": "Your access to Kuma in this workspace has been removed.",
+    "runErrorFailed": "The reply failed unexpectedly. Please retry."
+  },
+  "assistantSidebarItem": {
+    "title": "Kuma"
+  },
+  "assistantPanel": {
+    "title": "Kuma",
+    "newChat": "New chat",
+    "history": "Chat history",
+    "close": "Close",
+    "placeholder": "Tell Kuma what to do, or ask how things work",
+    "send": "Send",
+    "stop": "Stop"
+  },
+  "assistantWelcomeMessage": {
+    "greet": "Hi {name}",
+    "question": "What can I help you with?",
+    "subtitle": "Describe what you need in plain words. Kuma can create, modify and explain items in this workspace.",
+    "promptWhichTablesTitle": "Which tables do I have?",
+    "promptWhichTables": "Which tables does this workspace contain, and what is stored in each?",
+    "promptCreateFormTitle": "Create a form",
+    "promptCreateForm": "Make a form view for the table currently open.",
+    "promptCreateFilterTitle": "Filter rows",
+    "promptCreateFilter": "Filter this view down to the rows that matter to me. Ask which ones.",
+    "promptCreateTableTitle": "Create a table",
+    "promptCreateTable": "Add a table to this database. Ask what it needs to store.",
+    "promptCreateAutomationTitle": "Create an automation",
+    "promptCreateAutomation": "Set up an automation with me. Ask what should start it.",
+    "promptCreateDatabaseTitle": "Create a database",
+    "promptCreateDatabase": "Make me a database. Ask what it will be used for.",
+    "promptInviteUsersTitle": "Explain how to invite people",
+    "promptInviteUsers": "How do I bring other people into this workspace?"
+  },
+  "assistantChatHistoryContext": {
+    "loading": "Loading chats",
+    "empty": "No chats yet."
+  },
+  "assistantMessageActions": {
+    "helpful": "Helpful",
+    "notHelpful": "Not helpful",
+    "undo": "Undo changes",
+    "copyFailed": "Could not copy the answer",
+    "feedbackContextTitle": "What went wrong?",
+    "feedbackContextPlaceholder": "Optional: say what was off about this reply"
+  }
+}

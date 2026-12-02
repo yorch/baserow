@@ -33,28 +33,21 @@ jobs:
   check-build-and-publish:
     name: Check build and publish
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     outputs:
       should_build_and_publish: ${{ steps.setflag.outputs.should_build_and_publish }}
-      should_trigger_saas: ${{ steps.setflag.outputs.should_trigger_saas }}
     steps:
+      # Final images are built and published to GHCR using only GITHUB_TOKEN. Pull
+      # requests (including those from forks) never publish; only pushes to
+      # develop/master and manual runs do.
       - id: setflag
         shell: bash
-        env:
-          SAAS_REPO_TOKEN: ${{ secrets.SAAS_REPO_TOKEN }}
         run: |
-          if [[ -n "${{ secrets.RELEASE_DOCKER_REPOSITORY }}" && \
-                -n "${{ secrets.RELEASE_DOCKER_REGISTRY }}" && \
-                -n "${{ secrets.RELEASE_DOCKER_USERNAME }}" && \
-                -n "${{ secrets.RELEASE_DOCKER_PASSWORD }}" ]]; then
+          if [[ "${{ github.event_name }}" == "push" || "${{ github.event_name }}" == "workflow_dispatch" ]]; then
             echo "should_build_and_publish=true" >> "$GITHUB_OUTPUT"
           else
             echo "should_build_and_publish=false" >> "$GITHUB_OUTPUT"
-          fi
-
-          if [[ -n "$SAAS_REPO_TOKEN" ]]; then
-            echo "should_trigger_saas=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "should_trigger_saas=false" >> "$GITHUB_OUTPUT"
           fi
 
   # ==========================================================================
@@ -92,6 +85,9 @@ jobs:
           else
             echo "is_fork=false" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Lowercase image repository
+        run: echo "IMAGE_REPO=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -168,14 +164,10 @@ jobs:
             backend:
               - 'tests/cases/agent_tools.json'
               - 'backend/**'
-              - 'premium/backend/**'
-              - 'enterprise/backend/**'
               - '.github/workflows/ci.yml'
             frontend:
               - 'tests/cases/agent_tools.json'
               - 'web-frontend/**'
-              - 'premium/web-frontend/**'
-              - 'enterprise/web-frontend/**'
               - '.github/workflows/ci.yml'
             dockerfiles:
               - '**/Dockerfile'
@@ -192,7 +184,6 @@ jobs:
             helm:
               - 'deploy/helm/**'
               - '.github/workflows/ci.yml'
-              - '.github/workflows/trigger-helm-chart-upload.yml'
   backend-lint:
     name: Backend Lint
     runs-on: ubuntu-latest
@@ -210,8 +201,8 @@ jobs:
       - name: Run ruff
         working-directory: backend
         run: |
-          uv run ruff check src/ ../premium/backend/src/ ../enterprise/backend/src/ tests/ ../premium/backend/tests/ ../enterprise/backend/tests/
-          uv run ruff format --check src/ ../premium/backend/src/ ../enterprise/backend/src/ tests/ ../premium/backend/tests/ ../enterprise/backend/tests/
+          uv run ruff check src/ tests/
+          uv run ruff format --check src/ tests/
 
   frontend-lint:
     name: Web-Frontend Lint
@@ -376,13 +367,6 @@ jobs:
             -e DATABASE_USER=baserow \
             -e DATABASE_PASSWORD=baserow \
             ${{ needs.build-backend.outputs.image }} ci-check-startup
-          docker run --rm --network="${{ job.services.db.network }}" \
-            -e DATABASE_HOST=db \
-            -e DATABASE_PORT=5432 \
-            -e DATABASE_NAME=baserow \
-            -e DATABASE_USER=baserow \
-            -e DATABASE_PASSWORD=baserow \
-            ${{ needs.build-backend.outputs.image }} ci-check-startup-oss-only
       - name: Check backend migrations
         run: |
           docker run --rm --network="${{ job.services.db.network }}" \
@@ -968,6 +952,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+      - name: Lowercase image repository
+        run: echo "IMAGE_REPO=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
       - name: Log in to GitHub Container Registry
@@ -1010,6 +997,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+      - name: Lowercase image repository
+        run: echo "IMAGE_REPO=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
       - name: Log in to GitHub Container Registry
@@ -1051,6 +1041,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+      - name: Lowercase image repository
+        run: echo "IMAGE_REPO=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
       - name: Log in to GitHub Container Registry
@@ -1091,6 +1084,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+      - name: Lowercase image repository
+        run: echo "IMAGE_REPO=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
       - name: Log in to GitHub Container Registry
@@ -1124,15 +1120,13 @@ jobs:
     needs:
       - build-final-backend
       - check-build-and-publish
-    env:
-      RELEASE_DOCKER_REGISTRY: ${{ secrets.RELEASE_DOCKER_REGISTRY }}
-      RELEASE_DOCKER_REPOSITORY: ${{ secrets.RELEASE_DOCKER_REPOSITORY }}
-      RELEASE_DOCKER_USERNAME: ${{ secrets.RELEASE_DOCKER_USERNAME }}
-      RELEASE_DOCKER_PASSWORD: ${{ secrets.RELEASE_DOCKER_PASSWORD }}
     permissions:
       contents: read
       packages: write
     steps:
+      - name: Lowercase image repository
+        run: echo "IMAGE_REPO=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -1143,17 +1137,10 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.RELEASE_DOCKER_REGISTRY }}
-          username: ${{ env.RELEASE_DOCKER_USERNAME }}
-          password: ${{ env.RELEASE_DOCKER_PASSWORD }}
-
-      - name: Create and push develop-latest image on Docker Hub
+      - name: Create and push develop-latest image on GHCR
         run: |
           SOURCE=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/backend:ci-tested-${{ env.REAL_GITHUB_SHA }}
-          TARGET=${{ env.RELEASE_DOCKER_REPOSITORY }}/backend:develop-latest
+          TARGET=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/backend:develop-latest
           echo "Publishing $SOURCE → $TARGET"
           docker buildx imagetools create -t $TARGET $SOURCE
 
@@ -1164,15 +1151,13 @@ jobs:
     needs:
       - build-final-web-frontend
       - check-build-and-publish
-    env:
-      RELEASE_DOCKER_REGISTRY: ${{ secrets.RELEASE_DOCKER_REGISTRY }}
-      RELEASE_DOCKER_REPOSITORY: ${{ secrets.RELEASE_DOCKER_REPOSITORY }}
-      RELEASE_DOCKER_USERNAME: ${{ secrets.RELEASE_DOCKER_USERNAME }}
-      RELEASE_DOCKER_PASSWORD: ${{ secrets.RELEASE_DOCKER_PASSWORD }}
     permissions:
       contents: read
       packages: read
     steps:
+      - name: Lowercase image repository
+        run: echo "IMAGE_REPO=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -1183,17 +1168,10 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.RELEASE_DOCKER_REGISTRY }}
-          username: ${{ env.RELEASE_DOCKER_USERNAME }}
-          password: ${{ env.RELEASE_DOCKER_PASSWORD }}
-
-      - name: Create and push develop-latest image on Docker Hub
+      - name: Create and push develop-latest image on GHCR
         run: |
           SOURCE=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/web-frontend:ci-tested-${{ env.REAL_GITHUB_SHA }}
-          TARGET=${{ env.RELEASE_DOCKER_REPOSITORY }}/web-frontend:develop-latest
+          TARGET=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/web-frontend:develop-latest
           echo "Publishing $SOURCE → $TARGET"
           docker buildx imagetools create -t $TARGET $SOURCE
 
@@ -1204,15 +1182,13 @@ jobs:
     needs:
       - build-final-all-in-one
       - check-build-and-publish
-    env:
-      RELEASE_DOCKER_REGISTRY: ${{ secrets.RELEASE_DOCKER_REGISTRY }}
-      RELEASE_DOCKER_REPOSITORY: ${{ secrets.RELEASE_DOCKER_REPOSITORY }}
-      RELEASE_DOCKER_USERNAME: ${{ secrets.RELEASE_DOCKER_USERNAME }}
-      RELEASE_DOCKER_PASSWORD: ${{ secrets.RELEASE_DOCKER_PASSWORD }}
     permissions:
       contents: read
       packages: read
     steps:
+      - name: Lowercase image repository
+        run: echo "IMAGE_REPO=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -1223,17 +1199,10 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.RELEASE_DOCKER_REGISTRY }}
-          username: ${{ env.RELEASE_DOCKER_USERNAME }}
-          password: ${{ env.RELEASE_DOCKER_PASSWORD }}
-
-      - name: Create and push develop-latest image on Docker Hub
+      - name: Create and push develop-latest image on GHCR
         run: |
           SOURCE=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/baserow:ci-tested-${{ env.REAL_GITHUB_SHA }}
-          TARGET=${{ env.RELEASE_DOCKER_REPOSITORY }}/baserow:develop-latest
+          TARGET=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/baserow:develop-latest
           echo "Publishing $SOURCE → $TARGET"
           docker buildx imagetools create -t $TARGET $SOURCE
 
@@ -1244,15 +1213,13 @@ jobs:
     needs:
       - build-cloudron
       - check-build-and-publish
-    env:
-      RELEASE_DOCKER_REGISTRY: ${{ secrets.RELEASE_DOCKER_REGISTRY }}
-      RELEASE_DOCKER_REPOSITORY: ${{ secrets.RELEASE_DOCKER_REPOSITORY }}
-      RELEASE_DOCKER_USERNAME: ${{ secrets.RELEASE_DOCKER_USERNAME }}
-      RELEASE_DOCKER_PASSWORD: ${{ secrets.RELEASE_DOCKER_PASSWORD }}
     permissions:
       contents: read
       packages: read
     steps:
+      - name: Lowercase image repository
+        run: echo "IMAGE_REPO=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -1263,17 +1230,10 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.RELEASE_DOCKER_REGISTRY }}
-          username: ${{ env.RELEASE_DOCKER_USERNAME }}
-          password: ${{ env.RELEASE_DOCKER_PASSWORD }}
-
-      - name: Create and push develop-latest image on Docker Hub
+      - name: Create and push develop-latest image on GHCR
         run: |
           SOURCE=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/cloudron:ci-tested-${{ env.REAL_GITHUB_SHA }}
-          TARGET=${{ env.RELEASE_DOCKER_REPOSITORY }}/cloudron:develop-latest
+          TARGET=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/cloudron:develop-latest
           echo "Publishing $SOURCE → $TARGET"
           docker buildx imagetools create -t $TARGET $SOURCE
 
@@ -1397,85 +1357,3 @@ jobs:
             echo "✅ CI passed: all required checks passed (or were skipped)"
             exit 0
           fi
-
-  trigger-saas-build:
-    name: Trigger baserow/baserow-saas pipeline
-    runs-on: ubuntu-latest
-    needs:
-      - build-final-backend
-      - build-final-web-frontend
-      - build-final-all-in-one
-      - check-build-and-publish
-    if: needs.check-build-and-publish.outputs.should_build_and_publish == 'true' && needs.check-build-and-publish.outputs.should_trigger_saas == 'true' && github.ref_name == 'develop'
-    permissions:
-      contents: read
-    env:
-      SAAS_REPO_TOKEN: ${{ secrets.SAAS_REPO_TOKEN }}
-      GIT_USER_NAME: "Baserow CI"
-      GIT_USER_EMAIL: "ci@baserow.io"
-    steps:
-      - name: Clone SaaS repository
-        run: |
-          echo "🔄 Cloning baserow-saas..."
-          git clone -b develop "https://x-access-token:${SAAS_REPO_TOKEN}@github.com/baserow/baserow-saas.git" saas
-
-      - name: Update baserow submodule to current commit
-        working-directory: saas
-        run: |
-          echo "🔄 Updating baserow submodule to ${{ github.sha }}..."
-          git config --global url."https://github.com/".insteadOf "git@github.com:"
-          git submodule sync --recursive
-          git submodule update --init --recursive
-          cd baserow
-          git fetch origin
-          git checkout ${{ github.sha }}
-          cd ..
-          git add baserow
-          echo "✅ Submodule updated."
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "24"
-          cache: "yarn"
-          cache-dependency-path: saas/yarn.lock
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v7
-        with:
-          # Keep in sync with the uv pin in baserow-saas backend Dockerfiles,
-          # which consume the uv.lock this job generates with `uv sync --frozen`.
-          version: "0.9.26"
-          python-version: "3.14"
-          cache-python: true
-
-      - name: Install just and yarn
-        run: |
-          curl --proto '=https' --tlsv1.2 -sSf --retry 3 https://just.systems/install.sh | bash -s -- --to /usr/local/bin --tag 1.55.1
-          npm install -g yarn@1.22.22
-
-      - name: Sync dependencies from updated submodule
-        working-directory: saas
-        run: |
-          UV_NO_SYNC=true just sync-deps
-          yarn install --ignore-scripts --no-bin-links
-
-      - name: Commit and push changes
-        working-directory: saas
-        run: |
-          echo "📝 Committing and pushing changes to baserow-saas..."
-
-          git config user.name "${GIT_USER_NAME}"
-          git config user.email "${GIT_USER_EMAIL}"
-
-          git add baserow pyproject.toml uv.lock package.json yarn.lock
-
-          if git diff-index --quiet HEAD --; then
-            echo "No changes detected — skipping commit."
-            exit 0
-          fi
-
-          git commit -m "Automatic baserow submodule bump to ${{ github.sha }}"
-          git push origin develop
-
-          echo "✅ Successfully pushed updates to baserow-saas."

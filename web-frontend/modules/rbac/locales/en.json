@@ -1,0 +1,167 @@
+{
+  "roles": {
+    "admin": {
+      "name": "Admin",
+      "description": "Full control, including members, roles and teams"
+    },
+    "builder": {
+      "name": "Builder",
+      "description": "May build databases, tables, fields and applications"
+    },
+    "editor": {
+      "name": "Editor",
+      "description": "May add, change and remove rows, but not alter structure"
+    },
+    "commenter": {
+      "name": "Commenter",
+      "description": "Read-only access, plus the ability to comment on rows"
+    },
+    "viewer": {
+      "name": "Viewer",
+      "description": "Can only read the data"
+    },
+    "noAccess": {
+      "name": "No access",
+      "description": "Sees nothing until a role is granted on a database or table"
+    },
+    "noRoleLowPriority": {
+      "name": "No role",
+      "description": "Inherits from their teams, or has no access without one"
+    }
+  },
+  "subjectType": {
+    "team": "Team",
+    "teams": "Teams",
+    "teamMembers": "{count} members"
+  },
+  "teamsSettings": {
+    "teamsTabTitle": "Teams"
+  },
+  "teamsTable": {
+    "title": "{teamCount} teams in {workspaceName}",
+    "createNew": "Create team",
+    "search": "Search teams",
+    "emptyTitle": "No teams yet",
+    "emptyDescription": "Bundle people and identities into a team, such as a department or project, and give the whole team one role.",
+    "nameColumn": "Name",
+    "createdColumn": "Created on",
+    "subjectsColumn": "Members",
+    "roleColumn": "Default role",
+    "roleHelpText": "Roles set on databases or tables take precedence."
+  },
+  "createTeamModal": {
+    "title": "Create team"
+  },
+  "updateTeamModal": {
+    "title": "Update {teamName}"
+  },
+  "deleteTeamModal": {
+    "title": "Delete {teamName}?",
+    "message": "The team goes to the trash and its members lose whatever access came through it.",
+    "delete": "Delete team"
+  },
+  "manageTeamModals": {
+    "subheading": "Use teams to hand out or limit access for many people at once."
+  },
+  "manageTeamForm": {
+    "submit": "Save",
+    "nameTitle": "Name",
+    "roleTitle": "Default role",
+    "roleHelpText": "A role given directly to a person wins over their team's role.",
+    "nameConflictTitle": "Please use a different name",
+    "nameConflictMessage": "A team with this name already exists in the workspace."
+  },
+  "editTeamContext": {
+    "manageMembers": "Manage members",
+    "edit": "Edit team",
+    "remove": "Delete team"
+  },
+  "teamMembersSummary": {
+    "manageMembers": "Manage members",
+    "addMembers": "Add members",
+    "empty": "No one is in this team yet",
+    "list": "{names} and {last}",
+    "listWithMore": "{names} and {count} more"
+  },
+  "teamInvitationTarget": {
+    "title": "Team {name}",
+    "subtitle": "Workspace {name}",
+    "navigationLabel": "Team",
+    "linkRoleHelpText": "Whoever joins via this link receives the team's role.",
+    "linkAdminWarning": "This team is an admin team, so anybody holding the link can join and run the whole workspace.",
+    "linkTargetName": "Team: {name}"
+  },
+  "teamMembersRoute": {
+    "name": "Team members",
+    "title": "Manage the members of the team",
+    "placeholder": "Search members to add, or type an email",
+    "add": "Add to team",
+    "members": "Members",
+    "emptyTitle": "This team has no members yet.",
+    "emptyDescription": "Each member receives the team's role wherever the team has access.",
+    "alreadyMember": "Already in this team",
+    "memberHint": "In team"
+  },
+  "memberInvitationRoute": {
+    "name": "Invite members",
+    "title": "Give people access"
+  },
+  "scopeInvitationTarget": {
+    "title": "Share {name}",
+    "linkAdminWarning": "A link granting the admin role lets its holder manage this {type} and all of its content.",
+    "linkDeleteWarning": "Nobody will be able to join this {type} through the link anymore.",
+    "linkTargetName": "{type}: {name}"
+  },
+  "shareScope": {
+    "scopeType_application": "Database",
+    "scopeType_database_table": "Table",
+    "scopeType_database_view": "View",
+    "directAccess": "Direct access on this {type}",
+    "roleHeading": "Role",
+    "emptyTitle": "Nobody has been given a role on this {type}.",
+    "emptyDescription": "Use the field above to pick people, identities or teams and assign them a role.",
+    "alsoHasAccess": "Also has access",
+    "noInheritedAccess": "No one else has access to this {type}.",
+    "inheritedFrom": "(inherited) From {level}",
+    "inheritedAdminHelpText": "Admins keep full access, so their role can't be limited from here.",
+    "invitePending": "Invite pending",
+    "alreadyAssigned": "Already has a role here",
+    "assignedHint": "Has a role",
+    "alreadyInvited": "Already invited here",
+    "invitedHint": "Invited",
+    "alreadyAdmin": "Is an admin and already has full access",
+    "adminHint": "Admin",
+    "workspaceInvitationRequired": "Inviting someone by email requires the right to invite people to the workspace.",
+    "pendingNoWorkspaceRole": "Will only reach what they were invited to."
+  },
+  "invitationDataType": {
+    "scope": "{name} ({type}, {role})",
+    "team": "{name} (team)"
+  },
+  "manageMembersContextItem": {
+    "label": "Manage members"
+  },
+  "subjectRoleAssignments": {
+    "toggle": "{count} roles",
+    "showMore": "Show {count} more roles",
+    "remove": "Remove the role on {name}"
+  },
+  "membersRoleField": {
+    "noAccessHelpText": "Access must be granted explicitly, resource by resource.",
+    "adminFullAccessHelpText": "An admin can do anything within the workspace.",
+    "teamRole": "{role}, through team {teams}"
+  },
+  "membersPagePlugin": {
+    "roleHelpText": "Roles set on databases or tables take precedence."
+  },
+  "userTeamsField": {
+    "no_records": "No teams"
+  },
+  "rbacIdentities": {
+    "teams": "Teams",
+    "noTeams": "No teams",
+    "teamsHelpText": "The identity inherits the role of each team it belongs to.",
+    "teamsLoadError": "The teams could not be loaded.",
+    "noTeamsInWorkspace": "This workspace has no teams so far."
+  }
+}

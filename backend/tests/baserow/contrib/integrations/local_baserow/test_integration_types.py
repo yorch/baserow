@@ -174,11 +174,8 @@ def test_a_copy_keeps_the_identity_for_members_who_may_bind_it(
 @pytest.mark.django_db
 @pytest.mark.parametrize(
     "authorized_by,restored_by,acts_as",
-    [
-        ("identity", "admin", "identity"),
-        ("identity", "member", "identity"),
-        ("admin", "member", "admin"),
-    ],
+    # Only admins restore snapshots when roles are enabled.
+    [("identity", "admin", "identity"), ("admin", "admin", "admin")],
 )
 def test_a_restored_snapshot_keeps_the_identity_for_members_who_may_bind_it(
     data_fixture, authorized_by, restored_by, acts_as

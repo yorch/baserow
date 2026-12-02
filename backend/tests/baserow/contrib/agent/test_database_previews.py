@@ -26,7 +26,7 @@ def accounts(data_fixture):
     secret = data_fixture.create_password_field(table=table, name="Secret")
     model = table.get_model()
     identity = IdentityHandler().create_identity(
-        workspace=database.workspace, name="Ops"
+        workspace=database.workspace, name="Ops", role_uid="MEMBER"
     )
     return SimpleNamespace(
         ctx=ToolContext(user=identity, workspace=database.workspace),

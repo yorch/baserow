@@ -6,11 +6,6 @@ import {
   createSupportAgent,
   setAgentRunIdentity,
 } from "../../fixtures/agent/agent";
-import {
-  createLicense,
-  deleteLicense,
-  ENTERPRISE_LICENSE,
-} from "../../fixtures/licence";
 import { createUser, deleteUser, User } from "../../fixtures/user";
 import { Workspace } from "../../fixtures/workspace";
 import { AgentPage } from "../../pages/agent/agentPage";
@@ -134,7 +129,6 @@ test("a support team can approve privately after the author leaves", async ({
   workspacePage,
 }) => {
   const { workspace, user } = workspacePage;
-  const license = await createLicense(ENTERPRISE_LICENSE);
   const members: User[] = [];
   try {
     for (let i = 0; i < 3; i++) {
@@ -233,7 +227,6 @@ test("a support team can approve privately after the author leaves", async ({
     );
   } finally {
     for (const member of members) await deleteUser(member);
-    await deleteLicense(license);
   }
 });
 
@@ -243,7 +236,6 @@ test("a triggered conversation appears shared and a teammate can continue it onc
   workspacePage,
 }) => {
   const { workspace, user } = workspacePage;
-  const license = await createLicense(ENTERPRISE_LICENSE);
   try {
     const member = await createUser();
     try {
@@ -310,6 +302,5 @@ test("a triggered conversation appears shared and a teammate can continue it onc
       await deleteUser(member);
     }
   } finally {
-    await deleteLicense(license);
   }
 });

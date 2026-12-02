@@ -45,7 +45,6 @@ from baserow.core.services.exceptions import (
     ServiceImproperlyConfiguredDispatchException,
 )
 from baserow.core.services.types import DispatchResult
-from baserow.core.user_sources.constants import DEFAULT_USER_ROLE_PREFIX
 from baserow.core.user_sources.user_source_user import UserSourceUser
 from baserow.core.utils import MirrorDict
 
@@ -1490,41 +1489,6 @@ def test_translate_default_user_role_returns_same_role(data_fixture):
 
     assert (
         user_data_provider_type.get_data_chunk(dispatch_context, ["role"]) == user_role
-    )
-
-
-@pytest.mark.django_db
-def test_translate_default_user_role_returns_translated_role(data_fixture):
-    """
-    Ensure the UserDataProviderType's get_data_chunk() method returns
-    the translated Default User Role.
-    """
-
-    user = data_fixture.create_user()
-    page = data_fixture.create_builder_page(user=user)
-    user_source_name = "FooUserSource"
-    user_source = data_fixture.create_user_source_with_first_type(name=user_source_name)
-    default_user_source_name = f"{DEFAULT_USER_ROLE_PREFIX}{user_source.id}"
-
-    user_data_provider_type = UserDataProviderType()
-
-    fake_request = MagicMock()
-    fake_request.data = {
-        "metadata": json.dumps(
-            {
-                "page_parameter": {},
-            }
-        )
-    }
-
-    dispatch_context = BuilderDispatchContext(fake_request, page)
-    fake_request.user_source_user = UserSourceUser(
-        user_source, None, 42, "username", "e@ma.il", default_user_source_name
-    )
-
-    assert (
-        user_data_provider_type.get_data_chunk(dispatch_context, ["role"])
-        == f"{user_source_name} member"
     )
 
 

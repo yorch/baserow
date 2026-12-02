@@ -2,11 +2,6 @@ import { createServer } from "http";
 import type { AddressInfo } from "net";
 import { getClient } from "../../client";
 import { createAgent } from "../../fixtures/agent/agent";
-import {
-  createLicense,
-  deleteLicense,
-  ENTERPRISE_LICENSE,
-} from "../../fixtures/licence";
 import { baserowConfig } from "../../playwright.config";
 import { expect, test } from "../baserowTest";
 
@@ -36,7 +31,6 @@ test("a website shows the widget's texts as text and opens the chat", async ({
   page,
   workspacePage,
 }) => {
-  const license = await createLicense(ENTERPRISE_LICENSE);
   try {
     const { workspace, user } = workspacePage;
     const agent = await createAgent("Customer support", workspace);
@@ -70,6 +64,5 @@ test("a website shows the widget's texts as text and opens the chat", async ({
       await website.close();
     }
   } finally {
-    await deleteLicense(license);
   }
 });

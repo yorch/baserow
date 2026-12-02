@@ -36,7 +36,6 @@ describe('AgentCreateModal', () => {
   async function open({
     canCreateIdentity = false,
     hasPermission = () => true,
-    posthog = undefined,
   } = {}) {
     // Who can't create an identity starts the setup with no workspace access.
     const app = Object.create(testApp.nuxtApp)
@@ -45,7 +44,6 @@ describe('AgentCreateModal', () => {
         (operation !== 'identity.create' || canCreateIdentity) &&
         hasPermission(operation, ...args),
     })
-    Object.defineProperty(app, '$posthog', { value: posthog })
     const wrapper = await testApp.mount(AgentCreateModal, {
       props: { applicationType: agentType, workspace },
       global: { plugins: [{ install: (vueApp) => (vueApp.$nuxt = app) }] },
@@ -407,45 +405,4 @@ describe('AgentCreateModal', () => {
       }),
     ])
   })
-
-  test.each([
-    [2, 'suggestion', 'agent.setupSuggestionTriage'],
-    [null, 'own', null],
-  ])(
-    'tells PostHog the steps shown and how the agent was created (%s)',
-    async (suggestionIndex, origin, suggestion) => {
-      mockAgentCreation()
-      const posthog = { capture: vi.fn() }
-      const wrapper = await open({ posthog })
-      if (suggestionIndex === null) {
-        await nameInput(wrapper).setValue('Deal scout')
-      } else {
-        await wrapper
-          .findAll('.agent-create__suggestion')
-          [suggestionIndex].trigger('click')
-      }
-      await next(wrapper, 2)
-      await back(wrapper)
-      await next(wrapper)
-
-      await button(wrapper, 'agent.createApplication').trigger('click')
-      await flushPromises()
-
-      const viewed = (step, stepOrigin = origin) => [
-        'agent_create_step_viewed',
-        { workspace_id: 1, step, origin: stepOrigin },
-      ]
-      expect(posthog.capture.mock.calls).toEqual([
-        viewed('describe', null),
-        viewed('review'),
-        viewed('model'),
-        viewed('review'),
-        viewed('model'),
-        [
-          'agent_create_finished',
-          { workspace_id: 1, agent_id: 10, origin, suggestion },
-        ],
-      ])
-    }
-  )
 })

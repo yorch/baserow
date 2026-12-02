@@ -2,7 +2,7 @@ export default (client) => {
   return {
     /**
      * Updates the public sharing state of a dashboard: `public` and
-     * `public_password`. Hiding the logo is a premium attribute with its own
+     * `public_password`. Hiding the logo is a separate attribute with its own
      * endpoint.
      */
     updateSharing(dashboardId, values) {

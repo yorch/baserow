@@ -3,7 +3,7 @@ import pytest
 from pytest_unordered import unordered
 
 from baserow.contrib.database.api.views.serializers import serialize_group_by_metadata
-from baserow.contrib.database.fields.models import Field
+from baserow.contrib.database.fields.models import Field, SelectOption
 from baserow.contrib.database.fields.registries import field_type_registry
 from baserow.contrib.database.views.handler import ViewHandler
 from baserow.contrib.database.views.models import DEFAULT_SORT_TYPE_KEY
@@ -111,8 +111,6 @@ def test_serialize_group_by_metadata_on_all_fields_in_interesting_table(data_fix
     ).select_options.all()
 
     actual_result_per_field_name = {}
-
-    ai_choice_select_options = Field.objects.get(name="ai_choice").select_options.all()
 
     for field in fields_to_group_by:
         counts = handler.get_group_by_metadata_in_rows([field], rows, queryset)
@@ -316,14 +314,6 @@ def test_serialize_group_by_metadata_on_all_fields_in_interesting_table(data_fix
             {"count": 1, "field_duration_dhms": 90066.0},
             {"count": 1, "field_duration_dhms": None},
         ],
-        "ai": [
-            {"count": 1, "field_ai": "I'm an AI."},
-            {"count": 1, "field_ai": None},
-        ],
-        "ai_choice": [
-            {"count": 1, "field_ai_choice": ai_choice_select_options[0].id},
-            {"count": 1, "field_ai_choice": None},
-        ],
         "link_row": [
             {"field_link_row": [], "count": 1},
             {"field_link_row": [1, 2, 3], "count": 1},
@@ -350,6 +340,17 @@ def test_serialize_group_by_metadata_on_all_fields_in_interesting_table(data_fix
                 "field_multiple_collaborators": sorted([user2.id, user3.id]),
                 "count": 1,
             },
+        ],
+        "ai": [
+            {"count": 1, "field_ai": "I'm an AI."},
+            {"count": 1, "field_ai": None},
+        ],
+        "ai_choice": [
+            {
+                "count": 1,
+                "field_ai_choice": SelectOption.objects.get(value="Object").id,
+            },
+            {"count": 1, "field_ai_choice": None},
         ],
     }
     for key, actual_value in actual_result_per_field_name.items():

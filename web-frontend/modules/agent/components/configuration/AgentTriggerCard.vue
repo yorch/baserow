@@ -49,18 +49,8 @@
           @keydown.enter.prevent="$event.target.blur()"
           @keydown.esc.prevent="cancelRename($event.target)"
         />
-        <button
-          v-if="locked"
-          v-tooltip="lockedReason"
-          type="button"
-          class="agent-trigger-card__lock"
-          :aria-label="lockedReason"
-          @click="showLockedModal"
-        >
-          <i class="iconoir-lock" aria-hidden="true" />
-        </button>
         <Icon
-          v-else-if="configurationError"
+          v-if="configurationError"
           v-tooltip="configurationError"
           class="agent-trigger-card__status"
           icon="iconoir-warning-circle"
@@ -94,14 +84,8 @@
         @keydown.space.prevent="toggleEnabled"
       />
     </header>
-    <div
-      v-if="serviceType"
-      v-show="expanded"
-      class="agent-trigger-card__body"
-      :class="{ 'agent-trigger-card__body--locked': locked }"
-      @click="locked && showLockedModal()"
-    >
-      <div class="agent-trigger-card__section" :inert="locked || null">
+    <div v-if="serviceType" v-show="expanded" class="agent-trigger-card__body">
+      <div class="agent-trigger-card__section">
         <component
           :is="serviceType.formComponent"
           v-if="typeOptions"
@@ -139,7 +123,7 @@
           />
         </FormGroup>
       </div>
-      <div class="agent-trigger-card__section" :inert="locked || null">
+      <div class="agent-trigger-card__section">
         <FormGroup
           class="agent-trigger-card__message"
           :label="$t('agent.triggerMessage')"
@@ -197,10 +181,7 @@
           </ul>
         </Expandable>
       </div>
-      <div
-        class="agent-trigger-card__section agent-trigger-card__overlap"
-        :inert="locked || null"
-      >
+      <div class="agent-trigger-card__section agent-trigger-card__overlap">
         <div
           :id="`${overlapId}-title`"
           class="agent-trigger-card__section-title"
@@ -250,10 +231,7 @@
           {{ skippedText }}
         </p>
       </div>
-      <div
-        class="agent-trigger-card__section agent-trigger-card__ask-person"
-        :inert="locked || null"
-      >
+      <div class="agent-trigger-card__section agent-trigger-card__ask-person">
         <div class="agent-trigger-card__ask-person-header">
           <div
             :id="`${askPersonId}-title`"
@@ -305,15 +283,7 @@
       v-if="editable"
       ref="typePicker"
       :available-types="availableTypes"
-      :workspace="workspace"
       @select="$emit('change-type', $event)"
-    />
-    <component
-      :is="lockedModal[0]"
-      v-if="lockedModal"
-      ref="lockedModalRef"
-      :workspace="workspace"
-      v-bind="lockedModal[1]"
     />
   </article>
 </template>
@@ -388,19 +358,7 @@ const typePicker = ref(null)
 const overlapId = useId()
 const askPersonId = useId()
 const serviceType = computed(() => serviceTypeOf($registry, props.trigger.type))
-/** The reason the workspace's license locks the type, or ''. */
-const lockedReason = computed(
-  () =>
-    serviceType.value?.isDeactivatedReason({ workspace: props.workspace }) || ''
-)
-const locked = computed(() => Boolean(lockedReason.value))
-const lockedModal = computed(() =>
-  locked.value
-    ? serviceType.value.getDeactivatedClickModal({ workspace: props.workspace })
-    : null
-)
-const lockedModalRef = ref(null)
-const canEdit = computed(() => props.editable && !locked.value)
+const canEdit = computed(() => props.editable)
 // Hosted service forms inject these like in Automation's node side panel.
 provide('formulaComponent', FormulaInputField)
 provideWorkspaceAccessLink()
@@ -588,7 +546,6 @@ function rename(input) {
 }
 
 const enabledTooltip = computed(() => {
-  if (locked.value) return lockedReason.value
   if (!props.editable) return null
   return t(
     props.trigger.enabled
@@ -597,13 +554,8 @@ const enabledTooltip = computed(() => {
   )
 })
 
-function showLockedModal() {
-  lockedModalRef.value?.show()
-}
-
 function setEnabled(enabled) {
-  if (locked.value && enabled) showLockedModal()
-  else emit('update', { enabled })
+  emit('update', { enabled })
 }
 
 function toggleEnabled() {

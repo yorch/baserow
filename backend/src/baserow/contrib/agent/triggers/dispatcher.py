@@ -18,7 +18,6 @@ from baserow.core.tools.errors import describe_failure
 from baserow.core.types import Subject
 from baserow.core.utils import exception_capturer, rate_limit_window_exceeded
 
-from ..analytics import report_trigger_skip
 from ..constants import AGENT_TRIGGER_MESSAGE_FAILED, AgentReadinessState
 from ..handler import AgentHandler
 from ..models import AgentApplication, AgentConversation, AgentMessage, AgentTrigger
@@ -374,7 +373,6 @@ class AgentTriggerDispatcher:
         """
 
         at = at or timezone.now()
-        report_trigger_skip(trigger, reason, at)
         AgentTriggerHandler().record_skip(trigger, reason, at)
         logger.debug("Agent trigger {} skipped: {}.", trigger.id, reason)
 

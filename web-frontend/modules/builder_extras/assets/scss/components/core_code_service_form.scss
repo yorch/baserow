@@ -1,0 +1,17 @@
+.core-code-service-form__code {
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+
+.core-code-service-form__injections-title {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.core-code-service-form__injection {
+  border: 1px solid $palette-neutral-200;
+  border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 12px;
+}

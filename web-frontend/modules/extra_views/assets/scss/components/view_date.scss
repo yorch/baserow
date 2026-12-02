@@ -1,0 +1,42 @@
+.view-date-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.view-date-selector__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  color: $palette-neutral-1000;
+  border-radius: 4px;
+
+  &:hover {
+    background-color: $palette-neutral-200;
+    text-decoration: none;
+  }
+}
+
+.view-date-selector__today {
+  padding: 4px 8px;
+  color: $palette-neutral-1000;
+  border: 1px solid $palette-neutral-300;
+  border-radius: 4px;
+
+  &:hover {
+    background-color: $palette-neutral-200;
+    text-decoration: none;
+  }
+}
+
+.view-date-selector__today--disabled {
+  opacity: 0.5;
+}
+
+.view-date-indicator {
+  min-width: 120px;
+  font-weight: 600;
+  text-align: center;
+}
