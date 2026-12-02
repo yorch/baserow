@@ -1,0 +1,46 @@
+.subject-role-assignments__row {
+  background-color: $palette-neutral-25;
+}
+
+.subject-role-assignments__cell {
+  padding: 8px 16px 8px 52px;
+  border-top: 1px solid $palette-neutral-200;
+}
+
+.subject-role-assignments__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.subject-role-assignments__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: $palette-neutral-1200;
+}
+
+.subject-role-assignments__path {
+  overflow: hidden;
+  color: $palette-neutral-700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subject-role-assignments__role {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.subject-role-assignments__more {
+  cursor: pointer;
+
+  &--loading {
+    cursor: wait;
+    opacity: 0.6;
+  }
+}
