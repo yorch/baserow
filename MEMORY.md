@@ -84,6 +84,6 @@ Historical context and design decisions for this fork. Keep this updated.
 - Personal views of a permanently deleted user are removed through the `user_permanently_deleted` signal (`receivers.py`).
 - Frontend permission manager returns `null` (no opinion) vs `false`/`true`, matching the registry contract.
 - `conditional_color` only persists `colors` (backend serializer drops `default`).
-- Core test expectations changed: ownership error message now lists `'collaborative','personal'`; field type-change
+- Core test expectations changed: `test_get_permissions` lists the `view_ownership` entry; ownership error message now lists `'collaborative','personal'`; field type-change
   query counts 9 -> 11 (two extra value providers). `makemigrations --check` is clean again (survey registered).
 - Gaps: no MCP tools for these features, survey editor has no field order buttons, survey ignores cover/title/description.
