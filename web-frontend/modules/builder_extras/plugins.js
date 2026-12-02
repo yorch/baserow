@@ -23,7 +23,17 @@ export class BuilderExtrasPlugin extends BaserowPlugin {
       backendUrl: this.getBackendUrl(),
       builder,
       mode,
+      restrictAuthorCode: this.isAuthorCodeRestricted(),
     })
+  }
+
+  /**
+   * Whether code written by the application's editors must not run on this page,
+   * because it could act as the logged-in user. Restricted when unknown.
+   */
+  isAuthorCodeRestricted() {
+    const check = this.app?.$isAuthorCodeRestricted
+    return typeof check === 'function' ? Boolean(check()) : true
   }
 
   hasBuilderAuthorCode({ builder }) {
