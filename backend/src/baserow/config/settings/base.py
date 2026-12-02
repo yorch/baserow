@@ -60,6 +60,7 @@ BASEROW_BUILT_IN_PLUGINS = [
     "baserow.contrib.view_features",
     "baserow.contrib.dashboard_charts",
     "baserow.contrib.data_sync_types",
+    "baserow.contrib.semantic_search",
 ]
 
 # SECURITY WARNING: keep the secret key used in production secret!
