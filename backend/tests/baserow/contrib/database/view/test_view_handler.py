@@ -836,7 +836,7 @@ def test_field_type_single_field_num_queries(data_fixture, django_assert_num_que
     handler = ViewHandler()
 
     # Should be equal to the `test_field_type_changed_two_fields_num_queries`.
-    with django_assert_num_queries(9):
+    with django_assert_num_queries(11):
         handler.fields_type_changed([password_field_1])
 
     assert ViewFilter.objects.all().count() == 0
@@ -883,7 +883,7 @@ def test_field_type_changed_two_fields_num_queries(
     handler = ViewHandler()
 
     # Should be equal to the `test_field_type_single_field_num_queries`.
-    with django_assert_num_queries(9):
+    with django_assert_num_queries(11):
         handler.fields_type_changed([password_field_1, password_field_2])
 
     assert ViewFilter.objects.all().count() == 0

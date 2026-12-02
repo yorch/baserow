@@ -53,11 +53,9 @@ else:
     BASEROW_PLUGIN_FOLDERS = []
 
 BASEROW_BACKEND_PLUGIN_NAMES = [d.name for d in BASEROW_PLUGIN_FOLDERS]
-BASEROW_OSS_ONLY = bool(os.getenv("BASEROW_OSS_ONLY", ""))
-if BASEROW_OSS_ONLY:
-    BASEROW_BUILT_IN_PLUGINS = []
-else:
-    BASEROW_BUILT_IN_PLUGINS = []
+# Everything is MIT and always enabled; first-party feature apps are listed directly
+# in INSTALLED_APPS below. This list stays for out-of-tree built-in plugins.
+BASEROW_BUILT_IN_PLUGINS = []
 
 # SECURITY WARNING: keep the secret key used in production secret!
 if "SECRET_KEY" in os.environ:
@@ -127,6 +125,7 @@ INSTALLED_APPS = [
     "baserow.contrib.export_types",
     "baserow.contrib.row_comments",
     "baserow.contrib.ai_field",
+    "baserow.contrib.view_features",
     *BASEROW_BUILT_IN_PLUGINS,
 ]
 

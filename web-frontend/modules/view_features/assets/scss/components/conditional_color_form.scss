@@ -1,0 +1,90 @@
+.conditional-color-form {
+  position: relative;
+}
+
+.conditional-color-form__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.conditional-color-form__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: $palette-neutral-1200;
+}
+
+.conditional-color-form__color {
+  padding: 12px;
+  border: solid 1px $palette-neutral-200;
+  background-color: $white;
+
+  @include rounded($rounded-md);
+
+  &:not(:last-child) {
+    margin-bottom: 8px;
+  }
+}
+
+.conditional-color-form__color-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.conditional-color-form__handle {
+  flex: 0 0 12px;
+  align-self: stretch;
+  cursor: grab;
+  background-image: radial-gradient($palette-neutral-300 40%, transparent 40%);
+  background-size: 4px 4px;
+  background-repeat: repeat;
+}
+
+.conditional-color-form__swatch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 36px;
+  height: 36px;
+  font-size: 14px;
+  color: $palette-neutral-1200;
+
+  @include rounded($rounded);
+}
+
+.conditional-color-form__color-actions {
+  margin-left: auto;
+}
+
+.conditional-color-form__always-applies {
+  padding: 12px;
+  background-color: $palette-neutral-25;
+
+  @include rounded($rounded);
+
+  &--read-only {
+    padding: 8px 12px;
+  }
+}
+
+.conditional-color-form__always-applies-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: $palette-neutral-1200;
+}
+
+.conditional-color-form__always-applies-text {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 160%;
+  color: $palette-neutral-1000;
+}
+
+.conditional-color-form__condition-actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+}
