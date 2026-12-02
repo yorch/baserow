@@ -64,6 +64,9 @@ BASEROW_BUILT_IN_PLUGINS = [
     "baserow.contrib.builder_extras",
     "baserow.contrib.sso",
     "baserow.contrib.workspace_automation",
+    "baserow.contrib.rbac",
+    "baserow.contrib.access_security",
+    "baserow.contrib.agents",
 ]
 
 # SECURITY WARNING: keep the secret key used in production secret!
@@ -131,6 +134,7 @@ INSTALLED_APPS = [
     "baserow.contrib.dashboard",
     "baserow.contrib.automation",
     "baserow.contrib.agent",
+    "baserow.contrib.assistant",
     "baserow.contrib.export_types",
     "baserow.contrib.row_comments",
     "baserow.contrib.ai_field",
@@ -2124,6 +2128,28 @@ BASEROW_AGENT_MAX_ACTIVE_RUNS_PER_USER = (
 )
 BASEROW_AGENT_MAX_ACTIONS_PER_AGENT = (
     max(int(os.getenv("BASEROW_AGENT_MAX_ACTIONS_PER_AGENT") or 0), 0) or None
+)
+
+# The Kuma assistant. The model is normally chosen under AI providers; this is the
+# deprecated fallback, written as `provider:model`, like `groq:openai/gpt-oss-120b`.
+BASEROW_ASSISTANT_LLM_MODEL = (
+    os.getenv("BASEROW_ASSISTANT_LLM_MODEL")
+    or os.getenv("BASEROW_ENTERPRISE_ASSISTANT_LLM_MODEL")
+    or os.getenv("UDSPY_LM_MODEL")
+    or ""
+)
+# Overrides the temperature of the assistant's model when set.
+BASEROW_ASSISTANT_LLM_TEMPERATURE = (
+    float(
+        os.getenv("BASEROW_ASSISTANT_LLM_TEMPERATURE")
+        or os.getenv("BASEROW_ENTERPRISE_ASSISTANT_LLM_TEMPERATURE")
+        or "nan"
+    )
+    if (
+        os.getenv("BASEROW_ASSISTANT_LLM_TEMPERATURE")
+        or os.getenv("BASEROW_ENTERPRISE_ASSISTANT_LLM_TEMPERATURE")
+    )
+    else None
 )
 
 # Deprecated provider connection/model environment variables. Manage providers and

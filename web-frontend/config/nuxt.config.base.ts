@@ -19,6 +19,8 @@ import pkg from '../package.json'
  */
 const baserowModules = [
   `./modules/core/module.js`,
+  `./modules/rbac/module.js`,
+  `./modules/assistant/module.js`,
   `./modules/data_sync_types/module.js`,
   `./modules/sso/module.js`,
   `./modules/export_types/module.js`,
@@ -37,6 +39,8 @@ const baserowModules = [
   `./modules/automation/module.js`,
   `./modules/integrations/module.js`,
   `./modules/semantic_search/module.js`,
+  `./modules/access_security/module.js`,
+  `./modules/agents/module.js`,
 ]
 
 function baserowModuleConfig() {
