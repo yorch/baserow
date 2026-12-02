@@ -82,15 +82,16 @@ uv_run := "uv run --active"
 # Repo root (parent of backend/) - clean() normalizes path (removes ..)
 repo_root := clean(justfile_directory() / "..")
 
-_set_pythonpath := 'export PYTHONPATH="' + repo_root / 'backend/src:' + repo_root / 'premium/backend/src:' + repo_root / 'enterprise/backend/src:' + repo_root / 'backend/tests:' + repo_root / 'premium/backend/tests:' + repo_root / 'enterprise/backend/tests${PYTHONPATH:+:$PYTHONPATH}"'
+_set_pythonpath := 'export PYTHONPATH="' + repo_root / 'backend/src:' + repo_root / 'backend/tests' + ':${PYTHONPATH:-}"'
 # Helper to load .env.local if present and set PYTHONPATH with absolute paths
 # Include this at the start of bash recipes that need env vars
 _load_env := 'if [ -f "../.env.local" ]; then set -a; source "../.env.local"; set +a; fi; ' + _set_pythonpath
 
-# Source directories
-backend_source_dirs := "src/ ../premium/backend/src/ ../enterprise/backend/src/"
-backend_tests_dirs := "tests/ ../premium/backend/tests/ ../enterprise/backend/tests/"
-backend_tests_dirs_from_root := "backend/tests/ premium/backend/tests/ enterprise/backend/tests/"
+# Source directories. Every feature lives in this tree now, so there are no
+# separate premium/ or enterprise/ directories to add here.
+backend_source_dirs := "src/"
+backend_tests_dirs := "tests/"
+backend_tests_dirs_from_root := "backend/tests/"
 
 # Django settings
 django_settings := env("DJANGO_SETTINGS_MODULE", "baserow.config.settings.dev")
@@ -180,7 +181,7 @@ code-runtime:
     echo "BASEROW_ENTERPRISE_CODE_RUNNER_WASMTIME_EXECUTABLE=$RUNTIME_DIR/bin/wasmtime"
     echo "BASEROW_ENTERPRISE_CODE_RUNNER_QUICKJS_WASM_PATH=$RUNTIME_DIR/lib/baserow/qjs.wasm"
 
-# Install dependencies (includes baserow + premium + enterprise via workspace)
+# Install dependencies (includes baserow via the uv workspace)
 [group('1 - setup')]
 [doc("Install backend deps and local code runner runtime artifacts")]
 install: _create-venv code-runtime
@@ -256,7 +257,6 @@ check *ARGS: _check-dev
         # src auto-detection and per-file-ignores resolve consistently.
         case "$f" in
             backend/*) PY_FILES+=("${f#backend/}") ;;
-            premium/backend/*|enterprise/backend/*) PY_FILES+=("../$f") ;;
             *) continue ;;
         esac
     done
@@ -292,7 +292,6 @@ fix *ARGS: _check-dev
         esac
         case "$f" in
             backend/*) PY_FILES+=("${f#backend/}") ;;
-            premium/backend/*|enterprise/backend/*) PY_FILES+=("../$f") ;;
             *) continue ;;
         esac
     done
@@ -309,8 +308,8 @@ alias f := fix
 # Testing
 # =============================================================================
 
-# PYTHONPATH for test fixtures across all test directories
-test_pythonpath := "tests:../premium/backend/tests:../enterprise/backend/tests"
+# PYTHONPATH for test fixtures
+test_pythonpath := "tests"
 _pytest := 'PYTHONPATH="' + test_pythonpath + ':${PYTHONPATH:-}" ' + uv_run + ' pytest -c pytest.ini'
 
 # Run tests. Pass -n=auto to run in parallel with pytest-xdist
@@ -453,20 +452,15 @@ make-translations: _check-dev
     #!/usr/bin/env bash
     set -euo pipefail
     {{ _load_env }}
-    # premium/enterprise ship partial .venvs without Django installed. If
-    # UV_PROJECT_ENVIRONMENT is a relative path (local dev sets `.venv` via
-    # .env.local), cd-ing into those package dirs makes uv resolve THEIR venv
-    # and `django-admin` can't be spawned. Anchor a relative path to an absolute
-    # one (cwd is backend/ here) so every package uses the backend env. Docker
-    # already sets an absolute UV_PROJECT_ENVIRONMENT, so this leaves it untouched.
+    # If UV_PROJECT_ENVIRONMENT is a relative path (local dev sets `.venv` via
+    # .env.local), anchor it to an absolute one (cwd is backend/ here) so uv does
+    # not resolve a different venv. Docker already sets an absolute
+    # UV_PROJECT_ENVIRONMENT, so this leaves it untouched.
     case "${UV_PROJECT_ENVIRONMENT:-}" in
         ""|/*) ;;
         *) export UV_PROJECT_ENVIRONMENT="$(pwd)/$UV_PROJECT_ENVIRONMENT" ;;
     esac
-    for pkg_dir in ./ ../premium/backend/ ../enterprise/backend/; do
-        echo "Processing $pkg_dir"
-        ( cd "$pkg_dir" && {{ uv_run }} django-admin makemessages -l en --ignore 'tests/*' ) || true
-    done
+    {{ uv_run }} django-admin makemessages -l en --ignore 'tests/*' || true
 
 # =============================================================================
 # CI Tasks
