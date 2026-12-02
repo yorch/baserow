@@ -10,7 +10,6 @@ const roles = [
     uid: 'MEMBER',
     name: 'Member',
     isVisible: true,
-    isDeactivated: false,
     isBillable: false,
     showIsBillable: true,
   },
@@ -18,7 +17,6 @@ const roles = [
     uid: 'ADMIN',
     name: 'Admin',
     isVisible: true,
-    isDeactivated: false,
     isBillable: true,
     showIsBillable: true,
   },
@@ -26,7 +24,6 @@ const roles = [
 
 const registeredRoles = roles.map((role) => ({
   getUid: () => role.uid,
-  getDeactivatedClickModal: () => null,
 }))
 
 const mountContext = (showCommercialInfo) =>

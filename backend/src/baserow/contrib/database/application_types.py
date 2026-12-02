@@ -16,6 +16,8 @@ from django.urls import include, path
 from django.utils import translation
 from django.utils.translation import gettext as _
 
+from loguru import logger
+
 from baserow.contrib.database.api.serializers import DatabaseSerializer
 from baserow.contrib.database.db.schema import safe_django_schema_editor
 from baserow.contrib.database.fields.field_cache import FieldCache
@@ -1163,7 +1165,22 @@ class DatabaseApplicationType(ApplicationType):
         table_name = serialized_table["name"]
         cache: Dict[str, Any] = {}
         for serialized_view in serialized_table["views"]:
-            view_type = view_type_registry.get(serialized_view["type"])
+            try:
+                view_type = view_type_registry.get(serialized_view["type"])
+            except view_type_registry.does_not_exist_exception_class:
+                # The view type might be provided by an optional app that isn't
+                # installed on this instance, in which case the view is skipped.
+                logger.warning(
+                    "Skipping the import of view {} of table {}, because the view "
+                    "type {} isn't available.",
+                    serialized_view.get("name"),
+                    table_name,
+                    serialized_view["type"],
+                )
+                progress.increment(
+                    state=f"{IMPORT_SERIALIZED_IMPORTING_TABLE_STRUCTURE}{table_name}"
+                )
+                continue
             view_type.import_serialized(
                 table,
                 serialized_view,

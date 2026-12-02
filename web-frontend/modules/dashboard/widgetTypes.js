@@ -97,14 +97,6 @@ export class WidgetType extends Registerable {
     return true
   }
 
-  isAvailable() {
-    return true
-  }
-
-  getDeactivatedModal() {
-    return null
-  }
-
   get isDisplayWidget() {
     return false
   }

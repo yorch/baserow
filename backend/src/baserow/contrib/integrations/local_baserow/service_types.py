@@ -528,15 +528,17 @@ class LocalBaserowTableServiceType(LocalBaserowServiceType):
         Returns the workspace that permission checks for this service run against.
 
         With an integration this is the integration's application workspace.
-        Without one there is no application, so the target table's workspace is
-        used instead.
+        Without one, or when the application is published and so has no workspace
+        of its own, the target table's workspace is used instead.
 
         :param service: The service being dispatched.
         :return: The workspace to check permissions in.
         """
 
         if service.integration_id:
-            return service.integration.specific.application.workspace
+            workspace = service.integration.specific.application.workspace
+            if workspace is not None:
+                return workspace
 
         return service.table.database.workspace
 

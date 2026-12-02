@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-Baserow is a monorepo. Core Django code lives in `backend/src`, shared backend tests in `backend/tests`, and the main Nuxt app in `web-frontend/` (`modules/`, `server/`, `test/`, `stories/`). Paid extensions mirror that layout in `premium/backend`, `premium/web-frontend`, `enterprise/backend`, and `enterprise/web-frontend`. End-to-end coverage lives in `e2e-tests/`. Product and contributor docs are in `docs/`, while deployment recipes are under `deploy/`.
+Baserow is a monorepo, fully MIT licensed. Core Django code lives in `backend/src`, shared backend tests in `backend/tests`, and the main Nuxt app in `web-frontend/` (`modules/`, `server/`, `test/`, `stories/`). Features that used to be paid (premium/enterprise) are now regular MIT modules inside these core packages (there are no separate `premium/` or `enterprise/` directories and no licensing/seat checks; see `MEMORY.md`). End-to-end coverage lives in `e2e-tests/`. Product and contributor docs are in `docs/` (CC BY-SA 4.0, see `THIRD_PARTY_NOTICES.md`), while deployment recipes are under `deploy/`.
 
 ## Build, Test, and Development Commands
 
@@ -50,7 +50,7 @@ Reusable skills live in `.agents/skills/`. Each subdirectory is a self-contained
 | Skill directory                   | When to use                                                                                                                                                          |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `add-config-env-var`              | Adding a backend or frontend configuration env var and propagating it through settings, Nuxt runtime config, Docker Compose, docs, consumers, and tests as needed  |
-| `write-frontend-unit-test`        | Writing or fixing frontend unit tests in `web-frontend`, `premium/web-frontend`, or `enterprise/web-frontend`                                                        |
+| `write-frontend-unit-test`        | Writing or fixing frontend unit tests in `web-frontend`                                                        |
 | `create-update-service`           | Creating or updating an integration type or service type in `contrib/integrations`                                                                                   |
 | `create-in-app-notification`      | Creating or updating a Baserow in-app notification for an event, including backend and frontend registration, target routing data, and duplicate-prevention behavior |
 | `add-update-builder-element-type` | Adding or updating an Application Builder element type across backend, frontend, migrations, registration, translations, icons, and targeted tests                   |

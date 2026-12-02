@@ -80,7 +80,6 @@
     <AgentTriggerPicker
       ref="picker"
       :available-types="availableTypes"
-      :workspace="workspace"
       @select="addItem"
     />
   </section>

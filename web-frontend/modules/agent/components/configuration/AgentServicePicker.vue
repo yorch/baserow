@@ -11,17 +11,8 @@
       :search-placeholder="searchPlaceholder"
       :empty-text="emptyText"
       @select="select"
-      @disabled-click="showLockedModal"
       @close="context.hide()"
     />
-    <template v-for="serviceType in lockedTypes" :key="serviceType.getType()">
-      <component
-        :is="lockedModalOf(serviceType)[0]"
-        :ref="(modal) => (lockedModals[serviceType.getType()] = modal)"
-        :workspace="workspace"
-        v-bind="lockedModalOf(serviceType)[1]"
-      />
-    </template>
   </Context>
 </template>
 
@@ -36,8 +27,6 @@ const props = defineProps({
   emptyText: { type: String, required: true },
   /** Explicitly supported service types, supplied by Agent configuration. */
   availableTypes: { type: Array, required: true },
-  /** The Agent's workspace, which decides the deactivated types. */
-  workspace: { type: Object, default: null },
 })
 const emit = defineEmits(['select'])
 const { $registry } = useNuxtApp()
@@ -51,13 +40,6 @@ const serviceTypes = computed(() =>
       props.availableTypes.includes(serviceType.getType())
     )
 )
-/** @returns {Array|null} The upgrade modal of a type the license locks. */
-const lockedModalOf = (serviceType) =>
-  serviceType.getDeactivatedClickModal({ workspace: props.workspace })
-const lockedTypes = computed(() =>
-  serviceTypes.value.filter((serviceType) => lockedModalOf(serviceType))
-)
-const lockedModals = {}
 const groups = computed(() => {
   const byGroup = new Map()
   for (const serviceType of serviceTypes.value) {
@@ -71,11 +53,6 @@ const groups = computed(() => {
       description: serviceType.description,
       icon: serviceType.icon,
       iconColor: serviceType.iconColor,
-      disabled: serviceType.isDeactivated({ workspace: props.workspace }),
-      disabledReason: serviceType.isDeactivatedReason({
-        workspace: props.workspace,
-      }),
-      locked: Boolean(lockedModalOf(serviceType)),
     })
   }
   return [...byGroup.values()]
@@ -84,13 +61,6 @@ const groups = computed(() => {
 async function focusMenu() {
   await nextTick()
   menu.value?.focus()
-}
-
-function showLockedModal(item) {
-  const modal = lockedModals[item.value]
-  if (!modal) return
-  context.value.hide()
-  modal.show()
 }
 
 function select(item) {

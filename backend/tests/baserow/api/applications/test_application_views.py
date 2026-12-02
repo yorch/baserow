@@ -17,7 +17,6 @@ from rest_framework.status import (
     HTTP_404_NOT_FOUND,
 )
 
-from baserow.contrib.automation.workflows.handler import AutomationWorkflowHandler
 from baserow.contrib.database.application_types import DatabaseApplicationType
 from baserow.contrib.database.models import Database
 from baserow.core.job_types import DuplicateApplicationJobType
@@ -267,112 +266,6 @@ def test_create_application_without_a_type(api_client, data_fixture, application
     assert response_json["error"] == "ERROR_REQUEST_BODY_VALIDATION"
     assert response_json["detail"]["type"][0]["code"] == "missing_type"
     assert Application.objects.count() == 0
-
-
-@pytest.mark.django_db
-def test_list_all_applications_queries_do_not_increase_with_workspaces(
-    api_client, data_fixture
-):
-    user, token = data_fixture.create_user_and_token()
-
-    def _create_workspace_with_all_application_types():
-        """
-        Creates a workspace containing every application type with the sub
-        entities that are serialized or prefetched by the endpoint, so the
-        query count assertion covers all of those paths.
-        """
-
-        workspace = data_fixture.create_workspace(user=user)
-
-        database = data_fixture.create_database_application(workspace=workspace)
-        # Explicit orders because the serialized tables are only ordered by
-        # `order` and ties would make the query comparison flaky.
-        table_1 = data_fixture.create_database_table(
-            user=user, database=database, order=1
-        )
-        table_2 = data_fixture.create_database_table(
-            user=user, database=database, order=2
-        )
-        field = data_fixture.create_text_field(table=table_1)
-        view = data_fixture.create_grid_view(user=user, table=table_1)
-        data_fixture.create_grid_view(user=user, table=table_2)
-        data_fixture.create_view_filter(view=view, field=field)
-        data_fixture.create_view_sort(view=view, field=field)
-        data_fixture.create_view_group_by(view=view, field=field)
-        data_fixture.create_ical_data_sync(
-            table=table_2, ical_url="https://baserow.io/ical.ics"
-        )
-
-        builder = data_fixture.create_builder_application(workspace=workspace)
-        # Explicit names because the page fixture's unique name pool is small.
-        data_fixture.create_builder_page(
-            builder=builder, name=f"Page 1 of builder {builder.id}"
-        )
-        data_fixture.create_builder_page(
-            builder=builder, name=f"Page 2 of builder {builder.id}"
-        )
-        data_fixture.create_local_baserow_integration(application=builder)
-        data_fixture.create_user_source_with_first_type(application=builder)
-
-        data_fixture.create_dashboard_application(workspace=workspace)
-        data_fixture.create_dashboard_application(workspace=workspace)
-        data_fixture.create_agent_application(
-            workspace=workspace,
-            name="Researcher",
-            instructions="Help with research.",
-            provider_type="openai",
-            model_identifier="unavailable-model",
-        )
-
-        automation = data_fixture.create_automation_application(workspace=workspace)
-        workflow_1 = data_fixture.create_automation_workflow(automation=automation)
-        data_fixture.create_automation_node(
-            workflow=workflow_1, type="local_baserow_create_row"
-        )
-        data_fixture.create_automation_node(
-            workflow=workflow_1, type="local_baserow_update_row"
-        )
-        workflow_1.notification_recipients.add(user)
-        workflow_2 = data_fixture.create_automation_workflow(automation=automation)
-        AutomationWorkflowHandler().publish(workflow_2)
-
-        data_fixture.create_shared_application(workspace=workspace)
-
-        return workspace
-
-    _create_workspace_with_all_application_types()
-    _create_workspace_with_all_application_types()
-
-    url = reverse("api:applications:list")
-
-    def _get_apps():
-        response = api_client.get(url, HTTP_AUTHORIZATION=f"JWT {token}")
-        assert response.status_code == HTTP_200_OK
-        return response.json()
-
-    # The first call also inserts theme config blocks and warms process caches.
-    _get_apps()
-
-    with CaptureQueriesContext(connection) as captured_1:
-        _get_apps()
-
-    _create_workspace_with_all_application_types()
-    _create_workspace_with_all_application_types()
-
-    _get_apps()
-
-    with CaptureQueriesContext(connection) as captured_2:
-        response_json = _get_apps()
-
-    assert len(captured_2.captured_queries) == len(captured_1.captured_queries)
-    assert [app["readiness"] for app in response_json if app["type"] == "agent"] == [
-        "unavailable"
-    ] * 4
-
-    # The applications must be ordered by workspace id first, then by order and
-    # id, like listing the workspaces sorted by id one by one.
-    workspace_ids = [app["workspace"]["id"] for app in response_json]
-    assert workspace_ids == sorted(workspace_ids)
 
 
 @pytest.mark.django_db

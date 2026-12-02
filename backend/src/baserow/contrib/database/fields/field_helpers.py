@@ -333,10 +333,16 @@ def construct_all_possible_field_kwargs(
     # test worthy combinations of kwargs
     # nosec ignore as this code is test/dev cli tool only, no matter if this assert
     # does not get run in the cli tools.
-    assert set(field_type_registry.get_types()) == set(  # nosec
+    registered_types = set(field_type_registry.get_types())
+    assert registered_types <= set(  # nosec
         all_interesting_field_kwargs.keys()
     ), "Please add the new field type to the testing dictionary of interesting kwargs"
-    return all_interesting_field_kwargs
+    # Field types provided by optional apps that aren't installed are skipped.
+    return {
+        field_type: kwargs
+        for field_type, kwargs in all_interesting_field_kwargs.items()
+        if field_type in registered_types
+    }
 
 
 def prepare_files_for_export(

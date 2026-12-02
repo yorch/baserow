@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from pydantic_ai import Agent
 
 from baserow.core.ai_provider.constants import AI_PROVIDER_TEST_MAX_TOKENS
+from baserow.core.generative_ai.ai_file import AIFile
 from baserow.core.generative_ai.capabilities import (
     test_model_text_and_tool_calling as check_model_text_and_tool_calling,
 )
@@ -16,7 +17,6 @@ from baserow.core.generative_ai.generative_ai_model_types import (
     ZaiGenerativeAIModelType,
 )
 from baserow.core.generative_ai.lifecycle import run_agent_sync_with_model
-from baserow_premium.fields.ai_file import AIFile
 
 PNG_BYTES = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
 ZAI_SETTINGS = {"api_key": "zai-key", "models": ["glm-5.2"]}

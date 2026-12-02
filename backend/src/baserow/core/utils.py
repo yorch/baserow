@@ -1221,25 +1221,6 @@ def escape_csv_cell(payload):
     return payload
 
 
-def get_baserow_saas_base_url() -> [str, dict]:
-    """
-    Returns the base url of the Baserow SaaS host. In production we always want to
-    connect to api.baserow.io, but in development to the saas dev env for testing
-    purposes.
-
-    :return: The base url and the headers object that must be added to the request.
-    """
-
-    base_url = "https://api.baserow.io"
-    headers = {}
-
-    if settings.DEBUG:
-        base_url = "http://baserow-saas-backend:8000"
-        headers["Host"] = "localhost"
-
-    return base_url, headers
-
-
 def hex_to_rgba(hex_color: str) -> tuple:
     """
     Convert a hexadecimal color to an RGBA tuple.

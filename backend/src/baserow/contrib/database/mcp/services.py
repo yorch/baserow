@@ -16,7 +16,7 @@ from baserow.core.mcp.exceptions import MCPToolInputError
 from baserow.core.models import Workspace
 
 # ---------------------------------------------------------------------------
-# Query helpers (shared with enterprise assistant)
+# Query helpers (shared with the assistant)
 # ---------------------------------------------------------------------------
 
 

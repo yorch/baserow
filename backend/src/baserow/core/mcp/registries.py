@@ -222,7 +222,7 @@ class FunctionMCPTool(MCPTool):
     def input_schema(self) -> type[BaseModel]:
         # Built on first use rather than at registration, so an input that
         # depends on a registry has every app's types, like the widget
-        # definitions premium adds.
+        # definitions other modules add.
         return _input_model_for(
             type(self).function,
             self.type,

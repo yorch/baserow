@@ -214,9 +214,6 @@ export default {
       }
     },
     submit(deep = false) {
-      if (this.selectedFieldIsDeactivated) {
-        return
-      }
       this.touch(deep)
 
       if (this.isFormValid(deep)) {

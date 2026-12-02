@@ -15,6 +15,7 @@ from typing import (
 )
 from zipfile import ZipFile
 
+from django.conf import settings
 from django.core.files.storage import Storage
 from django.db.models import Q, QuerySet
 from django.db.transaction import Atomic
@@ -1284,6 +1285,15 @@ class PermissionManagerTypeRegistry(Registry[PermissionManagerType]):
 
     does_not_exist_exception_class = PermissionManagerTypeDoesNotExist
     already_registered_exception_class = PermissionManagerTypeAlreadyRegistered
+
+    def get_enabled_names(self) -> List[str]:
+        """
+        :return: The names listed in `settings.PERMISSION_MANAGERS`, in order, that
+            have a registered permission manager. A name whose app isn't installed is
+            skipped, so optional apps can provide managers without being required.
+        """
+
+        return [name for name in settings.PERMISSION_MANAGERS if name in self.registry]
 
 
 class InvitationLinkScopeType(Instance, abc.ABC):

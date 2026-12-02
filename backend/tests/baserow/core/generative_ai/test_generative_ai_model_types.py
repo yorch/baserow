@@ -12,6 +12,7 @@ from pydantic_ai.models.zai import ZaiModel
 from pydantic_ai.profiles.openai import OpenAIJsonSchemaTransformer
 
 from baserow.core.ai_provider.handler import AIProviderHandler
+from baserow.core.generative_ai.ai_file import AIFile
 from baserow.core.generative_ai.bedrock import create_bedrock_runtime_client
 from baserow.core.generative_ai.generative_ai_model_types import (
     AnthropicGenerativeAIModelType,
@@ -29,7 +30,6 @@ from baserow.core.generative_ai.registries import generative_ai_model_type_regis
 from baserow.core.generative_ai.xai import XAI_BASE_URL, XaiChatProvider
 from baserow.core.generative_ai.zai import ZaiChatProvider
 from baserow.test_utils.provider_errors import make_openai_stream_error, raised_from
-from baserow_premium.fields.ai_file import AIFile
 
 
 def _make_ai_file(

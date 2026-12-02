@@ -47,11 +47,7 @@ from baserow.core.generative_ai.capabilities import (
     ModelTextResponseNotSupportedError,
 )
 from baserow.core.generative_ai.generative_ai_model_types import (
-    GoogleGenerativeAIModelType,
-    GroqGenerativeAIModelType,
     MistralGenerativeAIModelType,
-    XaiGenerativeAIModelType,
-    ZaiGenerativeAIModelType,
 )
 
 
@@ -502,49 +498,6 @@ def test_text_probe_deadline_cancels_the_request_and_closes_the_model(monkeypatc
     assert events == ["cancelled", "closed"]
 
 
-def test_model_test_derives_each_feature_result_from_shared_capabilities():
-    capability_results = {
-        AI_PROVIDER_MODEL_CAPABILITY_TEXT: {
-            "status": AIProviderModel.TestStatus.SUCCESS,
-            "error": "",
-        },
-        AI_PROVIDER_MODEL_CAPABILITY_TOOLS: {
-            "status": AIProviderModel.TestStatus.FAILURE,
-            "error": "Tool calling is unavailable.",
-        },
-    }
-
-    with patch.object(
-        AIProviderHandler,
-        "_test_text_and_tools",
-        return_value=capability_results,
-    ) as test_text_and_tools:
-        result = AIProviderHandler._test_model(
-            "mistral",
-            "model",
-            settings_override={"api_key": "secret", "models": ["model"]},
-            secret_values=["secret"],
-            model_id=1,
-            feature_types=[AI_PROVIDER_FEATURE_AI_FIELDS, AI_PROVIDER_FEATURE_KUMA],
-        )
-
-    test_text_and_tools.assert_called_once()
-    assert result["status"] == AIProviderModel.TestStatus.FAILURE
-    assert result["error"] == "Tool calling is unavailable."
-    assert result["feature_results"] == [
-        {
-            "feature_type": AI_PROVIDER_FEATURE_AI_FIELDS,
-            "status": AIProviderModel.TestStatus.SUCCESS,
-            "error": "",
-        },
-        {
-            "feature_type": AI_PROVIDER_FEATURE_KUMA,
-            "status": AIProviderModel.TestStatus.FAILURE,
-            "error": "Tool calling is unavailable.",
-        },
-    ]
-
-
 def test_model_test_treats_an_unregistered_persisted_feature_as_text_only(
     monkeypatch,
 ):
@@ -573,50 +526,6 @@ def test_model_test_treats_an_unregistered_persisted_feature_as_text_only(
     assert result["feature_results"] == [
         {
             "feature_type": AI_PROVIDER_FEATURE_AI_FIELDS,
-            "status": AIProviderModel.TestStatus.SUCCESS,
-            "error": "",
-        }
-    ]
-
-
-@pytest.mark.parametrize(
-    ("provider_type", "model_identifier", "model_type_class"),
-    [
-        ("google", "gemini-2.5-flash", GoogleGenerativeAIModelType),
-        ("groq", "openai/gpt-oss-120b", GroqGenerativeAIModelType),
-        ("xai", "grok-4.3", XaiGenerativeAIModelType),
-        ("zai", "glm-5.2", ZaiGenerativeAIModelType),
-    ],
-)
-def test_database_only_provider_models_run_the_kuma_tool_compatibility_probe(
-    provider_type, model_identifier, model_type_class
-):
-    settings_override = {
-        "api_key": f"{provider_type}-key",
-        "models": [model_identifier],
-    }
-    with patch.object(
-        model_type_class,
-        "get_ai_model",
-        return_value=TestModel(call_tools="all"),
-    ) as get_ai_model:
-        result = AIProviderHandler._test_model(
-            provider_type,
-            model_identifier,
-            settings_override=settings_override,
-            secret_values=[settings_override["api_key"]],
-            model_id=1,
-            feature_types=[AI_PROVIDER_FEATURE_KUMA],
-        )
-
-    get_ai_model.assert_called_once_with(
-        model_identifier,
-        settings_override=settings_override,
-    )
-    assert result["status"] == AIProviderModel.TestStatus.SUCCESS
-    assert result["feature_results"] == [
-        {
-            "feature_type": AI_PROVIDER_FEATURE_KUMA,
             "status": AIProviderModel.TestStatus.SUCCESS,
             "error": "",
         }

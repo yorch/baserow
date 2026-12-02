@@ -368,7 +368,7 @@ def add_row_colours(
     """
     Colour the rows of a view, by a single select field or by conditions. A form view
     has no rows to colour. Adds to the colours the view already has, which list_views
-    shows. Needs a premium licence.
+    shows.
     """
 
     view = get_view(ctx, view_id)

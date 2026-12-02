@@ -55,14 +55,6 @@ const envMapping = {
     'NUXT_PUBLIC_BASEROW_UNIQUE_ROW_VALUES_SIZE_LIMIT',
   BASEROW_INTEGRATIONS_PERIODIC_MINUTE_MIN:
     'NUXT_PUBLIC_BASEROW_INTEGRATIONS_PERIODIC_MINUTE_MIN',
-  // TODO find a way to load these vars from private folders
-  BASEROW_PREMIUM_GROUPED_AGGREGATE_SERVICE_MAX_AGG_BUCKETS:
-    'NUXT_PUBLIC_BASEROW_PREMIUM_GROUPED_AGGREGATE_SERVICE_MAX_AGG_BUCKETS',
-  BASEROW_PREMIUM_GROUPED_AGGREGATE_SERVICE_MAX_SERIES:
-    'NUXT_PUBLIC_BASEROW_PREMIUM_GROUPED_AGGREGATE_SERVICE_MAX_SERIES',
-  BASEROW_PRICING_URL: 'NUXT_PUBLIC_BASEROW_PRICING_URL',
-  BASEROW_ENTERPRISE_CODE_RUNNER_DEFAULT_TYPE:
-    'NUXT_PUBLIC_BASEROW_ENTERPRISE_CODE_RUNNER_DEFAULT_TYPE',
   MEDIA_URL: 'NUXT_PUBLIC_MEDIA_URL',
   BASEROW_EXTRA_CLIENT_SCRIPT_URLS:
     'NUXT_PUBLIC_BASEROW_EXTRA_CLIENT_SCRIPT_URLS',
@@ -75,21 +67,6 @@ for (const [legacyKey, nuxtKey] of Object.entries(envMapping)) {
     process.env[nuxtKey] === undefined
   ) {
     process.env[nuxtKey] = process.env[legacyKey]
-  }
-}
-
-// Both assistant model variables are deprecated; select a Kuma model in AI
-// providers instead. Preserve backend precedence: BASEROW_ENTERPRISE_ASSISTANT_LLM_MODEL
-// before UDSPY_LM_MODEL. A direct NUXT_PUBLIC_* override remains authoritative.
-if (
-  process.env.NUXT_PUBLIC_BASEROW_ENTERPRISE_ASSISTANT_LLM_MODEL === undefined
-) {
-  const assistantModel =
-    process.env.BASEROW_ENTERPRISE_ASSISTANT_LLM_MODEL ||
-    process.env.UDSPY_LM_MODEL
-  if (assistantModel) {
-    process.env.NUXT_PUBLIC_BASEROW_ENTERPRISE_ASSISTANT_LLM_MODEL =
-      assistantModel
   }
 }
 

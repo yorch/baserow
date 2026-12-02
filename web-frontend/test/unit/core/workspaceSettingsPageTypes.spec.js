@@ -48,17 +48,21 @@ describe('IdentitiesWorkspaceSettingsPageType', () => {
 })
 
 describe('getFallbackSettingsRoute', () => {
-  const members = { to: { name: 'settings-members' }, navigable: true }
-  const lockedTeams = { to: { name: 'settings-teams' }, navigable: false }
+  const members = { to: { name: 'settings-members' } }
+  const identities = { to: { name: 'settings-identities' } }
 
   test.each([
     ['settings-members', null],
-    ['settings-teams', null],
-    ['settings-identities', members.to],
+    ['settings-identities', null],
+    ['settings-teams', members.to],
     ['settings', members.to],
   ])('route %s falls back to %o', (routeName, fallback) => {
-    expect(getFallbackSettingsRoute([lockedTeams, members], routeName)).toBe(
+    expect(getFallbackSettingsRoute([members, identities], routeName)).toBe(
       fallback
     )
+  })
+
+  test('has no fallback without pages', () => {
+    expect(getFallbackSettingsRoute([], 'settings')).toBeNull()
   })
 })

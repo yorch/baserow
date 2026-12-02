@@ -153,14 +153,6 @@ const { data, loading: fetching } = await usePageAsyncData(
         const viewType = $registry.get('view', view.type)
         result.view = view
 
-        if (viewType.isDeactivated(currentDatabase.workspace.id)) {
-          result.error = {
-            statusCode: 400,
-            message: viewType.getDeactivatedText(),
-          }
-          return result
-        }
-
         const currentFields = $store.getters['field/getAll']
         await viewType.fetch(
           { store: $store, app: nuxtApp },

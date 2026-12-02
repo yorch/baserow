@@ -18,7 +18,7 @@
           {{
             $t('agent.toolsAskFirstSummary', {
               on: group.tools.filter((tool) => picked.has(tool.name)).length,
-              total: group.tools.filter((tool) => !tool.deactivated).length,
+              total: group.tools.length,
               count: group.tools.filter((tool) => askFirst.has(tool.name))
                 .length,
             })
@@ -32,7 +32,7 @@
           <div class="agent-tool-permissions__list-head">
             <span>{{ kind.label }}</span>
             <Button
-              v-if="editable && usableIn(kind).length"
+              v-if="editable && kind.tools.length"
               type="secondary"
               size="small"
               class="agent-tool-permissions__select-all"
@@ -67,51 +67,27 @@
               </div>
             </div>
             <div class="agent-tool-permissions__columns">
-              <button
-                v-if="tool.deactivatedClickModal"
-                type="button"
-                class="agent-tool-permissions__locked agent-tool-permissions__locked--button"
-                :aria-label="$t('agent.toolLocked', { name: tool.label })"
-                @click="deactivatedModals[tool.name].show()"
+              <Checkbox
+                v-tooltip="requiredByText(tool.name)"
+                class="agent-tool-permissions__allow"
+                :model-value="picked.has(tool.name)"
+                :disabled="!editable || requiring.has(tool.name)"
+                @update:model-value="allow(tool.name, $event)"
+                >{{ tool.label
+                }}<template v-if="requiring.has(tool.name)"
+                  >, {{ requiredByText(tool.name) }}</template
+                ></Checkbox
               >
-                <i class="iconoir-lock" aria-hidden="true"></i>
-              </button>
-              <i
-                v-else-if="tool.deactivated"
-                class="agent-tool-permissions__locked iconoir-lock"
-                role="img"
-                :aria-label="$t('agent.toolLocked', { name: tool.label })"
-              ></i>
-              <template v-else>
-                <Checkbox
-                  v-tooltip="requiredByText(tool.name)"
-                  class="agent-tool-permissions__allow"
-                  :model-value="picked.has(tool.name)"
-                  :disabled="!editable || requiring.has(tool.name)"
-                  @update:model-value="allow(tool.name, $event)"
-                  >{{ tool.label
-                  }}<template v-if="requiring.has(tool.name)"
-                    >, {{ requiredByText(tool.name) }}</template
-                  ></Checkbox
-                >
-                <Checkbox
-                  class="agent-tool-permissions__ask-first"
-                  :model-value="askFirst.has(tool.name)"
-                  :disabled="!editable || !picked.has(tool.name)"
-                  @update:model-value="setAskFirst(tool.name, $event)"
-                  >{{
-                    $t('agent.toolAskFirstLabel', { name: tool.label })
-                  }}</Checkbox
-                >
-              </template>
+              <Checkbox
+                class="agent-tool-permissions__ask-first"
+                :model-value="askFirst.has(tool.name)"
+                :disabled="!editable || !picked.has(tool.name)"
+                @update:model-value="setAskFirst(tool.name, $event)"
+                >{{
+                  $t('agent.toolAskFirstLabel', { name: tool.label })
+                }}</Checkbox
+              >
             </div>
-            <component
-              :is="tool.deactivatedClickModal[0]"
-              v-if="tool.deactivatedClickModal"
-              :ref="(modal) => (deactivatedModals[tool.name] = modal)"
-              :workspace="workspace"
-              v-bind="tool.deactivatedClickModal[1]"
-            />
           </div>
         </div>
       </div>
@@ -151,8 +127,6 @@ const props = defineProps({
   askFirstTools: { type: Array, required: true },
   agentName: { type: String, required: true },
   editable: { type: Boolean, required: true },
-  /** The Agent's workspace, for the modal of a tool it can't use. */
-  workspace: { type: Object, default: null },
 })
 const emit = defineEmits(['save'])
 const { t } = useI18n()
@@ -161,7 +135,6 @@ const { $registry } = useNuxtApp()
 const modal = ref(null)
 const picked = ref(new Set())
 const askFirst = ref(new Set())
-const deactivatedModals = {}
 const groups = computed(() =>
   groupAgentTools(props.availableTools, $registry, t)
 )
@@ -181,9 +154,8 @@ function withRequired(names) {
   return new Set([...names, ...requiredAgentTools(props.availableTools, names)])
 }
 
-const usableIn = (kind) => kind.tools.filter((tool) => !tool.deactivated)
 const allAllowed = (kind) =>
-  usableIn(kind).every((tool) => picked.value.has(tool.name))
+  kind.tools.every((tool) => picked.value.has(tool.name))
 
 function kindsOf(group) {
   return [
@@ -218,7 +190,7 @@ function allow(name, allowed) {
 
 function allowAll(kind, allowed) {
   if (!props.editable) return
-  const names = usableIn(kind).map((tool) => tool.name)
+  const names = kind.tools.map((tool) => tool.name)
   pick(
     allowed
       ? [...picked.value, ...names]

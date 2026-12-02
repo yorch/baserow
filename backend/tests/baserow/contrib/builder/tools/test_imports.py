@@ -8,7 +8,7 @@ SHARED_FOLDERS = (
     "contrib/builder/mcp",
     "core/tools",
 )
-FORBIDDEN = ("pydantic_ai", "baserow_premium", "baserow_enterprise")
+FORBIDDEN = ("pydantic_ai",)
 
 
 def _forbidden_imports(root: Path, path: Path) -> list[str]:
@@ -20,7 +20,7 @@ def _forbidden_imports(root: Path, path: Path) -> list[str]:
         elif isinstance(node, ast.ImportFrom):
             base = package[: len(package) - (node.level - 1)] if node.level else []
             module = ".".join([*base, *([node.module] if node.module else [])])
-            # ``from baserow_enterprise import assistant`` imports a submodule.
+            # ``from pydantic_ai import models`` imports a submodule.
             modules = [module, *(f"{module}.{alias.name}" for alias in node.names)]
         else:
             continue
@@ -32,7 +32,7 @@ def _forbidden_imports(root: Path, path: Path) -> list[str]:
     return found
 
 
-def test_shared_builder_code_imports_no_model_and_no_paid_edition():
+def test_shared_builder_code_imports_no_model():
     root = Path(baserow.__file__).parent
     assert sorted((root / "contrib/builder/tools").rglob("*.py"))
 
