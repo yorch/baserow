@@ -53,9 +53,13 @@ else:
     BASEROW_PLUGIN_FOLDERS = []
 
 BASEROW_BACKEND_PLUGIN_NAMES = [d.name for d in BASEROW_PLUGIN_FOLDERS]
-# Everything is MIT and always enabled; first-party feature apps are listed directly
-# in INSTALLED_APPS below. This list stays for out-of-tree built-in plugins.
-BASEROW_BUILT_IN_PLUGINS = []
+# Everything is MIT and always enabled. First-party feature apps that ship a
+# `config.settings.settings.setup()` hook are listed here (the hook is run below and the
+# app is added to INSTALLED_APPS); apps without settings are listed in INSTALLED_APPS.
+BASEROW_BUILT_IN_PLUGINS = [
+    "baserow.contrib.view_features",
+    "baserow.contrib.dashboard_charts",
+]
 
 # SECURITY WARNING: keep the secret key used in production secret!
 if "SECRET_KEY" in os.environ:
@@ -125,7 +129,6 @@ INSTALLED_APPS = [
     "baserow.contrib.export_types",
     "baserow.contrib.row_comments",
     "baserow.contrib.ai_field",
-    "baserow.contrib.view_features",
     *BASEROW_BUILT_IN_PLUGINS,
 ]
 

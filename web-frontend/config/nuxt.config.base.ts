@@ -21,6 +21,7 @@ const baserowModules = [
   `./modules/core/module.js`,
   `./modules/export_types/module.js`,
   `./modules/ai_field/module.js`,
+  `./modules/dashboard_charts/module.js`,
   `./modules/database/module.js`,
   `./modules/row_comments/module.js`,
   `./modules/view_features/module.js`,
