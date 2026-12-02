@@ -56,7 +56,7 @@ def _serialize_webhook(webhook: TableWebhook) -> dict[str, Any]:
         "use_user_field_names": webhook.use_user_field_names,
         "include_all_events": webhook.include_all_events,
         "events": [event.event_type for event in events],
-        "header_names": sorted((webhook.headers or {}).keys()),
+        "header_names": sorted(h.name for h in webhook.headers.all()),
         "failed_triggers": webhook.failed_triggers,
         "created_on": webhook.created_on,
     }
@@ -90,7 +90,9 @@ def list_webhooks(ctx: ToolContext, table_id: TableId) -> list[dict[str, Any]]:
 
     table = get_table(ctx, table_id, ReadWebhookOperationType.type)
     webhooks = WebhookHandler().get_all_table_webhooks(ctx.user, table)
-    return plain([_serialize_webhook(w) for w in webhooks.prefetch_related("events")])
+    return plain(
+        [_serialize_webhook(w) for w in webhooks.prefetch_related("events", "headers")]
+    )
 
 
 @tool_execution
