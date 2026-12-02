@@ -47,7 +47,9 @@ class FieldRuleCollector:
         self.starting_rows_ids.update([r.id for r in rows])
 
     def is_starting_row_processed(self, row: "GeneratedTableModel"):
-        return row.id in self.starting_rows_processed_ids
+        # An unsaved row (id None) is not a processed starting row, it must still be
+        # validated.
+        return row.id is not None and row.id in self.starting_rows_processed_ids
 
     def add_changes(self, changes: "list[RowRuleChanges]"):
         for change in changes:

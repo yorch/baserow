@@ -186,3 +186,47 @@ Historical context and design decisions for this fork. Keep this updated.
   use it, every other member is denied; personal views are ordered among themselves only.
 - Dashboard logo endpoint classes are `DashboardLogoView` & co; the `/premium/` path, the error code and the env var names stay.
   The iCal PRODID is `-//Baserow//Calendar//EN`.
+
+### semantic_search (2026-12-02)
+
+- Backend app `baserow.contrib.semantic_search` (in `BASEROW_BUILT_IN_PLUGINS`) and Nuxt module
+  `web-frontend/modules/semantic_search` (last in `baserowModules`, because it registers into `node` of automation).
+- Vectors live in one table per workspace (`database_semantic_search_workspace_<id>_data`, `vector(768)`, HNSW cosine);
+  the table is created lazily by the first indexing and dropped with the workspace. Search is hybrid: 0.75 * similarity +
+  0.25 * normalized `ts_rank`; exact comparison when the queryset has at most 2000 rows, HNSW otherwise.
+- The updater (`search_data_updater_registry`, type `semantic_search`) keeps a nullable `row_id` for full-field updates, which
+  a unique constraint can't dedupe, so `_queue_full_field_updates` reuses the queued row. Marks for deleted vectors are rows
+  with `deletion_workspace_id`, written on commit and hidden from the default manager.
+- `field.semantic_search` is read through `SemanticSearchHandler.get_setting`: models with their own `__getattr__` (AI field)
+  raise a plain `AttributeError` for a missing reverse relation. Use `refresh_setting` after changing another field.
+- The extension adds `semantic_search_enabled` and `semantic_search_status` to every serialized field, so core tests with
+  exact field dicts need those keys. Existing failures unrelated to it: AI field serializer `error`, grouped aggregate
+  service type missing in `test_local_baserow_service_type_dispatch_types`.
+- The vector SQL (`vector_table.py`, `search.py`) is only covered by `test_vector_search.py`, which is skipped when pgvector
+  isn't installed; the updater is tested with the in-memory `fake_vectors` fixture.
+
+## builder_extras (code runner, builder elements, custom code, rows-enter-view webhook, XLS reader)
+
+- App `baserow.contrib.builder_extras` (registered in `BASEROW_BUILT_IN_PLUGINS`) and Nuxt module `web-frontend/modules/builder_extras`.
+- The code runner, `code` service/action/node are only registered when `BASEROW_ENTERPRISE_CODE_RUNNER_DEFAULT_TYPE` is non-empty
+  (default `wasmtime_quickjs`; `none`/`off`/`disabled` turns them off). Empty env values fall back to the defaults.
+- Preview custom-code endpoints live under `/api/builder/preview/<id>/custom-code/` through the core extension list
+  `EXTRA_PREVIEW_URLPATTERNS`, because the preview cookie is path scoped. Public ones are `/api/builder_extras/builder/<id>/{css,js,html}/public/`.
+- Frontend custom code uses the core plugin hooks `getBuilderApplicationHeaderAddition` (css/js/scripts) and `hasBuilderAuthorCode`; the
+  head HTML is fetched in the `builder:render` server hook and added with `useHead` (kept in the payload for the client).
+- File input: client size check is `size > max_filesize` (same as the backend). New files go to the multipart `files` map under a fresh uuid.
+- vue-i18n treats `{` `}` in messages as placeholders: never put code samples with braces in `en.json`.
+- auth_form is owned by the sso agent and is not part of this app.
+
+### sso: instance SSO and application user sources (2026-12-02)
+
+- App `baserow.contrib.sso` (label `sso`) and Nuxt module `web-frontend/modules/sso`. Provides the SAML/OAuth2 (Google, GitHub, Facebook, GitLab, generic)/OIDC auth providers, the admin auth-provider API and page, the `local_baserow` user source type and the `local_baserow_password`/`saml`/`openid_connect` app auth providers.
+- SAML issuer matching is strict `entityID` equality. The redirect URL port must match in `get_valid_frontend_url`. The app SAML domain is optional and unique per user source. The SSRF check reuses advocate (`BASEROW_SSO_ALLOW_PRIVATE_ADDRESS` relaxes it). SAML tests need `xmlsec1` and are skipped without it.
+- The application-user-limit/seat system is intentionally not implemented. The builder `auth_form` element and the `setup_user_source` MCP tool are deferred: the visitor login components exist but are not wired to an element yet.
+- Frontend forms: Vue `extends` does not inherit `setup()`, so GitLab/OIDC forms repeat `useVuelidate`. Forms await `v$.$validate()` on submit; in tests set values through `v$.values.<field>.$model` (direct `values` mutation is not seen by Vuelidate).
+
+### workspace_automation and date_dependency (2026-12-02)
+
+- App `baserow.contrib.workspace_automation` (in `BASEROW_BUILT_IN_PLUGINS`) and Nuxt module `modules/workspace_automation`: automatic snapshot schedules (API `/api/automatic-snapshots/`, hooks via `getSnapshotModalComponents` and `getWorkspaceSnapshotSettingsComponents`) and the admin data scanner (API `/api/admin/data-scanner/`, admin type `data-scanner`). Env var names keep the `ENTERPRISE` prefix. The four snapshot operations are admin-only (appended in `ready()`).
+- Scanner regex matching runs in the database; the tsquery prefilter is only used for whole-word patterns, and `_` counts as a word character. A `list_table` scan excludes its own source table.
+- App `baserow.contrib.date_dependency` (in `INSTALLED_APPS`) and module `modules/date_dependency`: field rule type `date_dependency`, only end-to-start connections in calendar days (advanced settings are not exposed). Rescheduling uses a recursive CTE for the edges plus a Python DFS; neighbours' `field_rules_are_valid` is only refreshed on their own edits or a full recalculation. Core field rule handlers now call `collector.add_starting_rows` on row updates.

@@ -20,18 +20,23 @@ import pkg from '../package.json'
 const baserowModules = [
   `./modules/core/module.js`,
   `./modules/data_sync_types/module.js`,
+  `./modules/sso/module.js`,
   `./modules/export_types/module.js`,
   `./modules/ai_field/module.js`,
   `./modules/dashboard_charts/module.js`,
+  `./modules/builder_extras/module.js`,
   `./modules/database/module.js`,
   `./modules/row_comments/module.js`,
   `./modules/view_features/module.js`,
   `./modules/extra_views/module.js`,
+  `./modules/date_dependency/module.js`,
+  `./modules/workspace_automation/module.js`,
   `./modules/dashboard/module.js`,
   `./modules/agent/module.js`,
   `./modules/builder/module.js`,
   `./modules/automation/module.js`,
   `./modules/integrations/module.js`,
+  `./modules/semantic_search/module.js`,
 ]
 
 function baserowModuleConfig() {

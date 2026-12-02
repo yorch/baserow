@@ -1,0 +1,65 @@
+.file-input-element {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px 16px;
+  border: 1px dashed $palette-neutral-400;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: center;
+
+  &:hover,
+  &:focus-visible,
+  &.file-input-element--dragging {
+    border-color: $palette-neutral-700;
+    background-color: $palette-neutral-50;
+  }
+}
+
+.file-input-element__input {
+  display: none;
+}
+
+.file-input-element__icon {
+  font-size: 24px;
+}
+
+.file-input-element__help {
+  font-size: 13px;
+}
+
+.file-input-element__files {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.file-input-element__file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.file-input-element__preview {
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.file-input-element__name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-input-element__remove {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+}
