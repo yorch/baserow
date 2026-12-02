@@ -1,10 +1,4 @@
 import { expect, test } from "../../baserowTest";
-import {
-  createLicense,
-  deleteLicense,
-  ENTERPRISE_LICENSE,
-  License,
-} from "../../../fixtures/licence";
 import { createBuilder } from "../../../fixtures/builder/builder";
 import { createBuilderPage } from "../../../fixtures/builder/builderPage";
 import {
@@ -70,18 +64,15 @@ const EXPECTED = {
 };
 
 test.describe("Builder element visibility on published pages", () => {
-  let license: License;
 
   test.beforeEach(async () => {
     // Local Baserow user sources require an Enterprise license.
-    license = await createLicense(ENTERPRISE_LICENSE);
   });
 
   test.afterEach(async () => {
-    await deleteLicense(license);
   });
 
-  test("visitors only see elements matching their visibility permissions @enterprise", async ({
+  test("visitors only see elements matching their visibility permissions", async ({
     page,
     workspacePage,
   }) => {

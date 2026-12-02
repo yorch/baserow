@@ -74,7 +74,6 @@ Otherwise, you can manually install:
 1. Python
 1. Volar
 1. Eslint
-1. Gitlab Workflow
 1. Gitlens
 1. Vitest
 1. SCSS Formatter

@@ -3,11 +3,6 @@ import { getClient } from "../../../client";
 import { createBuilderElement } from "../../../fixtures/builder/builderElement";
 import { createBuilderPage } from "../../../fixtures/builder/builderPage";
 import { publishBuilder } from "../../../fixtures/builder/domain";
-import {
-  createLicense,
-  deleteLicense,
-  ENTERPRISE_LICENSE,
-} from "../../../fixtures/licence";
 import { baserowConfig } from "../../../playwright.config";
 import { createDatabase } from "../../../fixtures/database/database";
 
@@ -43,7 +38,7 @@ const script = `
 `;
 
 for (const mode of ["preview", "published"]) {
-  test(`HTML widgets initialize across ${mode} navigation @enterprise`, async ({
+  test(`HTML widgets initialize across ${mode} navigation`, async ({
     page,
     context,
     builderPagePage,
@@ -51,7 +46,6 @@ for (const mode of ["preview", "published"]) {
   }, testInfo) => {
     test.setTimeout(90000);
     page.setDefaultTimeout(10000);
-    const license = await createLicense(ENTERPRISE_LICENSE);
     try {
       const { builder, builderPage } = builderPagePage;
       const other = await createBuilderPage("Other", "/other", builder);
@@ -200,18 +194,16 @@ for (const mode of ["preview", "published"]) {
         await visitor.evaluate(() => Reflect.get(window, "loaderRuns"))
       ).toBe(initialLoads);
     } finally {
-      await deleteLicense(license);
     }
   });
 }
 
-test("repeated HTML is sandboxed throughout the editor @enterprise", async ({
+test("repeated HTML is sandboxed throughout the editor", async ({
   page,
   context,
   builderPagePage,
   workspacePage,
 }) => {
-  const license = await createLicense(ENTERPRISE_LICENSE);
   try {
     const { builder, builderPage } = builderPagePage;
     const { user, workspace } = workspacePage;
@@ -263,16 +255,14 @@ test("repeated HTML is sandboxed throughout the editor @enterprise", async ({
     await expect(page.locator("#widget")).toHaveCount(0);
     await expect.poll(() => requests).toBeGreaterThanOrEqual(2);
   } finally {
-    await deleteLicense(license);
   }
 });
 
-test("editor HTML isolates styles, blocks nested scripts and adapts its height @enterprise", async ({
+test("editor HTML isolates styles, blocks nested scripts and adapts its height", async ({
   page,
   context,
   builderPagePage,
 }) => {
-  const license = await createLicense(ENTERPRISE_LICENSE);
   try {
     await context.route("**/html-editor-child.html", (route) =>
       route.fulfill({
@@ -328,19 +318,17 @@ test("editor HTML isolates styles, blocks nested scripts and adapts its height @
     await field.fill('<div style="height:900px">Tall HTML</div>');
     await expect.poll(() => frame.evaluate((el) => el.clientHeight)).toBe(600);
   } finally {
-    await deleteLicense(license);
   }
 });
 
 for (const mode of ["preview", "published"]) {
-  test(`HTML formulas react to form data in ${mode} @enterprise`, async ({
+  test(`HTML formulas react to form data in ${mode}`, async ({
     page,
     context,
     builderPagePage,
     workspacePage,
   }) => {
     test.setTimeout(90000);
-    const license = await createLicense(ENTERPRISE_LICENSE);
     try {
       const { builder, builderPage } = builderPagePage;
       const input = await createBuilderElement(builderPage, "input_text", {
@@ -384,18 +372,16 @@ for (const mode of ["preview", "published"]) {
       await visitor.getByRole("textbox").fill("Bob");
       await expect(greeting).toHaveText("Hello Bob");
     } finally {
-      await deleteLicense(license);
     }
   });
 }
 
-test("Restricted HTML preserves native interactions and bounded height @enterprise", async ({
+test("Restricted HTML preserves native interactions and bounded height", async ({
   context,
   builderPagePage,
   workspacePage,
 }) => {
   test.skip(!previewIsRestricted, "Requires Preview on a frontend hostname");
-  const license = await createLicense(ENTERPRISE_LICENSE);
   try {
     const { builder, builderPage } = builderPagePage;
     await createBuilderElement(builderPage, "html", {
@@ -453,6 +439,5 @@ test("Restricted HTML preserves native interactions and bounded height @enterpri
     });
     await expect.poll(() => frame.evaluate((el) => el.clientHeight)).toBe(72);
   } finally {
-    await deleteLicense(license);
   }
 });

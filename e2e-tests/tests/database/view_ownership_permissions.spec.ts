@@ -4,7 +4,7 @@
  * Verifies that the "To personal" / "To collaborative" context menu item
  * is shown or hidden based on the user's role and the view's ownership type.
  *
- * Requires enterprise license (for RBAC roles: Editor, Builder, Viewer).
+ * Uses the RBAC roles: Editor, Builder, Viewer.
  */
 
 import type { Page } from "@playwright/test";
@@ -13,12 +13,6 @@ import { GridPage } from "../../pages/database/gridPage";
 import { setupGrid } from "../../fixtures/database/gridSetup";
 import type { GridSetupResult } from "../../fixtures/database/gridSetup";
 import { createUser, deleteUser, User } from "../../fixtures/user";
-import {
-  createLicense,
-  deleteLicense,
-  ENTERPRISE_LICENSE,
-  License,
-} from "../../fixtures/licence";
 import { addWorkspaceMember } from "../../fixtures/workspaceMember";
 import { getClient } from "../../client";
 import { View } from "../../fixtures/database/view";
@@ -65,14 +59,12 @@ function ownershipToggleLocator(
 }
 
 test.describe("View ownership type toggle permissions", () => {
-  let license: License;
   let g: GridSetupResult;
   let editor: User;
   let builder: User;
   let viewer: User;
 
   test.beforeAll(async () => {
-    license = await createLicense(ENTERPRISE_LICENSE);
 
     g = await setupGrid({
       dbName: "ViewOwnershipDb",
@@ -91,7 +83,6 @@ test.describe("View ownership type toggle permissions", () => {
   });
 
   test.afterAll(async () => {
-    await deleteLicense(license);
     await deleteUser(editor);
     await deleteUser(builder);
     await deleteUser(viewer);

@@ -9,12 +9,6 @@ import {
 } from "../../fixtures/database/gridSetup";
 import { createField, getFieldsForTable } from "../../fixtures/database/field";
 import { listRows } from "../../fixtures/database/rows";
-import {
-  createLicense,
-  deleteLicense,
-  ENTERPRISE_LICENSE,
-  License,
-} from "../../fixtures/licence";
 import { getClient } from "../../client";
 
 const RICH_NOTES = "Rich notes";
@@ -37,7 +31,6 @@ const IMAGE_ELEMENTS = "img, .rich-text-image-placeholder";
 
 type WorkspaceMember = { email: string; user_id: number };
 
-let license: License | undefined;
 let g: GridSetupResult;
 let memberId: number;
 
@@ -131,7 +124,6 @@ test.describe("AI field rich text", () => {
   );
 
   test.beforeAll(async () => {
-    license = await createLicense(ENTERPRISE_LICENSE);
     g = await setupGrid({
       dbName: "AI rich text DB",
       tableName: "AI rich text",
@@ -175,9 +167,6 @@ test.describe("AI field rich text", () => {
 
   test.afterAll(async () => {
     // Skipped groups still run afterAll, without beforeAll having created it.
-    if (license) {
-      await deleteLicense(license);
-    }
   });
 
   test("a rich AI cell renders markdown but keeps mentions literal", async ({
