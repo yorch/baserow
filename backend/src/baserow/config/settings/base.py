@@ -66,6 +66,7 @@ BASEROW_BUILT_IN_PLUGINS = [
     "baserow.contrib.workspace_automation",
     "baserow.contrib.rbac",
     "baserow.contrib.access_security",
+    "baserow.contrib.agents",
 ]
 
 # SECURITY WARNING: keep the secret key used in production secret!

@@ -10,6 +10,7 @@ global-exclude *.py[cod]
 exclude .gitignore
 
 recursive-include src/ *.py
+recursive-include src/baserow/contrib/agents/assets *.js
 recursive-include templates/ *
 recursive-include flake8_plugins/
 include tests/
