@@ -93,6 +93,8 @@ def build_expected_rows(context, blank_row, row):
         "autonumber": 1,
         "password": "",
         "form_view_edit_row": get_form_view_edit_row_url(context, blank_row),
+        "ai": "",
+        "ai_choice": "",
         **common,
     }
     url = "http://localhost:8000/media/user_files"
@@ -165,6 +167,8 @@ def build_expected_rows(context, blank_row, row):
         "autonumber": 2,
         "password": True,
         "form_view_edit_row": get_form_view_edit_row_url(context, row),
+        "ai": "I'm an AI.",
+        "ai_choice": "Object",
         **common,
     }
     return blank, filled

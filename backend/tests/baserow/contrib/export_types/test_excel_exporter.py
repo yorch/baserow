@@ -130,6 +130,8 @@ def test_excel_export_of_every_field_type(data_fixture, run_export):
             get_form_view_edit_row_url(context, row),
         ),
         "button": ("", ""),
+        "ai": ("", "I'm an AI."),
+        "ai_choice": ("", "Object"),
     }
     assert list(header) == list(expected.keys())
     for name, (blank_value, value) in expected.items():
