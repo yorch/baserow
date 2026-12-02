@@ -1,0 +1,121 @@
+.calendar-view {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background-color: $palette-neutral-0;
+}
+
+.calendar-view__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 420px;
+  padding: 40px;
+  margin: 0 auto;
+  gap: 16px;
+}
+
+.calendar-month {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.calendar-month__weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-bottom: 1px solid $palette-neutral-300;
+}
+
+.calendar-month__weekday {
+  padding: 8px;
+  font-weight: 600;
+  color: $palette-neutral-1000;
+}
+
+.calendar-month__grid {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-rows: minmax(120px, 1fr);
+}
+
+.calendar-month-day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  border-right: 1px solid $palette-neutral-300;
+  border-bottom: 1px solid $palette-neutral-300;
+  gap: 4px;
+}
+
+.calendar-month-day--outside {
+  background-color: $palette-neutral-100;
+  color: $palette-neutral-700;
+}
+
+.calendar-month-day__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.calendar-month-day__number {
+  min-width: 22px;
+  padding: 2px;
+  text-align: center;
+}
+
+.calendar-month-day--today .calendar-month-day__number {
+  color: $palette-neutral-0;
+  background-color: $palette-blue-500;
+  border-radius: 50%;
+}
+
+.calendar-month-day__create {
+  display: none;
+  color: $palette-neutral-1000;
+}
+
+.calendar-month-day:hover .calendar-month-day__create {
+  display: block;
+}
+
+.calendar-month-day__cards {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.calendar-month-day__more {
+  color: $palette-neutral-1000;
+  font-size: 12px;
+}
+
+.calendar-card {
+  cursor: pointer;
+}
+
+.calendar-card--dimmed {
+  opacity: 0.35;
+}
+
+.calendar-month-day-expanded {
+  width: 300px;
+  padding: 12px;
+}
+
+.calendar-month-day-expanded__title {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.calendar-month-day-expanded__cards {
+  display: flex;
+  flex-direction: column;
+  max-height: 360px;
+  overflow-y: auto;
+  gap: 8px;
+}

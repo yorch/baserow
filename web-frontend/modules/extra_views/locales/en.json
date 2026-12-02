@@ -1,0 +1,97 @@
+{
+  "extraViews": {
+    "kanban": "Kanban",
+    "calendar": "Calendar",
+    "timeline": "Timeline"
+  },
+  "kanbanView": {
+    "addStack": "Add stack"
+  },
+  "kanbanViewStack": {
+    "uncategorized": "Uncategorized",
+    "tryAgain": "Try again"
+  },
+  "kanbanViewHeader": {
+    "stackBy": "Stack by",
+    "stackedBy": "Stacked by {fieldName}",
+    "customizeCards": "Customize cards"
+  },
+  "kanbanViewStakedBy": {
+    "title": "Group field",
+    "chooseField": "Which single select field should the cards be stacked by?"
+  },
+  "kanbanViewOptionForm": {
+    "selectOption": "Select option"
+  },
+  "kanbanViewStackContext": {
+    "createCard": "Create card",
+    "editStack": "Edit stack",
+    "deleteStack": "Delete stack",
+    "delete": "Delete {name}",
+    "deleteDescription": "Are you sure that you want to delete stack {name}? Deleting the stack results in deleting the select option of the single select field, which might result into data loss because row values are going to be set to empty."
+  },
+  "calendarViewType": {
+    "sharedViewText": "Allow anyone to see the data in this view or sync events to your external calendar.",
+    "sharedViewEnableSyncToExternalCalendar": "Sync to an external calendar",
+    "sharedViewDisableSyncToExternalCalendar": "Disable external sync",
+    "sharedViewDescription": "Paste this link into your calendar application",
+    "sharedViewTitle": "Sync to an external calendar"
+  },
+  "calendarViewHeader": {
+    "displayBy": "Display by",
+    "displayedBy": "Displayed by “{fieldName}” field",
+    "labels": "Labels"
+  },
+  "calendarMonthDay": {
+    "hiddenRowsCount": "0 | 1 more... | {hiddenRowsCount} more..."
+  },
+  "calendarMonthDayExpanded": {
+    "tryAgain": "try again"
+  },
+  "calendarView": {
+    "today": "Today"
+  },
+  "dateFieldSelectForm": {
+    "dateField": "Which field would you like to use for this view?",
+    "noCompatibleDateFields": "There are no date fields in this table, please create one first."
+  },
+  "selectDateFieldModal": {
+    "chooseDateField": "Choose date field",
+    "save": "Save"
+  },
+  "selectDateFieldContext": {
+    "save": "Save"
+  },
+  "timelineViewHeader": {
+    "dateSettings": "Date settings",
+    "labels": "Labels"
+  },
+  "timelineDateSettingsForm": {
+    "startDateField": "Start date",
+    "endDateField": "End date",
+    "noCompatibleDateFields": "Date fields are missing in the table. Please create a start and end date field in the table first.",
+    "incompatibleFieldsErrorTitle": "Incompatible fields",
+    "incompatibleFieldsErrorMessage": "Fields are not compatible. Please choose two valid date fields in the table that use the same settings for 'include time' and use the same timezone for all collaborators.",
+    "forceTimezone": "{timezone}",
+    "includeTime": "date and time",
+    "dateOnly": "date only",
+    "save": "Save"
+  },
+  "timelineTimescaleContext": {
+    "hour": "Hour",
+    "day": "Day",
+    "week": "Week",
+    "month": "Month",
+    "quarter": "Quarter",
+    "year": "Year",
+    "disabledTooltip": "This option is available only for date fields with `include time` enabled."
+  },
+  "initTimelineViewSettings": {
+    "settings": "Date settings"
+  },
+  "timelineGridRow": {
+    "days": "0 | 1 day | {count} days",
+    "goToStart": "Go to start",
+    "goToEnd": "Go to end"
+  }
+}
