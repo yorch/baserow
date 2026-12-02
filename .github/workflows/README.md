@@ -12,17 +12,18 @@ path.
 
 ## `ci.yml` - CI Pipeline
 
-Runs on pushes to `develop` and `master`, on pull requests and on manual dispatch.
+Runs on pushes to `main`, `develop` and `master`, on pull requests and on manual
+dispatch.
 
 - Builds the backend and web-frontend CI images, then runs linting, backend, frontend,
   Zapier, MJML, helm and end-to-end tests (jobs are skipped by path filtering when
   unrelated to the change). `CI Status` is the single required status check.
 - Pull requests from forks never push to GHCR; their CI images are passed between jobs
   as workflow artifacts.
-- On pushes to `develop`/`master` (and manual dispatch), once tests pass, it builds the
-  production images and pushes them as `<image>:ci-tested-<commit sha>`.
-- On pushes to `develop` it additionally tags the tested images as
-  `<image>:develop-latest`.
+- On pushes to `main`/`develop`/`master` (and manual dispatch), once tests pass, it
+  builds the production images and pushes them as `<image>:ci-tested-<commit sha>`.
+- On pushes to `main` or `develop` it additionally tags the tested images as
+  `<image>:develop-latest`, the rolling tag the deploy compose files pull.
 
 Optional (non blocking) checks can be configured with the `OPTIONAL_CHECKS` repository
 variable (comma separated job names).
@@ -30,8 +31,9 @@ variable (comma separated job names).
 ## `publish-embeddings-image.yml` - Publish Embeddings Image
 
 Builds `embeddings/Dockerfile` and pushes `embeddings:<version>` and `embeddings:latest` to
-GHCR on pushes to `develop`/`master` that touch `embeddings/`, or manually. The version in
-the workflow must match `baserow-embeddings.image.tag` in the Helm chart values.
+GHCR on pushes to `main`/`develop`/`master` that touch `embeddings/`, or manually. The
+version in the workflow must match `baserow-embeddings.image.tag` in the Helm chart
+values.
 
 ## `publish-release-images.yml` - Publish Release Images
 

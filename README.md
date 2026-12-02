@@ -103,8 +103,9 @@ variables.
 GitHub Actions builds, tests and publishes the images to
 `ghcr.io/yorch/baserow/<image>` using only the built-in `GITHUB_TOKEN`:
 
-- Pushes to `develop` publish `<image>:develop-latest` once all tests pass, and every
-  tested commit on `develop` or `master` is available as `<image>:ci-tested-<sha>`.
+- Pushes to `main`, `develop` or `master` build the production images once all tests
+  pass and publish them as `<image>:ci-tested-<sha>`; pushes to `main` or `develop`
+  additionally tag them `<image>:develop-latest`.
 - Pushing a git tag such as `3.0.1` publishes multi-arch (amd64 and arm64) images tagged
   `3.0.1`, `3.0` and `latest` (pre-releases such as `3.0.1-rc1` only get their own tag).
 - Pull requests from forks never push images.

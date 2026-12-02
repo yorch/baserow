@@ -26,8 +26,8 @@ path.
 | Event                                | What happens                                                                                                                                                          |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Pull request                         | `ci.yml` builds the CI images and runs the lint and test jobs the changed paths need. Pull requests from forks never push to GHCR, images travel as artifacts.        |
-| Push to `develop` or `master`        | The same, followed by the production images pushed as `<image>:ci-tested-<commit sha>`.                                                                               |
-| Push to `develop`                    | The tested images are also tagged `<image>:develop-latest`.                                                                                                           |
+| Push to `develop`, `master`, `main`  | The same, followed by the production images pushed as `<image>:ci-tested-<commit sha>`.                                                                               |
+| Push to `develop` or `main`          | The tested images are also tagged `<image>:develop-latest`.                                                                                                           |
 | Git tag pushed (for example `3.0.1`) | `publish-release-images.yml` checks that `ci-tested-<sha>` exists for the tagged commit, builds the arm64 variants and publishes multi-arch release tags (see below). |
 | Nightly                              | `daily-backend-tests.yml` runs the whole backend suite, including tests marked as once per day.                                                                       |
 
