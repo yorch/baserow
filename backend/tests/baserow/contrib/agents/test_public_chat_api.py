@@ -359,9 +359,23 @@ def test_a_trashed_channel_is_not_found(visitor, public_chat):
 
 
 @pytest.mark.django_db
-def test_unknown_slug_and_widget_slug_are_not_found(visitor, widget):
+def test_unknown_slug_is_not_found(visitor):
     assert visitor.get(url("info", "does-not-exist")).status_code == 404
-    # A widget's slug is not a public chat.
+
+
+@pytest.mark.django_db
+def test_the_widget_iframe_can_chat_through_the_widget_slug(visitor, widget):
+    # The widget's iframe is the public chat page opened with the widget's slug.
+    assert visitor.get(url("info", widget.slug)).status_code == 200
+    started = start(visitor, widget)
+    assert started.status_code == 200
+    reload = visitor.get(
+        url("conversation", widget.slug), **bearer(started.json()["token"])
+    )
+    assert reload.status_code == 200
+
+    widget.enabled = False
+    widget.save()
     assert visitor.get(url("info", widget.slug)).status_code == 404
 
 
