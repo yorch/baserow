@@ -47,6 +47,26 @@ class WorkflowActionFixture:
             CoreHTTPRequestWorkflowAction, **kwargs
         )
 
+    def create_core_code_workflow_action(self, **kwargs):
+        from baserow.contrib.builder_extras.models import CoreCodeWorkflowAction
+
+        if "service" not in kwargs:
+            kwargs["service"] = self.create_core_code_service()
+        return self.create_builder_workflow_service_action(
+            CoreCodeWorkflowAction, **kwargs
+        )
+
+    def create_core_xls_file_reader_workflow_action(self, **kwargs):
+        from baserow.contrib.builder_extras.models import (
+            CoreXLSFileReaderWorkflowAction,
+        )
+
+        if "service" not in kwargs:
+            kwargs["service"] = self.create_core_xls_file_reader_service()
+        return self.create_builder_workflow_service_action(
+            CoreXLSFileReaderWorkflowAction, **kwargs
+        )
+
     def create_core_csv_file_reader_workflow_action(self, **kwargs):
         if "service" not in kwargs:
             kwargs["service"] = self.create_core_csv_file_reader_service()
