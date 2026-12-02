@@ -2,19 +2,19 @@
   "roles": {
     "admin": {
       "name": "Admin",
-      "description": "Can manage everything, including the members, roles and teams"
+      "description": "Full control, including members, roles and teams"
     },
     "builder": {
       "name": "Builder",
-      "description": "Can create and change databases, tables, fields and applications"
+      "description": "May build databases, tables, fields and applications"
     },
     "editor": {
       "name": "Editor",
-      "description": "Can create, edit and delete rows, but can't change the structure"
+      "description": "May add, change and remove rows, but not alter structure"
     },
     "commenter": {
       "name": "Commenter",
-      "description": "Can read everything and add comments to rows"
+      "description": "Read-only access, plus the ability to comment on rows"
     },
     "viewer": {
       "name": "Viewer",
@@ -22,11 +22,11 @@
     },
     "noAccess": {
       "name": "No access",
-      "description": "Can't see anything until given a role on a database or table"
+      "description": "Sees nothing until a role is granted on a database or table"
     },
     "noRoleLowPriority": {
       "name": "No role",
-      "description": "Gets the role of their teams, or no access if there is none"
+      "description": "Inherits from their teams, or has no access without one"
     }
   },
   "subjectType": {
@@ -42,12 +42,12 @@
     "createNew": "Create team",
     "search": "Search teams",
     "emptyTitle": "No teams yet",
-    "emptyDescription": "Group people and identities into teams to manage their access together. Create a team for a department or project, then assign its role.",
+    "emptyDescription": "Bundle people and identities into a team, such as a department or project, and give the whole team one role.",
     "nameColumn": "Name",
     "createdColumn": "Created on",
     "subjectsColumn": "Members",
     "roleColumn": "Default role",
-    "roleHelpText": "Can be overriden with roles on databases and tables."
+    "roleHelpText": "Roles set on databases or tables take precedence."
   },
   "createTeamModal": {
     "title": "Create team"
@@ -57,19 +57,19 @@
   },
   "deleteTeamModal": {
     "title": "Delete {teamName}?",
-    "message": "The team is moved to the trash. Its members lose the role they got through the team.",
+    "message": "The team goes to the trash and its members lose whatever access came through it.",
     "delete": "Delete team"
   },
   "manageTeamModals": {
-    "subheading": "Teams allow you to give or restrict permissions in bulk to multiple people."
+    "subheading": "Use teams to hand out or limit access for many people at once."
   },
   "manageTeamForm": {
     "submit": "Save",
     "nameTitle": "Name",
     "roleTitle": "Default role",
-    "roleHelpText": "User specific roles will always override Team roles.",
+    "roleHelpText": "A role given directly to a person wins over their team's role.",
     "nameConflictTitle": "Please use a different name",
-    "nameConflictMessage": "This team name is already in use in the specified workspace."
+    "nameConflictMessage": "A team with this name already exists in the workspace."
   },
   "editTeamContext": {
     "manageMembers": "Manage members",
@@ -87,8 +87,8 @@
     "title": "Team {name}",
     "subtitle": "Workspace {name}",
     "navigationLabel": "Team",
-    "linkRoleHelpText": "People who join through the link get the role of the team.",
-    "linkAdminWarning": "This team has the admin role. Anyone with the link can join the team and manage the whole workspace.",
+    "linkRoleHelpText": "Whoever joins via this link receives the team's role.",
+    "linkAdminWarning": "This team is an admin team, so anybody holding the link can join and run the whole workspace.",
     "linkTargetName": "Team: {name}"
   },
   "teamMembersRoute": {
@@ -98,7 +98,7 @@
     "add": "Add to team",
     "members": "Members",
     "emptyTitle": "This team has no members yet.",
-    "emptyDescription": "Members get the team's role on everything it has access to.",
+    "emptyDescription": "Each member receives the team's role wherever the team has access.",
     "alreadyMember": "Already in this team",
     "memberHint": "In team"
   },
@@ -108,8 +108,8 @@
   },
   "scopeInvitationTarget": {
     "title": "Share {name}",
-    "linkAdminWarning": "Anyone with a link that gives the admin role can manage this {type} and everything in it.",
-    "linkDeleteWarning": "Everyone who has the link can no longer join this {type} with it.",
+    "linkAdminWarning": "A link granting the admin role lets its holder manage this {type} and all of its content.",
+    "linkDeleteWarning": "Nobody will be able to join this {type} through the link anymore.",
     "linkTargetName": "{type}: {name}"
   },
   "shareScope": {
@@ -118,12 +118,12 @@
     "scopeType_database_view": "View",
     "directAccess": "Direct access on this {type}",
     "roleHeading": "Role",
-    "emptyTitle": "No one has a role set on this {type} yet.",
-    "emptyDescription": "Add people, identities or teams above to give them a role here.",
+    "emptyTitle": "Nobody has been given a role on this {type}.",
+    "emptyDescription": "Use the field above to pick people, identities or teams and assign them a role.",
     "alsoHasAccess": "Also has access",
     "noInheritedAccess": "No one else has access to this {type}.",
     "inheritedFrom": "(inherited) From {level}",
-    "inheritedAdminHelpText": "Admins can do everything, and their role can't be restricted here.",
+    "inheritedAdminHelpText": "Admins keep full access, so their role can't be limited from here.",
     "invitePending": "Invite pending",
     "alreadyAssigned": "Already has a role here",
     "assignedHint": "Has a role",
@@ -131,8 +131,8 @@
     "invitedHint": "Invited",
     "alreadyAdmin": "Is an admin and already has full access",
     "adminHint": "Admin",
-    "workspaceInvitationRequired": "You need to be allowed to invite people to the workspace to invite new people by email.",
-    "pendingNoWorkspaceRole": "Gets access to what they are invited to."
+    "workspaceInvitationRequired": "Inviting someone by email requires the right to invite people to the workspace.",
+    "pendingNoWorkspaceRole": "Will only reach what they were invited to."
   },
   "invitationDataType": {
     "scope": "{name} ({type}, {role})",
@@ -147,12 +147,12 @@
     "remove": "Remove the role on {name}"
   },
   "membersRoleField": {
-    "noAccessHelpText": "This user requires explicit access to resources.",
-    "adminFullAccessHelpText": "Admins have full access to everything in the workspace.",
+    "noAccessHelpText": "Access must be granted explicitly, resource by resource.",
+    "adminFullAccessHelpText": "An admin can do anything within the workspace.",
     "teamRole": "{role}, through team {teams}"
   },
   "membersPagePlugin": {
-    "roleHelpText": "Can be overriden with roles on databases and tables."
+    "roleHelpText": "Roles set on databases or tables take precedence."
   },
   "userTeamsField": {
     "no_records": "No teams"
@@ -160,8 +160,8 @@
   "rbacIdentities": {
     "teams": "Teams",
     "noTeams": "No teams",
-    "teamsHelpText": "The identity gets the role of every team it is in.",
+    "teamsHelpText": "The identity inherits the role of each team it belongs to.",
     "teamsLoadError": "The teams could not be loaded.",
-    "noTeamsInWorkspace": "There are no teams in this workspace yet."
+    "noTeamsInWorkspace": "This workspace has no teams so far."
   }
 }

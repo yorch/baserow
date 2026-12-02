@@ -23,7 +23,6 @@ from baserow.core.user.utils import normalize_email_address
 
 from .constants import NO_ROLE_LOW_PRIORITY_ROLE_UID, get_no_access_role_uid
 from .exceptions import (
-    RoleNotExist,
     ScopedInvitationDoesNotExist,
     ScopeNotExist,
 )
@@ -92,8 +91,7 @@ class ScopedInvitationHandler:
     ) -> WorkspaceScopedInvitation:
         self.check_scoped_invitation_permissions(user, workspace, scope, "UPDATE")
         self._raise_if_scope_gone(scope)
-        if role.hidden:
-            raise RoleNotExist()
+        self.roles.ensure_role_in_workspace(role, workspace)
 
         email = normalize_email_address(email)
         existing = WorkspaceInvitation.objects.filter(
@@ -126,8 +124,7 @@ class ScopedInvitationHandler:
         workspace = scoped_invitation.invitation.workspace
         scope = self._load_scope(scoped_invitation)
         self.check_scoped_invitation_permissions(user, workspace, scope, "UPDATE")
-        if role.hidden:
-            raise RoleNotExist()
+        self.roles.ensure_role_in_workspace(role, workspace)
         scoped_invitation.role_id = role.id
         scoped_invitation.save(update_fields=["role", "updated_on"])
         return scoped_invitation
@@ -215,7 +212,8 @@ class ScopedInvitationHandler:
             raise WorkspaceInvitationLinkDoesNotExist() from exc
 
     def _validate_link_role(self, role: CachedRole, workspace: Workspace) -> None:
-        if role.hidden or role.uid in (
+        self.roles.ensure_role_in_workspace(role, workspace)
+        if role.uid in (
             get_no_access_role_uid(),
             NO_ROLE_LOW_PRIORITY_ROLE_UID,
         ):

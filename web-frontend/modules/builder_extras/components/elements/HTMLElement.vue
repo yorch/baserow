@@ -39,7 +39,7 @@
 import ElementPreviewHint from '@baserow/modules/builder/components/elements/ElementPreviewHint'
 import element from '@baserow/modules/builder/mixins/element'
 import { ensureString } from '@baserow/modules/core/utils/validator'
-import { runInsertedScripts } from '@baserow/modules/builder_extras/utils/htmlElementScripts'
+import { runEmbeddedScripts } from '@baserow/modules/builder_extras/utils/htmlElementScripts'
 
 const MIN_IFRAME_HEIGHT = 48
 const MAX_IFRAME_HEIGHT = 600
@@ -139,7 +139,7 @@ export default {
       if (this.useIframe || this.isEditMode || !this.$refs.host) {
         return
       }
-      this.scriptRun = runInsertedScripts(this.$refs.host)
+      this.scriptRun = runEmbeddedScripts(this.$refs.host)
     },
     onIframeLoad() {
       const iframe = this.$refs.iframe

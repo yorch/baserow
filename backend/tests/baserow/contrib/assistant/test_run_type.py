@@ -2,6 +2,7 @@ import json
 from uuid import uuid4
 
 from django.db import transaction
+from django.test import override_settings
 from django.utils import timezone
 
 import pytest
@@ -106,6 +107,7 @@ def test_the_title_is_generated_while_it_is_the_provisional_one(send, model_beha
 
 
 @pytest.mark.django_db(transaction=True)
+@override_settings(BASEROW_ASSISTANT_ALLOW_WRITE_TOOLS=True)
 def test_a_tool_acts_as_the_user_and_the_run_can_be_undone_as_one(
     send, model_behaviour, api_user, workspace
 ):
@@ -142,6 +144,7 @@ def test_a_tool_acts_as_the_user_and_the_run_can_be_undone_as_one(
 
 
 @pytest.mark.django_db(transaction=True)
+@override_settings(BASEROW_ASSISTANT_ALLOW_WRITE_TOOLS=True)
 def test_a_failing_tool_tells_the_model_and_the_run_goes_on(
     send, model_behaviour, workspace
 ):
@@ -172,6 +175,7 @@ def test_a_failing_tool_tells_the_model_and_the_run_goes_on(
 
 
 @pytest.mark.django_db
+@override_settings(BASEROW_ASSISTANT_ALLOW_WRITE_TOOLS=True)
 def test_the_assistant_offers_the_shared_tools_and_its_own(api_user, workspace):
     from baserow.contrib.assistant.tools import AssistantToolBox, get_tool_names
     from baserow.core.mcp.constants import SCOPE_WORKSPACE
@@ -360,3 +364,34 @@ def test_the_outcome_reads_the_current_rating_and_survives_a_deleted_chat(
     AssistantChat.objects.all().delete()
     run = ChatRunHandler().get_run(run.id)
     assert kind.serialize_outcome(run) == run.outcome
+
+
+@pytest.mark.django_db
+def test_write_tools_are_not_offered_by_default(api_user, workspace):
+    from baserow.contrib.assistant.tools import AssistantToolBox, get_tool_names
+    from baserow.core.mcp.constants import SCOPE_WORKSPACE
+    from baserow.core.mcp.registries import FunctionMCPTool, mcp_tool_registry
+
+    names = set(get_tool_names())
+    by_name = {
+        tool.type: tool
+        for tool in mcp_tool_registry.get_enabled_tools(SCOPE_WORKSPACE)
+        if isinstance(tool, FunctionMCPTool)
+    }
+    assert {"list_tables", "list_table_rows"} <= names
+    assert "create_database" not in names
+    assert all(by_name[name].read_only for name in names)
+
+    box = AssistantToolBox(api_user, workspace, None, None, str(uuid4()))
+    assert {tool.name for tool in box.get_tools()} == names | {"navigate", "ask_user"}
+    assert box.describe_call("create_database", {"name": "X"}) is None
+
+
+@pytest.mark.django_db
+@override_settings(BASEROW_ASSISTANT_ALLOW_WRITE_TOOLS=True)
+def test_write_tools_are_offered_when_allowed():
+    from baserow.contrib.assistant.tools import get_tool_names
+
+    assert {"create_database", "update_database", "list_tables"} <= set(
+        get_tool_names()
+    )

@@ -142,7 +142,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { usePublicAgentChat } from '@baserow/modules/agents/composables/usePublicAgentChat'
+import { useVisitorChat } from '@baserow/modules/agents/composables/useVisitorChat'
 import {
   CLOSE_MESSAGE_TYPE,
   DEFAULT_ACCENT_COLOR,
@@ -172,7 +172,7 @@ const {
   authorize,
   send,
   stop,
-} = usePublicAgentChat(slug)
+} = useVisitorChat(slug)
 const password = ref('')
 const draft = ref('')
 const scroller = ref(null)

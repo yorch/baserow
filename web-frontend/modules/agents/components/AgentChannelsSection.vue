@@ -58,11 +58,11 @@ import { computed, inject, ref } from 'vue'
 import { useNuxtApp } from '#app'
 import ButtonText from '@baserow/modules/core/components/ButtonText'
 import AgentChannelCard from '@baserow/modules/agents/components/AgentChannelCard'
-import { useAgentChannels } from '@baserow/modules/agents/composables/useAgentChannels'
+import { useChannelList } from '@baserow/modules/agents/composables/useChannelList'
 
 defineOptions({ inheritAttrs: false })
 defineProps({
-  /** Whether the user may add, change and delete channels. */
+  /** True when the current user is allowed to manage the channels. */
   editable: Boolean,
 })
 const { $registry } = useNuxtApp()
@@ -77,7 +77,7 @@ const {
   createChannel,
   updateChannel,
   deleteChannel,
-} = useAgentChannels(agent)
+} = useChannelList(agent)
 
 const channelTypes = computed(() =>
   $registry

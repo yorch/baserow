@@ -1,10 +1,10 @@
 {
   "authProviders": {
     "title": "Authentication Providers",
-    "noProviders": "No authentication providers configured yet.",
+    "noProviders": "Nothing has been set up for signing in yet.",
     "addProvider": "Add provider",
     "enabled": "Enabled",
-    "lastEnabledProvider": "At least one provider must stay enabled."
+    "lastEnabledProvider": "Keep one sign-in method switched on at all times."
   },
   "authProviderForm": {
     "invalidValue": "This value is not valid."
@@ -33,16 +33,16 @@
   },
   "deleteAuthProviderModal": {
     "title": "Delete {name}",
-    "comment": "Do you really want to delete this {type}?"
+    "comment": "Remove this {type} permanently?"
   },
   "samlSettingsForm": {
     "domain": "SAML Domain",
     "domainPlaceholder": "Insert the company domain name...",
     "invalidDomain": "Invalid domain name",
-    "domainAlreadyExists": "A SAML provider for this domain already exists",
+    "domainAlreadyExists": "Another SAML provider already uses this domain",
     "metadata": "Metadata",
     "metadataPlaceholder": "Paste the Identity Provider metadata...",
-    "invalidMetadata": "Invalid XML metadata for the Identity Provider",
+    "invalidMetadata": "The identity provider metadata is not well-formed XML",
     "relayStateUrl": "Default Relay State URL",
     "acsUrl": "Single Sign On URL",
     "providerIsVerified": "The provider has been verified",
@@ -50,34 +50,34 @@
     "defaultAttrs": "Default",
     "customAttrs": "Custom",
     "emailAttrKey": "Email",
-    "emailAttrKeyHelper": "The email address that will be used as username for the user.",
+    "emailAttrKeyHelper": "Attribute holding the address that becomes the account's login name.",
     "firstNameAttrKey": "First name",
-    "firstNameAttrKeyHelper": "The first name of the user or the full name if 'Last name' is not provided.",
+    "firstNameAttrKeyHelper": "Attribute for the given name; it may contain the whole name when no last name attribute is set.",
     "lastNameAttrKey": "Last name",
-    "lastNameAttrKeyHelper": "Last name of the user (optional). Clear this value to provide the full name via 'First name'.",
-    "emailVerificationNotice": "Ensure your identity provider requires verified email addresses before authenticating users. SAML signatures authenticate the provider, not email ownership."
+    "lastNameAttrKeyHelper": "Attribute for the family name (optional). Leave it blank to read the complete name from the first name attribute.",
+    "emailVerificationNotice": "Make sure your identity provider only issues assertions for addresses it has confirmed. A valid signature proves who the provider is, not who owns the mailbox."
   },
   "loginWithSaml": {
     "signInWithSaml": "Login with SAML SSO",
     "redirecting": "Redirecting to the Identity Provider...",
     "continueWithSaml": "Continue to the SAML SSO provider",
-    "requestError": "This domain is not configured with SAML SSO",
+    "requestError": "SAML sign-in is not available for this domain",
     "loginText": "Already have a password?"
   },
   "loginError": {
     "title": "Something went wrong:",
     "loginText": "Already have an account?",
-    "help": "Please contact your administrator for help.",
-    "defaultErrorMessage": "it was not possible to complete the SSO login flow.",
+    "help": "Reach out to an administrator if this keeps happening.",
+    "defaultErrorMessage": "the single sign-on attempt could not be finished.",
     "errorInvalidSamlRequest": "SAML request is invalid.",
     "errorInvalidSamlResponse": "SAML response is invalid.",
     "errorUserDeactivated": "user has been disabled.",
-    "errorProviderDoesNotExist": "this authentication provider doesn't exist or is not available.",
-    "errorAuthFlowError": "an error occurred during the authentication flow with the selected provider.",
-    "errorDifferentProvider": "please use the provider that you originally signed up with.",
-    "errorUnverifiedEmail": "the identity provider has not verified your email address. Please verify your email with the provider and try again.",
-    "errorWorkspaceInvitationEmailMismatch": "your email address does not match with the invitation.",
-    "errorSignupDisabled": "sign up has been disabled by the administrator.",
+    "errorProviderDoesNotExist": "that sign-in provider was not found or has been switched off.",
+    "errorAuthFlowError": "the provider reported a problem while signing you in.",
+    "errorDifferentProvider": "sign in with the provider you used when you created the account.",
+    "errorUnverifiedEmail": "your provider did not confirm your email address. Confirm it there, then retry.",
+    "errorWorkspaceInvitationEmailMismatch": "the invitation was sent to a different email address.",
+    "errorSignupDisabled": "new accounts can't be created at the moment.",
     "errorInvitationLinkInvalid": "the invite link is no longer valid."
   },
   "oauthSettingsForm": {
@@ -89,20 +89,20 @@
     "secretPlaceholder": "Provider's secret",
     "baseUrl": "URL",
     "baseUrlPlaceholder": "Provider's base URL",
-    "duplicateBaseUrl": "The entered URL already exists in another provider",
-    "invalidBaseUrl": "The entered URL is not a valid provider URL",
+    "duplicateBaseUrl": "Another provider already uses this URL",
+    "invalidBaseUrl": "This URL does not point to a valid provider",
     "useIdToken": "Use id token to get user information",
     "responseSettings": "OIDC Response Attributes",
     "defaultAttrs": "Default",
     "customAttrs": "Custom",
     "emailAttrKey": "Email",
-    "emailAttrKeyHelper": "The email address that will be used as username for the user. ",
+    "emailAttrKeyHelper": "Attribute holding the address that becomes the account's login name.",
     "firstNameAttrKey": "First name",
-    "firstNameAttrKeyHelper": "The first name of the user or the full name if 'Last name' is not provided.",
+    "firstNameAttrKeyHelper": "Attribute for the given name; it may contain the whole name when no last name attribute is set.",
     "lastNameAttrKey": "Last Name",
-    "lastNameAttrKeyHelper": "Last name of the user (optional). Clear this value to provide the full name via 'First name'.",
+    "lastNameAttrKeyHelper": "Attribute for the family name (optional). Leave it blank to read the complete name from the first name attribute.",
     "callbackUrl": "Callback URL",
-    "emailVerificationNotice": "Ensure your identity provider requires verified email addresses before authenticating users. Baserow trusts the email address reported by the provider."
+    "emailVerificationNotice": "Sign-ins are only accepted when the provider reports the email address as verified (for OpenID Connect, through the email_verified claim)."
   },
   "loginButton": {
     "continueWith": "Continue with"
@@ -112,7 +112,7 @@
     "notConfigured": "Not configured"
   },
   "localBaserowUserSourceForm": {
-    "description": "Every row in the table is a user account. Please select the matching fields in the table. The email field will be used to identify.",
+    "description": "Each row of the chosen table becomes one account. Map the table fields below; the email field is what identifies a person.",
     "tableLabel": "Select table",
     "tablePlaceholder": "Select a table...",
     "emailFieldLabel": "Select email field",
@@ -135,11 +135,11 @@
   "commonSamlSettingForm": {
     "relayStateTitle": "Default Relay State URL (Click to copy)",
     "acsTitle": "Single Sign On url (Click to copy)",
-    "addDomainNotice": "Available when one or more domains have been added"
+    "addDomainNotice": "This becomes usable once at least one domain exists"
   },
   "commonOidcSettingForm": {
     "callbackTitle": "Callback URLs (Click to copy)",
-    "callbackHelperText": "Add these URLs to your Openid connect provider redirect URI settings.",
+    "callbackHelperText": "Register these URLs as allowed redirect URIs in your OpenID Connect provider.",
     "preview": "Preview"
   },
   "samlAuthLink": {

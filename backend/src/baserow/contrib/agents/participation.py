@@ -51,20 +51,20 @@ ROLES_PER_CAPABILITY = {
 
 
 class AgentParticipationHandler:
-    """The participation rules of agents, without permission checks."""
+    """Stores and validates agent participation rules; callers check access."""
 
     def get_default_role(self, capability: str) -> str:
         """
-        :param capability: `chat`, `approve` or `continue`.
-        :return: The role that applies to an agent without a rule.
+        :param capability: One of `chat`, `approve` or `continue`.
+        :return: The role in force when the agent has no stored rule for it.
         """
 
         return DEFAULT_ROLES[capability]
 
     def list_rules(self, agent: AgentApplication) -> dict[str, AgentParticipationRule]:
         """
-        :param agent: The agent.
-        :return: Its rules by capability; a capability without one is missing.
+        :param agent: The agent to look at.
+        :return: Stored rules keyed by capability; unruled capabilities are absent.
         """
 
         rules = AgentParticipationRule.objects.filter(agent=agent).prefetch_related(
@@ -74,15 +74,15 @@ class AgentParticipationHandler:
 
     def get_rule_users(self, rule: AgentParticipationRule) -> list[AbstractUser]:
         """
-        :param rule: A rule.
-        :return: The people it names, by name.
+        :param rule: A participation rule.
+        :return: The users attached to the rule, ordered by first name.
         """
 
         return sorted(rule.users.all(), key=lambda user: (user.first_name, user.id))
 
     def validate_capability(self, capability: str) -> None:
         """
-        :raises UnknownAgentCapability: When it isn't one of the three capabilities.
+        :raises UnknownAgentCapability: If the value is not a known capability.
         """
 
         if capability not in DEFAULT_ROLES:
@@ -133,7 +133,7 @@ class AgentParticipationHandler:
         users: list[AbstractUser],
     ) -> AgentParticipationRule | None:
         """
-        Replace the rule of a capability. Saving the default role removes it.
+        Overwrite the rule of one capability; choosing the default role drops it.
 
         :param agent: The agent, locked by the caller.
         :param capability: The capability to change.
@@ -176,7 +176,7 @@ class AgentParticipationHandler:
 
 
 class AgentParticipationService:
-    """Participation changes for users who may change the agent."""
+    """Participation use cases for users allowed to modify the agent."""
 
     def __init__(self) -> None:
         self.handler = AgentParticipationHandler()
@@ -187,7 +187,7 @@ class AgentParticipationService:
         :param user: The user reading the rules.
         :param agent_id: The id of the agent.
         :raises PermissionException: When the user may not read the configuration.
-        :return: The agent and, for every capability, its role and people.
+        :return: For each capability, the effective role and the users named.
         """
 
         agent = self.agent_service.get_authorized_agent(
@@ -198,7 +198,8 @@ class AgentParticipationService:
     def describe(self, agent: AgentApplication) -> dict[str, Any]:
         """
         :param agent: The agent.
-        :return: `{capability: {"role": ..., "users": [...]}}` with defaults filled in.
+        :return: A mapping per capability holding its role and users, with defaults
+            applied where no rule exists.
         """
 
         rules = self.handler.list_rules(agent)
@@ -244,8 +245,8 @@ class AgentParticipationService:
             ReadAgentConfigurationOperationType.type,
         )
         self.handler.validate_capability(capability)
-        # One update at a time per agent, so two admins can't leave the rules
-        # without an approver by saving at once.
+        # Serialise edits per agent: concurrent saves must not both pass the
+        # approver check and end up with nobody able to approve.
         AgentApplication.objects.select_for_update(of=("self",)).get(id=agent.id)
         self.handler.update_rule(agent, capability, role, users)
         return agent

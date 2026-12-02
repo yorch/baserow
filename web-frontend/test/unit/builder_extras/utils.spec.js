@@ -20,7 +20,7 @@ import {
   getScriptUrlError,
   getScriptsPayload,
 } from '@baserow/modules/builder_extras/utils/customCodeSetting'
-import { runInsertedScripts } from '@baserow/modules/builder_extras/utils/htmlElementScripts'
+import { runEmbeddedScripts } from '@baserow/modules/builder_extras/utils/htmlElementScripts'
 
 describe('graph chart data', () => {
   const t = (key, values) => `${key}:${values?.number ?? ''}`
@@ -306,7 +306,7 @@ describe('custom code setting helpers', () => {
   })
 })
 
-describe('runInsertedScripts', () => {
+describe('runEmbeddedScripts', () => {
   const render = (html) => {
     const host = document.createElement('div')
     document.body.appendChild(host)
@@ -319,7 +319,7 @@ describe('runInsertedScripts', () => {
       '<script data-n="1">1</script><p>x</p><script data-n="2" type="module">2</script>'
     )
     const originals = Array.from(host.querySelectorAll('script'))
-    await runInsertedScripts(host).promise
+    await runEmbeddedScripts(host).promise
 
     const scripts = Array.from(host.querySelectorAll('script'))
     expect(scripts.map((s) => s.dataset.n)).toEqual(['1', '2'])
@@ -336,7 +336,7 @@ describe('runInsertedScripts', () => {
       '<script data-n="1">1</script><script data-n="2">2</script>'
     )
     const originals = Array.from(host.querySelectorAll('script'))
-    const run = runInsertedScripts(host)
+    const run = runEmbeddedScripts(host)
     run.cancel()
     await run.promise
     expect(Array.from(host.querySelectorAll('script'))).toEqual(originals)
@@ -350,7 +350,7 @@ describe('runInsertedScripts', () => {
     const [firstOriginal, secondOriginal] = Array.from(
       host.querySelectorAll('script')
     )
-    const run = runInsertedScripts(host)
+    const run = runEmbeddedScripts(host)
     await Promise.resolve()
     const first = host.querySelectorAll('script')[0]
     expect(first).not.toBe(firstOriginal)

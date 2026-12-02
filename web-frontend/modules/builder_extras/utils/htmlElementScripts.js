@@ -12,7 +12,7 @@ const isModuleScript = (script) =>
  *   scripts that haven't run yet, for when the HTML is rendered again or the
  *   element is unmounted.
  */
-export const runInsertedScripts = (host) => {
+export const runEmbeddedScripts = (host) => {
   let cancelled = false
   const scripts = Array.from(host.querySelectorAll('script'))
 

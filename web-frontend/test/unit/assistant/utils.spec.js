@@ -3,13 +3,13 @@ import {
   buildUiContext,
   changedData,
   hasRunningStep,
-  isAssistantAvailable,
-  isAssistantConfigured,
-  runOutcomeKey,
+  assistantIsUsable,
+  assistantHasModel,
+  runNoticeKey,
 } from '@baserow/modules/assistant/utils/assistant'
 import {
   getAssistantRoute,
-  navigateToAssistantLocation,
+  openAssistantLocation,
 } from '@baserow/modules/assistant/utils/assistantNavigation'
 import { STEP_STATUS } from '@baserow/modules/core/chatRuns/constants'
 
@@ -17,38 +17,38 @@ describe('assistant availability', () => {
   const workspace = { id: 1, ai_features: { kuma: { is_enabled: true } } }
 
   test('needs an enabled model', () => {
-    expect(isAssistantConfigured({}, workspace)).toBe(true)
-    expect(isAssistantConfigured({}, { id: 1, ai_features: {} })).toBe(false)
-    expect(isAssistantConfigured({}, null)).toBe(false)
+    expect(assistantHasModel({}, workspace)).toBe(true)
+    expect(assistantHasModel({}, { id: 1, ai_features: {} })).toBe(false)
+    expect(assistantHasModel({}, null)).toBe(false)
   })
 
   test('needs the chat permission', () => {
     const allowed = { $hasPermission: vi.fn(() => true) }
     const denied = { $hasPermission: vi.fn(() => false) }
-    expect(isAssistantAvailable(allowed, workspace)).toBe(true)
+    expect(assistantIsUsable(allowed, workspace)).toBe(true)
     expect(allowed.$hasPermission).toHaveBeenCalledWith(
       'assistant.chat',
       workspace,
       1
     )
-    expect(isAssistantAvailable(denied, workspace)).toBe(false)
-    expect(isAssistantAvailable(allowed, null)).toBe(false)
+    expect(assistantIsUsable(denied, workspace)).toBe(false)
+    expect(assistantIsUsable(allowed, null)).toBe(false)
   })
 })
 
-describe('runOutcomeKey', () => {
+describe('runNoticeKey', () => {
   test('completed runs have no notice', () => {
-    expect(runOutcomeKey('completed', '')).toBeNull()
+    expect(runNoticeKey('completed', '')).toBeNull()
   })
   test('maps cancelled and failed runs', () => {
-    expect(runOutcomeKey('cancelled', '')).toBe('assistant.runStopped')
-    expect(runOutcomeKey('failed', 'interrupted')).toBe(
+    expect(runNoticeKey('cancelled', '')).toBe('assistant.runStopped')
+    expect(runNoticeKey('failed', 'interrupted')).toBe(
       'assistant.runErrorInterrupted'
     )
-    expect(runOutcomeKey('failed', 'model_unavailable')).toBe(
+    expect(runNoticeKey('failed', 'model_unavailable')).toBe(
       'assistant.runErrorModelUnavailable'
     )
-    expect(runOutcomeKey('failed', 'unknown')).toBe('assistant.runErrorFailed')
+    expect(runNoticeKey('failed', 'unknown')).toBe('assistant.runErrorFailed')
   })
 })
 
@@ -129,13 +129,13 @@ describe('assistant navigation', () => {
   test('pushes only known routes', () => {
     const router = { push: vi.fn() }
     expect(
-      navigateToAssistantLocation(router, {
+      openAssistantLocation(router, {
         type: 'database-dashboard',
         dashboard_id: 5,
       })
     ).toBe(true)
     expect(router.push).toHaveBeenCalledOnce()
-    expect(navigateToAssistantLocation(router, { type: 'x' })).toBe(false)
+    expect(openAssistantLocation(router, { type: 'x' })).toBe(false)
     expect(router.push).toHaveBeenCalledOnce()
   })
 })

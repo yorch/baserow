@@ -27,7 +27,7 @@ Instance-level SSO ("auth providers"):
   SSO" action) and is redirected to the IdP; on return a Baserow user is found or auto-created
   and logged in (refresh token + signed session passed to the frontend in the redirect URL).
 - Admin can enable/disable providers (never the last enabled one), edit, delete; the password
-  provider ("Email and password authentication") is a built-in always-present provider that can
+  provider ([msg: label: email and password sign-in]) is a built-in always-present provider that can
   only be enabled/disabled.
 
 Application users (Application Builder end-users, separate from Baserow users):
@@ -177,10 +177,10 @@ Serializer fields per type (create/update `allowed_fields` / returned `serialize
   any failure -> `InvalidProviderUrl` -> 400 `ERROR_INVALID_PROVIDER_URL` ("The specified URL doesn't
   point to a valid provider of the provider type.").
 - saml: allowed/returned `metadata` (required, CharField, validated against SAML metadata XSD ->
-  "The metadata is not valid according to the XML schema."), `is_verified` (read-only),
+  [msg: error: metadata invalid against the XML schema]), `is_verified` (read-only),
   `email_attr_key, first_name_attr_key, last_name_attr_key (allow blank)`, plus `domain` (required,
   `validate_domain`). Domain must be unique among SAML providers on create/update ->
-  400 `ERROR_SAML_PROVIDER_FOR_DOMAIN_ALREADY_EXISTS` ("You cannot have two SAML providers with the same domain, please choose a unique domain for each SAML provider.").
+  400 `ERROR_SAML_PROVIDER_FOR_DOMAIN_ALREADY_EXISTS` ([msg: error: SAML domain must be unique]).
 - `can_create_new_providers`/`can_delete_existing_providers` default true (password: false/false).
 The core default `AuthProviderType.before_update/before_delete` enforce "never disable/delete
 the last enabled provider" (any provider type counts, including password).
@@ -201,7 +201,7 @@ the last enabled provider" (any provider type counts, including password).
 |---|---|---|
 | GET | `/sso/saml/login/` | query: `email?`, `original?`, `workspace_invitation_token?`, `workspace_invitation_link_slug?`, `language?`. Picks the enabled SAML provider whose `domain` equals the email's domain (if email given), else the only enabled one (zero or >1 matches -> InvalidSamlRequest). Builds a validated RelayState = frontend URL (see "URL validation") with remaining params as query, and 302-redirects to the IdP sign-in URL (SP-initiated AuthnRequest, HTTP-Redirect binding). Errors redirect to `/login/error?error=<SsoErrorCode>` |
 | POST | `/sso/saml/acs/` | form body `SAMLResponse` (base64) and `RelayState` (URL). Finds provider by IdP issuer (enabled provider whose stored metadata contains the response Issuer), validates the SAML response with pysaml2, extracts attributes, finds/creates the Baserow user, marks provider `is_verified=True` if not yet, then 302 to the validated relay state with `?token=<refresh_token>&user_session=<signed session>`. RelayState query params (language, workspace_invitation_token, workspace_invitation_link_slug) are parsed back as request data; invalid ones -> INVALID_SAML_RESPONSE. Runs in a transaction. |
-| GET | `/sso/saml/login-url/` | same query as login. Returns 200 `{"redirect_url": "<abs backend>/api/sso/saml/login/?<query>"}` after verifying a SAML provider exists for the email (400 `ERROR_SAML_INVALID_LOGIN_REQUEST` "No identity provider found with the given information." otherwise). Used by the frontend SAML login page. |
+| GET | `/sso/saml/login-url/` | same query as login. Returns 200 `{"redirect_url": "<abs backend>/api/sso/saml/login/?<query>"}` after verifying a SAML provider exists for the email (400 `ERROR_SAML_INVALID_LOGIN_REQUEST` [msg: error: no identity provider matches the given data] otherwise). Used by the frontend SAML login page. |
 | GET | `/sso/oauth2/login/{provider_id}/` | query as above (`original` restricted: only relative URLs accepted; absolute ones are dropped). Stores random OAuth `state` + provider marker + request data in the Django session, 302 to provider authorization URL. Unknown provider -> redirect to error page PROVIDER_DOES_NOT_EXIST |
 | GET | `/sso/oauth2/callback/{provider_id}/` | query `code`, `state`. Verifies state (constant-time compare; must match session, must be issued for the same provider; on success it is consumed, on failure left in session) else AUTH_FLOW_ERROR; exchanges code for token, fetches user info, get-or-create user, 302 to validated original URL with `token` + `user_session`. |
 The OAuth2 URL group is registered only once even though 5 provider types each declare it (guard).
@@ -354,15 +354,15 @@ default_frontend_urls, allow_any_path)` in `api/sso/utils.py` — behaviour requ
   user sources; only ONE per user source (`can_create_new_providers(user_source)` false if exists);
   request field `password_field_id` (int, nullable); public field `is_configured` (bool: password
   field set). `prepare_values` validates: table of the user source must be set (error code
-  `missing_table`, "Please select a table before selecting this field."), field must exist
-  (`invalid_field`, "The provided Id doesn't exist."), belong to the user source table ("The field with ID {id} is not related to the given table."), and be a `password` field type ("This field type can't be used as password."), all as RequestBodyValidationException on `password_field_id`. When the user source's table changes and the password field is on another table, the field is cleared (`after_user_source_update`). Import maps `password_field_id` via `id_mapping["database_fields"]`. `get_user_model_field_ids` supplies the password field id so the user model includes it. `authenticate(provider, email, password)`: looks up user by email (case-insensitive) in the table, checks the stored password hash with Django `check_password`; failure -> DRF `AuthenticationFailed("Your credentials are invalid.", "invalid_credentials")`. `get_or_create_user_and_sign_in` not supported (returns nothing).
+  `missing_table`, [msg: error: select a table before selecting this field]), field must exist
+  (`invalid_field`, [msg: error: id does not exist]), belong to the user source table ([msg: error: the field does not belong to the table]), and be a `password` field type ([msg: error: field type unusable as password]), all as RequestBodyValidationException on `password_field_id`. When the user source's table changes and the password field is on another table, the field is cleared (`after_user_source_update`). Import maps `password_field_id` via `id_mapping["database_fields"]`. `get_user_model_field_ids` supplies the password field id so the user model includes it. `authenticate(provider, email, password)`: looks up user by email (case-insensitive) in the table, checks the stored password hash with Django `check_password`; failure -> DRF `AuthenticationFailed([msg: error: invalid credentials], "invalid_credentials")`. `get_or_create_user_and_sign_in` not supported (returns nothing).
 - `SamlAppAuthProviderType` (`type="saml"`): compatible with `local_baserow`; sensitive_fields (stripped
   when exporting without sensitive data) `metadata, is_verified`; on import with null metadata -> "",
   null is_verified -> False; public fields: none; domain uniqueness validated within the user source.
   Callback prefixes above. `ACS`/login URL names as above.
 - `OpenIdConnectAppAuthProviderType` (`type="openid_connect"`): compatible with `local_baserow`; sensitive
   `secret` (import with null -> ""); public fields `name, base_url`; `base_url` validated by hitting
-  the discovery endpoint (400 field error code `invalid_url`, "The specified URL doesn't point to a valid provider of the provider type."); base_url standardised and unique within the user source (field error `base_url` code `duplicate_url`, "You cannot have two OIDC providers with the same base_url, please choose a unique URL for each OIDC provider."). Provides `get_pytest_params`/`apply_patch_pytest` helpers (fixture: base_url "http://example.com", discovery mocked) for tests.
+  the discovery endpoint (400 field error code `invalid_url`, [msg: error: URL is not a valid provider of that type]); base_url standardised and unique within the user source (field error `base_url` code `duplicate_url`, [msg: error: OIDC base URL must be unique]). Provides `get_pytest_params`/`apply_patch_pytest` helpers (fixture: base_url "http://example.com", discovery mocked) for tests.
 - Nested provider validation errors in a user source create/update are returned as
   `ERROR_REQUEST_BODY_VALIDATION` with detail `{"auth_providers":[{}, {field errors}, ...]}` (one entry per provider in request order); provider creation failures inside create/update raise this.
 - Providers are deleted+re-created when `auth_providers` is part of a user source update (core).
@@ -374,7 +374,7 @@ default_frontend_urls, allow_any_path)` in `api/sso/utils.py` — behaviour requ
 - Allowed field types: email field -> `email`, `text`, `long_text`; name -> `email, text, long_text,
   number, uuid`; role -> `text, single_select, formula`. Errors (RequestBodyValidationException,
   per field key; codes `invalid_table`, `missing_table`, `invalid_field`): table must exist and be
-  readable by the acting user (same message for missing and forbidden: "The table with ID {id} doesn't exist"), table must belong to the integration's workspace ("The table with ID {id} is not related to the given workspace."), fields belong to the table ("The field with ID {id} is not related to the given table."), field type check messages "This field type can't be used as email." / "…as name." / "…as a role.", "Please select a table before selecting this field." when no table. Changing the table resets email/name/role fields that were on the old table.
+  readable by the acting user (same message for missing and forbidden: [msg: error: table with the id not found]), table must belong to the integration's workspace ([msg: error: table not in the workspace]), fields belong to the table ([msg: error: the field does not belong to the table]), field type check messages [msg: error: field type unusable as email] / "…as name." / "…as a role.", [msg: error: select a table before selecting this field] when no table. Changing the table resets email/name/role fields that were on the old table.
 - uid generation (`gen_uid`) changes when table / email field / role field change (invalidates tokens).
 - Users: rows of the table; `get_user(email=|user_id=)` (email case-insensitive, first match);
   missing/unconfigured/trashed-table -> `UserNotFound`. `list_users(count, search)` full-text via table
@@ -386,7 +386,7 @@ default_frontend_urls, allow_any_path)` in `api/sso/utils.py` — behaviour requ
   text/formula -> sorted distinct non-null values in the table; no role field -> `[default role]`.
 - `create_user(email, name, role=None)`: inserts a row (via `CreateRowsActionType`, acting as the
   integration's authorized subject) filling name/email (and role if provided and role field exists);
-  failure -> UserSourceImproperlyConfigured("Error while creating the user").
+  failure -> UserSourceImproperlyConfigured([msg: error: user creation failed]).
   `get_or_create_user` = get by email else create (SSO provisioning).
 - `authenticate(email, password)`: requires configured; uses the user source's single
   `local_baserow_password` provider (missing/unconfigured -> UserSourceImproperlyConfigured).
@@ -445,16 +445,16 @@ and `samlAuthProvider` service (GET `/sso/saml/login-url/?email&original`).
   only enabled provider); skeleton loading state; empty state text; `UpdateSettingsAuthProviderModal`,
   `DeleteAuthProviderModal` (confirm).
 - `/login/saml` (`login-saml`, page `loginWithSAML.vue`, layout `login`): email field -> calls
-  login-url service -> redirects browser to returned URL; error "This domain is not configured with SAML SSO";
+  login-url service -> redirects browser to returned URL; error [msg: error: domain has no SAML SSO];
   when `domain_required` false the page redirects immediately to `default_redirect_url`; passes through
   `language`, `workspaceInvitationToken`, `invitationLinkSlug`, `original` as snake_case query params;
   link back to normal login if password login enabled.
 - `/login/error` (`login-error`, `loginError.vue`): reads `?error=<code>` and shows
-  "Something went wrong: <message>" (message from i18n key `loginError.<code>`, default message when
+  [msg: error prefix: something went wrong, followed by the message] (message from i18n key `loginError.<code>`, default message when
   unknown) plus help text and a link to login.
 - Login page integration: OAuth2 types render `LoginButton` ("Continue with <name>", anchor to
   redirect URL, appends workspace invitation params from the route); SAML renders `SamlLoginAction`
-  link "Login with SAML SSO" to `login-saml`. Icons per type (password key, SAML lock, Google,
+  link [msg: button: log in with SAML SSO] to `login-saml`. Icons per type (password key, SAML lock, Google,
   Facebook, GitHub, GitLab, OpenID), plus a "verified" icon for SAML providers with `is_verified`.
 - Settings forms: `SamlSettingsForm` (domain, metadata textarea, read-only relay state + ACS URL,
   expandable "SAML Response Attributes" with email/first/last attr keys, "Default"/"Custom" badge,
@@ -471,11 +471,11 @@ and `samlAuthProvider` service (GET `/sso/saml/login-url/?email&original`).
   attribute keys; read-only relay-state URL list and ACS URL `<publicBackendUrl>/api/user-source/sso/saml/acs/`, click to copy), `CommonOIDCSettingForm` (name, base URL, client id, secret,
   use id token, attribute keys; callback URLs list to register at the IdP), shown inside user source
   settings. App-visitor login components (used by `auth_form` element): `LocalBaserowAuthPassword`
-  (email+password), `SamlAuthLink` ("{login} with SAML", asks "Provide your SAML account email" when
+  (email+password), `SamlAuthLink` ("{login} with SAML", asks [msg: placeholder: enter the SAML account email] when
   multiple domains), `OIDCAuthLink` ("{login} with {provider}"). Login callback handling: core reads
   `getAuthProviderCallbackQueryParamNames(url)` to pick up the token param and
   `getAuthProviderCallbackErrorQueryParamName` for errors, maps error codes via `loginError.<code>`.
-- Type details: userSource `local_baserow` summary text = "<integration> - <table> [- Not configured | - N users, updated <relative>]";
+- Type details: userSource `local_baserow` summary text = [msg: dropdown label: integration, table and either "not configured" or user count plus relative update time];
   `genUid` = `<id>_<table or 0>_<email field or 0>_<role field or 0>`; app provider types orders:
   password 10, saml 20, openid_connect 50. Password app provider: only one allowed. SAML/OIDC app
   providers: `getLoginOptions` returns domain / `{name, base_url}`. App SAML/OIDC type had a
@@ -488,29 +488,29 @@ list/admin component), saml, google, facebook, github, gitlab, openid_connect; `
 `admin`: AuthProvidersType; store module `authProviderAdmin`.
 
 ### 3.3 i18n (English, enterprise `locales/en.json`; one nesting level)
-`authProviders`: title "Authentication Providers", noProviders "No authentication providers configured yet.", addProvider "Add provider".
-`authProviderTypes`: password "Email and password authentication", saml "SSO SAML provider", ssoSamlProviderName "SSO SAML: {domain}", ssoSamlProviderNameUnconfigured "Unconfigured SSO SAML", ssoOIDCProviderNameUnconfigured "Unconfigured OpenId connect".
+`authProviders`: title "Authentication Providers", noProviders [msg: empty state: no sign-in methods configured], addProvider "Add provider".
+`authProviderTypes`: password [msg: label: email and password sign-in], saml "SSO SAML provider", ssoSamlProviderName "SSO SAML: {domain}", ssoSamlProviderNameUnconfigured "Unconfigured SSO SAML", ssoOIDCProviderNameUnconfigured "Unconfigured OpenId connect".
 `editAuthProviderMenuContext`: edit "Edit", delete "Delete".
-`createSettingsAuthProviderModal.title` "Add a new {type}"; `updateSettingsAuthProviderModal.title` "Edit {name}"; `deleteAuthProviderModal` title "Delete {name}", comment "Do you really want to delete this {type}?".
-`samlSettingsForm`: domain "SAML Domain", domainPlaceholder "Insert the company domain name...", invalidDomain "Invalid domain name", domainAlreadyExists "A SAML provider for this domain already exists", metadata "Metadata", metadataPlaceholder "Paste the Identity Provider metadata...", invalidMetadata "Invalid XML metadata for the Identity Provider", relayStateUrl "Default Relay State URL", acsUrl "Single Sign On URL", providerIsVerified "The provider has been verified", samlResponseSettings "SAML Response Attributes", defaultAttrs "Default", customAttrs "Custom", emailAttrKey "Email", emailAttrKeyHelper "The email address that will be used as username for the user.", firstNameAttrKey "First name", firstNameAttrKeyHelper "The first name of the user or the full name if 'Last name' is not provided.", lastNameAttrKey "Last name", lastNameAttrKeyHelper "Last name of the user (optional). Clear this value to provide the full name via 'First name'.", emailVerificationNotice "Ensure your identity provider requires verified email addresses before authenticating users. SAML signatures authenticate the provider, not email ownership."
-`loginWithSaml`: signInWithSaml "Login with SAML SSO", redirecting "Redirecting to the Identity Provider...", continueWithSaml "Continue to the SAML SSO provider", requestError "This domain is not configured with SAML SSO", loginText "Already have a password?".
-`loginError`: title "Something went wrong:", loginText "Already have an account?", help "Please contact your administrator for help.", defaultErrorMessage "it was not possible to complete the SSO login flow.", errorInvalidSamlRequest "SAML request is invalid.", errorInvalidSamlResponse "SAML response is invalid.", errorUserDeactivated "user has been disabled.", errorProviderDoesNotExist "this authentication provider doesn't exist or is not available.", errorAuthFlowError "an error occurred during the authentication flow with the selected provider.", errorDifferentProvider "please use the provider that you originally signed up with.", errorUnverifiedEmail "the identity provider has not verified your email address. Please verify your email with the provider and try again.", errorWorkspaceInvitationEmailMismatch "your email address does not match with the invitation.", errorSignupDisabled "sign up has been disabled by the administrator.", errorInvitationLinkInvalid "the invite link is no longer valid." (original also had errorSsoFeatureNotActive and errorApplicationUserLimitReached "Login is temporarily unavailable. Please contact the website owner or try again later." — drop both).
-`oauthSettingsForm`: providerName "Name", providerNamePlaceholder "Custom provider name", clientId "Client ID", clientIdPlaceholder "Provider's client ID", secret "Secret", secretPlaceholder "Provider's secret", baseUrl "URL", baseUrlPlaceholder "Provider's base URL", duplicateBaseUrl "The entered URL already exists in another provider", invalidBaseUrl "The entered URL is not a valid provider URL", useIdToken "Use id token to get user information", responseSettings "OIDC Response Attributes", defaultAttrs "Default", customAttrs "Custom", emailAttrKey "Email", emailAttrKeyHelper "The email address that will be used as username for the user. ", firstNameAttrKey "First name", lastNameAttrKey "Last Name", firstNameAttrKeyHelper/lastNameAttrKeyHelper (as SAML), callbackUrl "Callback URL", emailVerificationNotice "Ensure your identity provider requires verified email addresses before authenticating users. Baserow trusts the email address reported by the provider."
+`createSettingsAuthProviderModal.title` [msg: modal title: create a provider of the chosen type]; `updateSettingsAuthProviderModal.title` "Edit {name}"; `deleteAuthProviderModal` title "Delete {name}", comment [msg: confirmation: delete this object of the given type].
+`samlSettingsForm`: domain "SAML Domain", domainPlaceholder [msg: placeholder: enter the company domain name], invalidDomain "Invalid domain name", domainAlreadyExists [msg: error: a SAML provider already uses this domain], metadata "Metadata", metadataPlaceholder [msg: placeholder: paste the identity provider metadata], invalidMetadata [msg: error: identity provider metadata is not valid XML], relayStateUrl [msg: label: default relay state URL], acsUrl [msg: label: single sign-on URL], providerIsVerified [msg: label: provider verified], samlResponseSettings "SAML Response Attributes", defaultAttrs "Default", customAttrs "Custom", emailAttrKey "Email", emailAttrKeyHelper [msg: help text: attribute holding the email used as the username], firstNameAttrKey "First name", firstNameAttrKeyHelper [msg: help text: given name, or the full name when no family name attribute is set], lastNameAttrKey "Last name", lastNameAttrKeyHelper [msg: help text: optional family name attribute; leave empty to use the full name from the first name attribute], emailVerificationNotice [msg: warning: SAML signatures prove the provider, not mailbox ownership, so require verified emails]
+`loginWithSaml`: signInWithSaml [msg: button: log in with SAML SSO], redirecting [msg: status: redirecting to the identity provider], continueWithSaml [msg: button: continue to the SAML provider], requestError [msg: error: domain has no SAML SSO], loginText [msg: prompt: user already has a password].
+`loginError`: title "Something went wrong:", loginText [msg: prompt: user already has an account], help [msg: hint: contact an administrator for help], defaultErrorMessage [msg: sign-in error: generic failure], errorInvalidSamlRequest [msg: error: SAML request invalid], errorInvalidSamlResponse [msg: error: SAML response invalid], errorUserDeactivated "user has been disabled.", errorProviderDoesNotExist "this authentication provider doesn't exist or is not available.", errorAuthFlowError [msg: sign-in error: provider reported a flow error], errorDifferentProvider [msg: sign-in error: use the original provider], errorUnverifiedEmail [msg: sign-in error: provider did not verify the email], errorWorkspaceInvitationEmailMismatch [msg: sign-in error: email differs from the invitation], errorSignupDisabled [msg: sign-in error: signup disabled], errorInvitationLinkInvalid "the invite link is no longer valid." (original also had errorSsoFeatureNotActive and errorApplicationUserLimitReached [msg: error: login is temporarily unavailable, contact the site owner or retry later] — drop both).
+`oauthSettingsForm`: providerName "Name", providerNamePlaceholder "Custom provider name", clientId "Client ID", clientIdPlaceholder "Provider's client ID", secret "Secret", secretPlaceholder "Provider's secret", baseUrl "URL", baseUrlPlaceholder "Provider's base URL", duplicateBaseUrl [msg: error: URL already used by another provider], invalidBaseUrl [msg: error: URL is not a valid provider URL], useIdToken [msg: checkbox label: read user info from the id token], responseSettings "OIDC Response Attributes", defaultAttrs "Default", customAttrs "Custom", emailAttrKey "Email", emailAttrKeyHelper [msg: help text: attribute holding the email used as the username], firstNameAttrKey "First name", lastNameAttrKey "Last Name", firstNameAttrKeyHelper/lastNameAttrKeyHelper (as SAML), callbackUrl "Callback URL", emailVerificationNotice [msg: warning: provider-reported email is trusted, so require verified emails at the provider]
 `loginButton.continueWith` "Continue with".
 `localBaserowUserSourceType.notConfigured` "Not configured".
-`localBaserowUserSourceForm`: description "Every row in the table is a user account. Please select the matching fields in the table. The email field will be used to identify.", emailFieldLabel "Select email field", emailFieldLabelPlaceholder "Select a field...", noFields "No fields", nameFieldLabel "Select name field", nameFieldPlaceholder "Select a field...", roleFieldLabel "Select role field", roleFieldPlaceholder "Select a field...".
+`localBaserowUserSourceForm`: description [msg: description: each table row is an account; map fields; the email field identifies the person], emailFieldLabel "Select email field", emailFieldLabelPlaceholder "Select a field...", noFields "No fields", nameFieldLabel "Select name field", nameFieldPlaceholder "Select a field...", roleFieldLabel "Select role field", roleFieldPlaceholder "Select a field...".
 `appAuthProviderType`: localBaserowPassword "Email/Password", commonSaml "Saml SSO", openIdConnect "OpenID Connect".
 `localBaserowPasswordAppAuthProviderForm`: passwordFieldLabel "Select password field", noFields "No compatible fields".
-`commonSamlSettingForm`: relayStateTitle "Default Relay State URL (Click to copy)", acsTitle "Single Sign On url (Click to copy)", addDomainNotice "Available when one or more domains have been added".
-`commonOidcSettingForm`: callbackTitle "Callback URLs (Click to copy)", callbackHelperText "Add these URLs to your Openid connect provider redirect URI settings.", preview "Preview".
-`samlAuthLink`: placeholderWithSaml "{login} with SAML", provideEmail "Provide your SAML account email", emailPlaceholder "Enter your email...".
+`commonSamlSettingForm`: relayStateTitle [msg: label: default relay state URL, click to copy], acsTitle [msg: label: single sign-on URL, click to copy], addDomainNotice [msg: hint: becomes available once at least one domain exists].
+`commonOidcSettingForm`: callbackTitle [msg: label: callback URLs, click to copy], callbackHelperText [msg: help text: register these URLs as redirect URIs at the OIDC provider], preview "Preview".
+`samlAuthLink`: placeholderWithSaml "{login} with SAML", provideEmail [msg: placeholder: enter the SAML account email], emailPlaceholder "Enter your email...".
 `oidcAuthLink.placeholderWithOIDC` "{login} with {provider}".
-Core keys `userSourceType.localBaserow` and `userSourceType.userCountSummary` ("{count} users, updated {lastUpdated}" style) are used; check core/enterprise locale for exact text.
+Core keys `userSourceType.localBaserow` and `userSourceType.userCountSummary` ([msg: label: user count with last update time] style) are used; check core/enterprise locale for exact text.
 
 ---------------------------------------------------------------------------------------------
 ## 4. MCP / assistant tool surface
 - `setup_user_source` (MCP `FunctionMCPTool`, group builder-edit, non read-only, non destructive; title
-  "Set up a user source (can add a table or field)"; function in `builder/tools/user_sources.py`).
+  [msg: option: set up a user source]; function in `builder/tools/user_sources.py`).
   Input: `builder_id`, `setup:{name (1-255), table_id XOR database_id, roles? (default ["Admin","Member","Viewer"], only when creating a table)}`.
   Behaviour: reuse an existing local_baserow user source on the given table (must have password login
   fully configured, else tool error); else with `database_id` create table "Users" with fields Name

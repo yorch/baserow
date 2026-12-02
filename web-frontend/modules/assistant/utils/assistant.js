@@ -7,15 +7,15 @@ const LAST_CHAT_KEY = 'baserow.assistant.lastChat'
 const TAB_ID_KEY = 'baserow.assistant.tabId'
 
 /** Whether an AI model serves the assistant of the workspace. */
-export function isAssistantConfigured(app, workspace) {
+export function assistantHasModel(app, workspace) {
   return !!workspace?.ai_features?.kuma?.is_enabled
 }
 
 /** Whether the user may chat with the assistant in the workspace. */
-export function isAssistantAvailable(app, workspace) {
+export function assistantIsUsable(app, workspace) {
   return (
     !!workspace &&
-    isAssistantConfigured(app, workspace) &&
+    assistantHasModel(app, workspace) &&
     app.$hasPermission(ASSISTANT_OPERATION, workspace, workspace.id)
   )
 }
@@ -31,7 +31,7 @@ export function isStopping(follower) {
  * @param {string} status The status of the run.
  * @param {string} errorCode Why it failed, if it did.
  */
-export function runOutcomeKey(status, errorCode) {
+export function runNoticeKey(status, errorCode) {
   if (status === 'cancelled') return 'assistant.runStopped'
   if (status !== 'failed') return null
   const keys = {

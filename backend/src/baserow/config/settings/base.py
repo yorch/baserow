@@ -650,6 +650,14 @@ if BASEROW_MAX_CONCURRENT_USER_REQUESTS > 0:
 BASEROW_ABUSE_REPORT_THROTTLE_RATE = os.getenv(
     "BASEROW_ABUSE_REPORT_THROTTLE_RATE", "5/h"
 )
+# Anonymous visitors of the public agent chats, throttled per IP address and chat. An
+# empty value disables the throttle. Rates use the DRF format, for example `10/m`.
+BASEROW_AGENT_PUBLIC_CHAT_AUTH_THROTTLE_RATE = os.getenv(
+    "BASEROW_AGENT_PUBLIC_CHAT_AUTH_THROTTLE_RATE", "10/m"
+)
+BASEROW_AGENT_PUBLIC_CHAT_START_THROTTLE_RATE = os.getenv(
+    "BASEROW_AGENT_PUBLIC_CHAT_START_THROTTLE_RATE", "30/h"
+)
 BASEROW_ABUSE_REPORT_NOTIFICATION_COOLDOWN_SECONDS = int(
     os.getenv("BASEROW_ABUSE_REPORT_NOTIFICATION_COOLDOWN_SECONDS", 60 * 60 * 24)
 )
@@ -2137,6 +2145,11 @@ BASEROW_ASSISTANT_LLM_MODEL = (
     or os.getenv("BASEROW_ENTERPRISE_ASSISTANT_LLM_MODEL")
     or os.getenv("UDSPY_LM_MODEL")
     or ""
+)
+# The assistant can't ask for approval before a tool changes data, so by default it
+# only gets the tools that read. Turn this on to also give it the tools that write.
+BASEROW_ASSISTANT_ALLOW_WRITE_TOOLS = str_to_bool(
+    os.getenv("BASEROW_ASSISTANT_ALLOW_WRITE_TOOLS", "")
 )
 # Overrides the temperature of the assistant's model when set.
 BASEROW_ASSISTANT_LLM_TEMPERATURE = (

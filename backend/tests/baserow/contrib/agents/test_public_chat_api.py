@@ -610,3 +610,46 @@ def test_stream_records_are_filtered_for_visitors():
         record("run.finished", {"status": "failed", "message": None})
     )
     assert no_message["data"] == {"status": "failed", "message": None}
+
+
+@pytest.mark.django_db
+@override_settings(BASEROW_AGENT_PUBLIC_CHAT_AUTH_THROTTLE_RATE="2/m")
+def test_password_guesses_are_throttled_per_chat(
+    visitor, password_chat, configured_agent, api_user
+):
+    for _ in range(2):
+        response = visitor.post(
+            url("auth", password_chat.slug), {"password": "wrong"}, format="json"
+        )
+        assert response.status_code == 401
+
+    response = visitor.post(
+        url("auth", password_chat.slug), {"password": "correct horse"}, format="json"
+    )
+    assert response.status_code == 429
+
+    # Another chat has its own budget.
+    other = PublicChatAgentChannel.objects.create(
+        agent=configured_agent(user=api_user), title="Other"
+    )
+    response = visitor.post(url("auth", other.slug), {"password": "x"}, format="json")
+    assert response.status_code == 200
+
+
+@pytest.mark.django_db
+@override_settings(BASEROW_AGENT_PUBLIC_CHAT_AUTH_THROTTLE_RATE="")
+def test_the_password_throttle_can_be_disabled(visitor, password_chat):
+    for _ in range(5):
+        response = visitor.post(
+            url("auth", password_chat.slug), {"password": "wrong"}, format="json"
+        )
+        assert response.status_code == 401
+
+
+@pytest.mark.django_db
+@override_settings(BASEROW_AGENT_PUBLIC_CHAT_START_THROTTLE_RATE="2/m")
+def test_starting_conversations_is_throttled(visitor, public_chat):
+    assert start(visitor, public_chat, key="a" * 32).status_code == 200
+    assert start(visitor, public_chat, key="b" * 32).status_code == 200
+
+    assert start(visitor, public_chat, key="c" * 32).status_code == 429

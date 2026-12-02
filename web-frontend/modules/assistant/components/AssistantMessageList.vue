@@ -66,7 +66,7 @@ import { groupToolSteps } from '@baserow/modules/core/toolPresentationTypes'
 import {
   changedData,
   hasRunningStep,
-  runOutcomeKey,
+  runNoticeKey,
 } from '@baserow/modules/assistant/utils/assistant'
 
 const store = useStore()
@@ -99,7 +99,7 @@ const entries = computed(() => {
       content: message.content,
       replying: false,
       runningStep: false,
-      notice: runOutcomeKey(message.run_status, message.error_code),
+      notice: runNoticeKey(message.run_status, message.error_code),
       canUndo: message === lastChanging,
     })
   }
