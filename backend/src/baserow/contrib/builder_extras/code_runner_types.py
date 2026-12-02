@@ -19,8 +19,12 @@ INT_MAX = 2**64 - 1
 
 # Evaluated by QuickJS. Reads `{"context", "code"}` as one JSON line from stdin,
 # drops the host bridges so user code can't reach them (defence in depth, the WASI
-# sandbox is the real boundary) and prints exactly one JSON line to stdout.
+# sandbox is the real boundary) and prints exactly one JSON line to stdout. The whole
+# wrapper is a function: top level `const`s of a script live in the global lexical
+# scope, which code built with `new Function` can read, so they would hand the
+# deleted `std` module back to the user code.
 WRAPPER_SCRIPT = r"""
+(() => {
 const __std = globalThis.std;
 const __payload = JSON.parse(__std.in.getline());
 const __emit = (value) => {
@@ -44,6 +48,7 @@ try {
 } catch (e) {
   __emit({error: String(e && e.message !== undefined ? e.message : e)});
 }
+})();
 """
 
 

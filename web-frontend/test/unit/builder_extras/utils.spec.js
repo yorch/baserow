@@ -152,6 +152,20 @@ describe('custom code head entries', () => {
     )
   })
 
+  test('only stylesheets are added where author code is restricted', () => {
+    const entries = getCustomCodeHeadEntries({
+      backendUrl: 'http://api',
+      builder,
+      mode: 'preview',
+      restrictAuthorCode: true,
+    })
+    expect(entries.link.map((l) => l.href)).toEqual([
+      'http://api/api/builder/preview/7/custom-code/css/',
+      'https://cdn.test/a.css',
+    ])
+    expect(entries.script).toBeUndefined()
+  })
+
   test('nothing is added for untrusted content', () => {
     const untrusted = { ...builder, untrusted_content: true }
     expect(
