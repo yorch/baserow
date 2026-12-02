@@ -1,3 +1,4 @@
+from copy import deepcopy
 from datetime import datetime
 from decimal import Decimal
 from io import BytesIO
@@ -157,7 +158,7 @@ def _test_can_convert_between_fields(data_fixture, field_type_to_test):
             table=table,
             type_name=from_field_type_name,
             name=new_name,
-            **{k: v for k, v in from_field_kwargs.items() if k != "name"},
+            **{k: deepcopy(v) for k, v in from_field_kwargs.items() if k != "name"},
         )
         if not field_type.read_only:
             random_field_value = field_type.random_value(from_field, fake, cache)
@@ -176,7 +177,9 @@ def _test_can_convert_between_fields(data_fixture, field_type_to_test):
             user=user,
             field=from_field,
             new_type_name=to_field_type_name,
-            **{k: v for k, v in to_field_kwargs.items() if k != "name"},
+            # The handler consumes the ids of the select options it gets, so every
+            # conversion needs its own copy of the shared kwargs.
+            **{k: deepcopy(v) for k, v in to_field_kwargs.items() if k != "name"},
         )
 
         i += 1
