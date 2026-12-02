@@ -264,3 +264,12 @@ Historical context and design decisions for this fork. Keep this updated.
 - The model history (`AssistantChat.message_history`) is kept compact: only (prompt, final answer) pairs, last 20 messages. Tool steps are saved in `AssistantChatMessage.artifacts["steps"]`. Undo uses the run's `action_group_id` plus the sender's `ClientSessionId`.
 - `KumaAIProviderModelFeatureType.resolve_model` returns `(AssistantModel|None, source)`; the legacy env model (`BASEROW_ASSISTANT_LLM_MODEL`, aliases `BASEROW_ENTERPRISE_ASSISTANT_LLM_MODEL`, `UDSPY_LM_MODEL`) is used only when nothing is configured; a selected-but-unavailable model never falls back. Readiness is judged from `last_test_capabilities["tools"]` (no live probe at send time).
 - Deferred: approvals, inline service-filter prompt, dashboard prompt, onboarding, `generate_formula`, agent-builder tools, per-message undo button beyond the latest group.
+
+### Documentation rewrite (2026-12-02)
+
+- README and `docs/` describe the MIT fork: `docs/features.md` (feature list and app mapping), `docs/mcp/index.md` (tool groups generated from the
+  registries, staff-scoped admin scope, limits), `docs/development/ci-cd.md` (GitHub Actions + GHCR) and the configuration reference (new "Additional
+  backend variables" section). Install guides use `ghcr.io/yorch/baserow/<image>`; the Helm chart is installed from `deploy/helm/baserow` (no Helm repo).
+- Removed `docs/plugins/custom-client-scripts.md` and its env var row: `BASEROW_EXTRA_CLIENT_SCRIPT_URLS` is not implemented in the fork.
+- Docs still mentioning premium/enterprise on purpose: `docs/technical/template-marketplace/content-rules.md`, `docs/testing/*`, `docs/decisions/*` (historical).
+- Dead settings left in code/compose: `BASEROW_OSS_ONLY`, `BASEROW_SEAT_USAGE_JOB_CRONTAB`, `BASEROW_ROLE_USAGE_QUEUE`, `LICENSE_AUTHORITY_CHECK_TIMEOUT_SECONDS`.
