@@ -163,6 +163,16 @@ class ServiceFixtures:
     def create_core_iterator_service(self, **kwargs):
         return self.create_service(CoreIteratorService, **kwargs)
 
+    def create_core_code_service(self, **kwargs):
+        from baserow.contrib.builder_extras.models import CoreCodeService
+
+        return self.create_service(CoreCodeService, **kwargs)
+
+    def create_core_xls_file_reader_service(self, **kwargs):
+        from baserow.contrib.builder_extras.models import CoreXLSFileReaderService
+
+        return self.create_service(CoreXLSFileReaderService, **kwargs)
+
     def create_core_csv_file_reader_service(self, **kwargs):
         return self.create_service(CoreCSVFileReaderService, **kwargs)
 

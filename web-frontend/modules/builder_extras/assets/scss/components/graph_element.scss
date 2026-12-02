@@ -1,0 +1,27 @@
+.graph-element {
+  width: 100%;
+}
+
+.graph-element__chart {
+  height: 320px;
+}
+
+.graph-element-form__series-title {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.graph-element-form__series {
+  border: 1px solid $palette-neutral-200;
+  border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.graph-element-form__series-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
