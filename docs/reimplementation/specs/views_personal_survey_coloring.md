@@ -333,7 +333,7 @@ visible at the same time."; icon `iconoir-reports`; `isDeactivated` false;
   background of a row". Both: `getImage` (svg illustration), `isCompatible(view)` true for
   view types grid, gallery, kanban, calendar, timeline AND not public view
   (`$store.getters['page/view/public/getIsPublic']` false); `canAdd({view})` -> `[false,
-  "You can only have one decoration of that type for a view"]` if one of that type already in
+  "A view can contain just one decoration of this kind"]` if one of that type already in
   `view.decorations`, else `[true]`; `isDeactivated` false; `getComponent(workspaceId)` returns
   `LeftBorderColorViewDecorator` / `BackgroundColorViewDecorator`.
   Components: prop `value` (String color name, may be ""); left border renders div
@@ -341,13 +341,13 @@ visible at the same time."; icon `iconoir-reports`; `isDeactivated` false;
   default slot in a div with `background-color--<value>`.
 - Value providers (`$registry.register('decoratorValueProvider', ...)`):
   `SingleSelectColorValueProviderType` type `single_select_color`, name "Single select",
-  description "Color rows the same as a single select value", icon `baserow-icon-single-select`,
+  description "Use the color of a single select option for the row", icon `baserow-icon-single-select`,
   `getValue({options,fields,row})` = `row['field_'+options.field_id]?.color || ''`,
   `getDefaultConfiguration({fields})` = `{field_id: first single_select field id or null}`,
   form `SingleSelectColorValueProviderForm` (props options, database, view, table, fields,
-  readOnly; uses core `ChooseSingleSelectField` with label "Which single select field should the row be colored by?"; emits `update` `{field_id}`).
+  readOnly; uses core `ChooseSingleSelectField` with label "Which single select field determines the row color?"; emits `update` `{field_id}`).
   `ConditionalColorValueProviderType` type `conditional_color`, name "Conditions", description
-  "Color rows when they match the conditions", icon `iconoir-filter`; default conf
+  "Color the rows that satisfy your conditions", icon `iconoir-filter`; default conf
   `{default:null, colors:[defaultColor]}`; `getValue`: iterate `options.colors` in order; first
   color whose filters match returns its color (rows with id -1/undefined never match; empty
   filters = always match); matching uses core util `matchSearchFilters(registry, operator,
@@ -374,15 +374,15 @@ visible at the same time."; icon `iconoir-reports`; `isDeactivated` false;
 "To personal"/`toCollaborative` "To collaborative" (already core); `viewDecoratorType.
 leftBorderColor` "Left border", `leftBorderColorDescription` "Color the left border of a row",
 `backgroundColor` "Background color", `backgroundColorDescription` "Color the background of a
-row", `onlyOneDecoratorPerView` "You can only have one decoration of that type for a view";
+row", `onlyOneDecoratorPerView` "A view can contain just one decoration of this kind";
 `decoratorValueProviderType.singleSelectColor` "Single select", `singleSelectColorDescription`
-"Color rows the same as a single select value", `conditionalColor` "Conditions",
-`conditionalColorDescription` "Color rows when they match the conditions";
+"Use the color of a single select option for the row", `conditionalColor` "Conditions",
+`conditionalColorDescription` "Color the rows that satisfy your conditions";
 `conditionalColorValueProviderForm.{addCondition "Add condition", addConditionGroup "Add
 condition group", colorAlwaysApplyTitle "This color applies by default.", colorAlwaysApply "You
 can add conditions by clicking on the \"Add condition\" button.", addColor "Add color",
 deleteColor "Delete color", title "Colors"}`; `singleSelectColorValueProviderForm.chooseAColor`
-"Which single select field should the row be colored by?"; `formViewModeType.survey` "Survey",
+"Which single select field determines the row color?"; `formViewModeType.survey` "Survey",
 `.surveyDescription` "One field is visible at the same time."; `formViewModePreviewSurvey.
 orderFields` "Order fields"; `action.next` "Next" (core). Drop all "onlyForPremium",
 "deactivated", "more information", paid-feature texts.

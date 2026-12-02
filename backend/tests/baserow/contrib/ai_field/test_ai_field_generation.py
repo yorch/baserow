@@ -14,8 +14,8 @@ from rest_framework.status import (
 from baserow.contrib.ai_field.handler import AIFieldHandler
 from baserow.contrib.ai_field.models import AIFieldScheduledUpdate
 from baserow.contrib.ai_field.tasks import (
-    generate_scheduled_ai_field_generation,
-    periodic_reschedule_old_ai_field_generation,
+    run_queued_ai_field_generation,
+    requeue_stale_ai_field_generations,
     schedule_ai_field_generation,
 )
 from baserow.contrib.database.fields.handler import FieldHandler
@@ -214,11 +214,11 @@ def test_auto_update_schedule_and_task(data_fixture, ai_setup):
     user, table, source, field, rows = ai_setup
     FieldHandler().update_field(user, field, ai_auto_update=True)
 
-    with patch("baserow.contrib.ai_field.tasks._schedule_generate_ai_value_generation"):
+    with patch("baserow.contrib.ai_field.tasks._enqueue_ai_generation"):
         schedule_ai_field_generation(field.id, [rows[0].id, rows[0].id, rows[1].id])
     assert AIFieldScheduledUpdate.objects.filter(field_id=field.id).count() == 2
 
-    generate_scheduled_ai_field_generation(field.id)
+    run_queued_ai_field_generation(field.id)
     assert AIFieldScheduledUpdate.objects.filter(field_id=field.id).count() == 0
     row = table.get_model().objects.get(id=rows[0].id)
     assert "Hello a" in getattr(row, f"field_{field.id}")
@@ -229,8 +229,8 @@ def test_periodic_task_purges_stale(data_fixture, ai_setup):
     user, table, source, field, rows = ai_setup
     # auto update off: the scheduled rows are purged.
     schedule_ai_field_generation(field.id, [rows[0].id])
-    with patch("baserow.contrib.ai_field.tasks._schedule_generate_ai_value_generation"):
-        periodic_reschedule_old_ai_field_generation()
+    with patch("baserow.contrib.ai_field.tasks._enqueue_ai_generation"):
+        requeue_stale_ai_field_generations()
     assert not AIFieldScheduledUpdate.objects.exists()
 
 
@@ -238,7 +238,7 @@ def test_periodic_task_purges_stale(data_fixture, ai_setup):
 def test_dependency_change_schedules_rows(data_fixture, ai_setup):
     user, table, source, field, rows = ai_setup
     FieldHandler().update_field(user, field, ai_auto_update=True)
-    with patch("baserow.contrib.ai_field.tasks._schedule_generate_ai_value_generation"):
+    with patch("baserow.contrib.ai_field.tasks._enqueue_ai_generation"):
         from baserow.contrib.database.rows.handler import RowHandler
 
         with transaction.atomic():

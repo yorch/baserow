@@ -18,7 +18,7 @@
   },
   "kanbanViewStakedBy": {
     "title": "Group field",
-    "chooseField": "Which single select field should the cards be stacked by?"
+    "chooseField": "Which single select field determines the stacks of the cards?"
   },
   "kanbanViewOptionForm": {
     "selectOption": "Select option"
@@ -28,13 +28,13 @@
     "editStack": "Edit stack",
     "deleteStack": "Delete stack",
     "delete": "Delete {name}",
-    "deleteDescription": "Are you sure that you want to delete stack {name}? Deleting the stack results in deleting the select option of the single select field, which might result into data loss because row values are going to be set to empty."
+    "deleteDescription": "Do you really want to delete the stack {name}? This also removes the matching option from the single select field, so the rows that used it will end up with an empty value and that data is lost."
   },
   "calendarViewType": {
-    "sharedViewText": "Allow anyone to see the data in this view or sync events to your external calendar.",
+    "sharedViewText": "Let anybody see the data of this view, or subscribe to its events from another calendar app.",
     "sharedViewEnableSyncToExternalCalendar": "Sync to an external calendar",
     "sharedViewDisableSyncToExternalCalendar": "Disable external sync",
-    "sharedViewDescription": "Paste this link into your calendar application",
+    "sharedViewDescription": "Add this link to your calendar app",
     "sharedViewTitle": "Sync to an external calendar"
   },
   "calendarViewHeader": {
@@ -52,8 +52,8 @@
     "today": "Today"
   },
   "dateFieldSelectForm": {
-    "dateField": "Which field would you like to use for this view?",
-    "noCompatibleDateFields": "There are no date fields in this table, please create one first."
+    "dateField": "Which date field should this view use?",
+    "noCompatibleDateFields": "This table has no date field yet. Create one first."
   },
   "selectDateFieldModal": {
     "chooseDateField": "Choose date field",
@@ -69,9 +69,9 @@
   "timelineDateSettingsForm": {
     "startDateField": "Start date",
     "endDateField": "End date",
-    "noCompatibleDateFields": "Date fields are missing in the table. Please create a start and end date field in the table first.",
+    "noCompatibleDateFields": "The table lacks date fields. First add a field for the start date and one for the end date.",
     "incompatibleFieldsErrorTitle": "Incompatible fields",
-    "incompatibleFieldsErrorMessage": "Fields are not compatible. Please choose two valid date fields in the table that use the same settings for 'include time' and use the same timezone for all collaborators.",
+    "incompatibleFieldsErrorMessage": "These fields cannot be combined. Select two date fields that agree on 'include time' and that use one shared timezone for all collaborators.",
     "forceTimezone": "{timezone}",
     "includeTime": "date and time",
     "dateOnly": "date only",
@@ -84,7 +84,7 @@
     "month": "Month",
     "quarter": "Quarter",
     "year": "Year",
-    "disabledTooltip": "This option is available only for date fields with `include time` enabled."
+    "disabledTooltip": "Only available for date fields that have `include time` switched on."
   },
   "initTimelineViewSettings": {
     "settings": "Date settings"

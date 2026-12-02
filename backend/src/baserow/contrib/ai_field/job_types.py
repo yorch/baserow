@@ -196,7 +196,7 @@ class GenerateAIValuesJobType(JobType):
 
         # The model check comes before the prompt check, because an unavailable model
         # is something the user can't fix in the prompt.
-        AIFieldHandler.get_valid_model_type_or_raise(
+        AIFieldHandler.get_supported_generative_model(
             workspace, field.ai_generative_ai_type, field.ai_generative_ai_model
         )
         prompt_error = get_ai_prompt_error(field.ai_prompt, table.id)
@@ -276,7 +276,7 @@ class GenerateAIValuesJobType(JobType):
         )
 
         try:
-            AIFieldHandler.get_valid_model_type_or_raise(
+            AIFieldHandler.get_supported_generative_model(
                 workspace, field.ai_generative_ai_type, field.ai_generative_ai_model
             )
         except (GenerativeAITypeDoesNotExist, ModelDoesNotBelongToType) as exc:

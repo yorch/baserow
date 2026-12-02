@@ -26,7 +26,7 @@ def notify_on_row_comment_created(sender, row_comment, row, user, mentions, **kw
     mentioned_ids = {mentioned.id for mentioned in mentions}
     RowCommentMentionNotificationType.notify(row_comment, row, user, mentions)
 
-    subscribers = RowCommentHandler.get_users_to_notify_for_comment(
+    subscribers = RowCommentHandler.collect_comment_recipients(
         row_comment, exclude_ids=mentioned_ids
     )
     RowCommentNotificationType.notify(row_comment, row, user, subscribers)

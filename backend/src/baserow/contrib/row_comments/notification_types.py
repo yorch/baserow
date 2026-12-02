@@ -75,7 +75,7 @@ class RowCommentMentionNotificationType(_RowCommentNotificationType):
     @classmethod
     def get_notification_title_for_email(cls, notification, context):
         return _(
-            "%(user)s mentioned you in row %(row_name)s in %(table_name)s."
+            "%(user)s tagged you in a comment on row %(row_name)s of %(table_name)s."
         ) % cls._title_values(notification)
 
 
@@ -85,5 +85,5 @@ class RowCommentNotificationType(_RowCommentNotificationType):
     @classmethod
     def get_notification_title_for_email(cls, notification, context):
         return _(
-            "%(user)s posted a comment in row %(row_name)s in %(table_name)s."
+            "%(user)s commented on row %(row_name)s of %(table_name)s."
         ) % cls._title_values(notification)
