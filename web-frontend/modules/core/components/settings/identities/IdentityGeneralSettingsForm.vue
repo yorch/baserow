@@ -39,9 +39,7 @@ export default {
   emits: ['update:modelValue'],
   computed: {
     canUseNoAccess() {
-      return this.roles.some(
-        (role) => role.uid === 'NO_ACCESS' && !role.isDeactivated
-      )
+      return this.roles.some((role) => role.uid === 'NO_ACCESS')
     },
   },
   methods: {

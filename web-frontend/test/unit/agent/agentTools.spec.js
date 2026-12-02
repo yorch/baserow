@@ -3,7 +3,6 @@ import {
   agentToolsRequiring,
   nextAskFirst,
   requiredAgentTools,
-  usableAgentTools,
 } from '@baserow/modules/agent/agentTools'
 
 const availableTools = [
@@ -39,16 +38,6 @@ describe('nextAskFirst', () => {
     expect(
       nextAskFirst(availableTools, prevAllowed, prevAskFirst, nextAllowed)
     ).toEqual(expected)
-  })
-})
-
-describe('usableAgentTools', () => {
-  test('leaves out the tools the workspace cannot use', () => {
-    const locked = { name: 'create_row_comments', deactivated: true }
-
-    expect(usableAgentTools([...availableTools, locked])).toEqual(
-      availableTools
-    )
   })
 })
 

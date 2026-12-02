@@ -42,13 +42,12 @@ describe('ItemPickerCard', () => {
   )
 
   test('keeps unavailable items interactive for the owner to explain restrictions', async () => {
-    const wrapper = await mountCard({ unavailable: true, locked: true })
+    const wrapper = await mountCard({ unavailable: true })
 
     await wrapper.get('button').trigger('click')
 
     expect(wrapper.get('button').element.disabled).toBe(false)
     expect(wrapper.get('button').attributes('aria-disabled')).toBe('true')
-    expect(wrapper.find('.item-picker-card__lock').exists()).toBe(true)
     expect(wrapper.emitted('click')).toHaveLength(1)
   })
 })

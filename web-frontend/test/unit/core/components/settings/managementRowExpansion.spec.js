@@ -28,10 +28,6 @@ class ExpandingMembersPlugin extends MembersPagePluginType {
     return 'expanding_members_test'
   }
 
-  isDeactivated() {
-    return false
-  }
-
   getRowExpansion() {
     return getRowExpansion('email', 'member', (row) => row.user_id)
   }

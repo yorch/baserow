@@ -66,22 +66,6 @@ export class WebhookEventType extends Registerable {
   getRelatedViewHelpText() {
     return null
   }
-
-  getDeactivatedText() {
-    return ''
-  }
-
-  getDeactivatedClickModal() {
-    return null
-  }
-
-  isDeactivated(workspaceId) {
-    return false
-  }
-
-  getFeatureName() {
-    return ''
-  }
 }
 
 export class RowsCreatedWebhookEventType extends WebhookEventType {

@@ -63,7 +63,6 @@
     <AgentServicePicker
       ref="picker"
       :available-types="availableTypes"
-      :workspace="workspace"
       :search-placeholder="$t('agent.searchActionTypes')"
       :empty-text="$t('agent.noActionTypes')"
       @select="addItem"

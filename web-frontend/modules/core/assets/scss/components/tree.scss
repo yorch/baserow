@@ -105,10 +105,6 @@ $tree-group-ease: cubic-bezier(0.22, 1, 0.36, 1);
     font-size: 13px;
   }
 
-  .tree__action--deactivated & {
-    color: $palette-neutral-500;
-  }
-
   &:hover {
     text-decoration: none;
   }

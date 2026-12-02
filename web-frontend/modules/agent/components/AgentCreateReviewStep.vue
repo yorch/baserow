@@ -184,7 +184,6 @@
   />
   <AgentToolPermissionsModal
     ref="toolPermissionsModal"
-    :workspace="workspace"
     :available-tools="availableTools"
     :allowed-tools="customToolsSeed.allowed_tools"
     :ask-first-tools="customToolsSeed.ask_first_tools"
@@ -204,7 +203,6 @@ import { UserSubjectType } from '@baserow/modules/core/subjectTypes'
 import IdentityService from '@baserow/modules/core/services/identity'
 import ManageIdentityModal from '@baserow/modules/core/components/settings/identities/ManageIdentityModal'
 import AgentToolPermissionsModal from '@baserow/modules/agent/components/configuration/AgentToolPermissionsModal'
-import { usableAgentTools } from '@baserow/modules/agent/agentTools'
 import {
   SCHEDULE_TRIGGER_TYPE,
   SETUP_ACTS_AS,
@@ -253,7 +251,7 @@ const identityIcon = $registry.get(
 ).identityIconClass
 const createIdentityModal = ref(null)
 const toolPermissionsModal = ref(null)
-const actionTypes = computed(() => setupActionTypes($registry, props.workspace))
+const actionTypes = computed(() => setupActionTypes($registry))
 const periodicType = $registry.get('service', SCHEDULE_TRIGGER_TYPE)
 const scheduleName = computed(() =>
   periodicType.getDefaultName(
@@ -309,7 +307,7 @@ const customToolsSeed = computed(
 const customSummary = computed(() =>
   t('agent.setupPermissionsCustomSummary', {
     on: props.modelValue.customTools.allowed_tools.length,
-    total: usableAgentTools(props.availableTools).length,
+    total: props.availableTools.length,
     count: props.modelValue.customTools.ask_first_tools.length,
   })
 )

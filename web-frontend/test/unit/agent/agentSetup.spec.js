@@ -27,9 +27,7 @@ describe('toolsForPermissions', () => {
     [SETUP_PERMISSIONS.ASK, ['list_tables', 'create_rows'], ['create_rows']],
     [SETUP_PERMISSIONS.CHANGE, ['list_tables', 'create_rows'], []],
   ])('%s', (permissions, allowed, askFirst) => {
-    const locked = { name: 'list_row_comments', deactivated: true }
-
-    expect(toolsForPermissions([...tools, locked], permissions)).toEqual({
+    expect(toolsForPermissions(tools, permissions)).toEqual({
       allowed_tools: allowed,
       ask_first_tools: askFirst,
     })
@@ -145,14 +143,10 @@ describe('newIdentityRole', () => {
   })
 
   test.each([
-    [[role('MEMBER'), role('BUILDER', { isDeactivated: true })], 'MEMBER'],
-    [
-      [role('BUILDER', { allowedSubjectTypes: ['baserow_enterprise.Team'] })],
-      undefined,
-    ],
+    [[role('BUILDER', { allowedSubjectTypes: ['baserow.Team'] })], undefined],
     [[role('MEMBER', { isVisible: false }), role('VIEWER')], undefined],
     [[], undefined],
-  ])('uses only an active, assignable role', (roles, expected) => {
+  ])('uses only a visible, assignable role', (roles, expected) => {
     expect(
       newIdentityRole({ _: { roles } }, { permissions: 'ask' }, [])?.uid
     ).toBe(expected)

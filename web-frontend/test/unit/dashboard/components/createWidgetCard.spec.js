@@ -4,10 +4,7 @@ import CreateWidgetCard from '@baserow/modules/dashboard/components/CreateWidget
 
 const tooltip = { mounted: vi.fn() }
 
-const widgetType = {
-  isAvailable: () => true,
-  getDeactivatedModal: () => null,
-}
+const widgetType = {}
 
 function mountCreateWidgetCard(disabled) {
   return mount(CreateWidgetCard, {
