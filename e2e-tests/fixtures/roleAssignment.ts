@@ -33,7 +33,7 @@ async function getMemberUserId(
   return workspaceUser.user_id;
 }
 
-/** Assigns the member's RBAC roles in one batch; needs an enterprise license. */
+/** Assigns the member's RBAC roles in one batch. */
 export async function assignRoles(
   admin: User,
   workspace: Workspace,
