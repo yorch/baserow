@@ -93,9 +93,7 @@ def get_participation_decisions(
             check: PermissionCheck(check.actor, PARTICIPATION_OPERATION, check.context)
             for check in group
         }
-        answers = manager.check_multiple_permissions(
-            list(translated.values()), target
-        )
+        answers = manager.check_multiple_permissions(list(translated.values()), target)
         for original, asked in translated.items():
             decisions[original] = answers.get(asked) is True
     return decisions

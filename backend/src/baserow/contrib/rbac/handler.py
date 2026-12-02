@@ -282,9 +282,7 @@ class RoleAssignmentHandler:
         is_workspace_scope = isinstance(scope, Workspace)
 
         if subject_type.has_direct_workspace_roles and is_workspace_scope:
-            return self._store_workspace_role(
-                subject, workspace, role, send_signals
-            )
+            return self._store_workspace_role(subject, workspace, role, send_signals)
 
         if role is None:
             return self.remove_role(subject, workspace, scope, send_signals)

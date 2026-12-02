@@ -76,6 +76,7 @@ from .serializers import (
     PublicChatStartRequestSerializer,
     PublicChatStopSerializer,
 )
+from .throttling import PublicChatAuthRateThrottle, PublicChatStartRateThrottle
 
 TAG = "Agent public chat"
 SLUG_PARAMETER = OpenApiParameter(
@@ -193,6 +194,11 @@ class PublicChatView(PublicChatBaseView):
 
 
 class PublicChatAuthView(PublicChatBaseView):
+    throttle_classes = (
+        *PublicChatBaseView.throttle_classes,
+        PublicChatAuthRateThrottle,
+    )
+
     @extend_schema(
         tags=[TAG],
         operation_id="authorize_agent_public_chat",
@@ -215,6 +221,11 @@ class PublicChatAuthView(PublicChatBaseView):
 
 
 class PublicChatConversationsView(PublicChatBaseView):
+    throttle_classes = (
+        *PublicChatBaseView.throttle_classes,
+        PublicChatStartRateThrottle,
+    )
+
     @extend_schema(
         tags=[TAG],
         operation_id="start_agent_public_chat_conversation",

@@ -9,7 +9,6 @@ from baserow.contrib.agents.participation import AgentParticipationHandler
 from baserow.contrib.rbac.teams import SubjectReference, TeamHandler
 from baserow.core.handler import CoreHandler
 from baserow.core.registries import permission_manager_type_registry
-
 from tests.baserow.contrib.rbac.helpers import set_workspace_role
 
 
@@ -70,9 +69,7 @@ def test_a_continue_rule_does_not_override_the_role(agent, member):
 
 
 @pytest.mark.django_db
-def test_a_custom_continue_rule_does_not_override_the_role(
-    agent, member, other_member
-):
+def test_a_custom_continue_rule_does_not_override_the_role(agent, member, other_member):
     _rule(agent, "continue", "CUSTOM", [member])
     set_workspace_role(agent.workspace, member, "VIEWER")
 
@@ -98,9 +95,7 @@ def test_the_permissions_object_follows_the_role(agent, member):
 
 
 @pytest.mark.django_db
-def test_admin_rules_resolve_the_admin_role_through_rbac(
-    agent, member, other_member
-):
+def test_admin_rules_resolve_the_admin_role_through_rbac(agent, member, other_member):
     _rule(agent, "chat", "ADMIN")
     set_workspace_role(agent.workspace, member, "NO_ROLE_LOW_PRIORITY")
     set_workspace_role(agent.workspace, other_member, "EDITOR")

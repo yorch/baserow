@@ -148,9 +148,13 @@ class AgentParticipationPermissionManagerType(
         allowed: dict[str, list[int]] = {CONTINUE_OPERATION: []}
         if is_admin is None:
             return {"denied": {}, "allowed": allowed}
-        rules = AgentParticipationRule.objects.filter(
-            agent__workspace=workspace, agent__trashed=False
-        ).select_related("agent").prefetch_related("users")
+        rules = (
+            AgentParticipationRule.objects.filter(
+                agent__workspace=workspace, agent__trashed=False
+            )
+            .select_related("agent")
+            .prefetch_related("users")
+        )
         continue_rules = []
         for rule in rules:
             passes = self._passes(rule.capability, rule, actor.id, is_admin)
