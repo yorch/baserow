@@ -432,7 +432,6 @@ describe('TemplateInstall', () => {
       testApp.mock.onPost(downloadUrl).reply(reply)
       const wrapper = await mountWithMenu({
         template: userTemplate,
-        source: 'browser',
       })
 
       await clickDownload(wrapper)
@@ -466,7 +465,6 @@ describe('TemplateInstall', () => {
       testApp.mock.onPost(downloadUrl).reply(202, runningJob())
       const wrapper = await mountWithMenu({
         template: userTemplate,
-        source: 'browser',
       })
 
       await clickDownload(wrapper)

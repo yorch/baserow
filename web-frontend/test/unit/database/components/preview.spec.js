@@ -73,42 +73,21 @@ describe('Preview component', () => {
       }
     )
     expect(wrapper.element).toMatchSnapshot()
+    // The PDF is rendered directly, there is no preview type to choose from.
+    expect(wrapper.find('.preview__select').exists()).toBe(false)
+    expect(wrapper.find('iframe').attributes('src')).toBe(
+      'https://baserow.io/file.pdf'
+    )
 
-    const button = wrapper.find('.preview__select-buttons button:first-child')
-    await button.trigger('click')
-
-    expect(wrapper.element).toMatchSnapshot()
-
-    // Test updating url reset the choice
+    // Updating the url renders the new file.
     await wrapper.setProps({
       mimeType: 'application/pdf',
       url: 'https://baserow.io/file2.pdf',
     })
 
     expect(wrapper.element).toMatchSnapshot()
-
-    const button2 = wrapper.find('.preview__select-buttons button:last-child')
-    await button2.trigger('click')
-
-    expect(wrapper.element).toMatchSnapshot()
-  })
-
-  test('Office preview', async () => {
-    const wrapper = await mountComponent(
-      {
-        mimeType:
-          'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        url: 'https://baserow.iapplication/vnd.openxmlformats-officedocument.wordprocessingml.documento/file.xlsx',
-      },
-      {
-        fallback: '<div class="default"/>',
-      }
+    expect(wrapper.find('iframe').attributes('src')).toBe(
+      'https://baserow.io/file2.pdf'
     )
-    expect(wrapper.element).toMatchSnapshot()
-
-    const button = wrapper.find('.preview__select-buttons button:first-child')
-    await button.trigger('click')
-
-    expect(wrapper.element).toMatchSnapshot()
   })
 })

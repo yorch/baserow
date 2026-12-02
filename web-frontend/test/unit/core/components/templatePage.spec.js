@@ -50,11 +50,11 @@ describe('TemplatePage', () => {
   const stubs = {
     TemplateDetails: defineComponent({
       name: 'TemplateDetails',
-      props: ['template', 'categories', 'showBack', 'tab'],
+      props: ['template', 'categories', 'showBack'],
       emits: ['back', 'outdated'],
       inject: { moderation: { from: TEMPLATE_MODERATION } },
       mounted() {
-        previews.push([this.template.slug, this.tab])
+        previews.push(this.template.slug)
       },
       template: `<div class="details">
         {{ template.name }}: {{ categories.map((c) => c.name).join(',') }}
@@ -161,7 +161,7 @@ describe('TemplatePage', () => {
     expect(wrapper.find('.list').isVisible()).toBe(false)
   })
 
-  test('previews only the picked template with its tab, and no tab when the history opens one', async () => {
+  test('previews only the picked template, and again when the history opens one', async () => {
     const wrapper = await mountPage('project-tracker')
     const router = useRouter()
 
@@ -177,13 +177,13 @@ describe('TemplatePage', () => {
     await flushPromises()
 
     expect(previews).toEqual([
-      ['project-tracker', null],
-      ['recipe-book', 'official'],
-      ['project-tracker', null],
+      'project-tracker',
+      'recipe-book',
+      'project-tracker',
     ])
   })
 
-  test('previews a template picked on the private link page once, on the template page, with its tab', async () => {
+  test('previews a template picked on the private link page once, on the template page', async () => {
     const Host = defineComponent({
       setup() {
         const route = useRoute()
@@ -210,10 +210,7 @@ describe('TemplatePage', () => {
     )
     await flushPromises()
 
-    expect(previews).toEqual([
-      ['crm-a1b2c3', null],
-      ['recipe-book', 'official'],
-    ])
+    expect(previews).toEqual(['crm-a1b2c3', 'recipe-book'])
   })
 
   test('opens a public template from the public tab', async () => {

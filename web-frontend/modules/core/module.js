@@ -71,7 +71,6 @@ export default defineNuxtModule({
         baserowMaxImportFileSizeMb: 512,
         featureFlags: '',
         baserowPresenceVisibleUsers: '3',
-        baserowDisableGoogleDocsFilePreview: '',
         baserowFrontendSameSiteCookie: 'lax',
         baserowFrontendCookiePrefix: '',
         baserowFrontendJobsPollingTimeoutMs: 2000,

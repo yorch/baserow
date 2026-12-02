@@ -20,8 +20,6 @@
         :workspace="workspace"
         :owner-actions="selectedOwnerActions"
         :delete-only="!userTemplatesAllowed"
-        :source="previewSource"
-        :tab="['browser', 'admin'].includes(previewSource) ? tab : null"
         show-back
         class="templates__body"
         @back="selectTemplate(null)"
@@ -207,11 +205,6 @@ export default {
       required: false,
       default: null,
     },
-    source: {
-      type: String,
-      required: false,
-      default: null,
-    },
   },
   data() {
     return {
@@ -221,7 +214,6 @@ export default {
       categories: [],
       selectedTemplate: null,
       selectedOwnerActions: false,
-      previewSource: 'browser',
       tab: 'official',
       sharedSearch: '',
       // The list of the user's templates is loaded when its tab is opened first.
@@ -336,7 +328,6 @@ export default {
      */
     async show(templateId = null, ...args) {
       const { listError, ownsError } = await this.openAndLoad(...args)
-      this.previewSource = templateId === null ? 'default' : 'link'
       const linked = typeof templateId === 'string'
       if (ownsError || (listError && !linked)) {
         this.failLoading(ownsError ?? listError)
@@ -449,7 +440,6 @@ export default {
       }
     },
     browseTemplate(template, own = false) {
-      this.previewSource = this.source === 'admin' ? 'admin' : 'browser'
       this.selectTemplate(template, own)
     },
     selectTemplate(template, own = false) {
