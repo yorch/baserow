@@ -124,7 +124,10 @@ def build_calendar(
         if include_time:
             event.add("dtstart", date_value.astimezone(tz))
         else:
-            event.add("dtstart", date_value.date())
+            event.add(
+                "dtstart",
+                date_value.date() if isinstance(date_value, datetime) else date_value,
+            )
         dtstamp = make_dtstamp(row.updated_on, tz)
         event.add("dtstamp", dtstamp)
         event.add("last-modified", dtstamp)

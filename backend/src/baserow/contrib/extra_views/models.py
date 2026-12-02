@@ -96,8 +96,7 @@ class CalendarView(View):
         null=True,
         default=False,
         db_index=True,
-        help_text="Indicates whether the iCal feed of the view is publicly "
-        "accessible.",
+        help_text="Indicates whether the iCal feed of the view is publicly accessible.",
     )
     ical_slug = models.SlugField(
         null=True,

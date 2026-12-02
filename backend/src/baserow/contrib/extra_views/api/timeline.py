@@ -78,9 +78,7 @@ from .errors import (
 _EXCEPTIONS = {
     UserNotInWorkspace: ERROR_USER_NOT_IN_GROUP,
     ViewDoesNotExist: ERROR_TIMELINE_DOES_NOT_EXIST,
-    TimelineViewHasInvalidDateSettings: (
-        ERROR_TIMELINE_VIEW_HAS_INVALID_DATE_SETTINGS
-    ),
+    TimelineViewHasInvalidDateSettings: (ERROR_TIMELINE_VIEW_HAS_INVALID_DATE_SETTINGS),
     IncompatibleField: ERROR_INCOMPATIBLE_FIELD,
     FilterFieldNotFound: ERROR_FILTER_FIELD_NOT_FOUND,
     ViewFilterTypeDoesNotExist: ERROR_VIEW_FILTER_TYPE_DOES_NOT_EXIST,

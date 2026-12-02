@@ -12,7 +12,10 @@ from baserow.contrib.database.api.fields.errors import (
     ERROR_FIELD_NOT_IN_TABLE,
     ERROR_INCOMPATIBLE_FIELD,
 )
-from baserow.contrib.database.fields.exceptions import FieldNotInTable, IncompatibleField
+from baserow.contrib.database.fields.exceptions import (
+    FieldNotInTable,
+    IncompatibleField,
+)
 from baserow.contrib.database.fields.models import (
     Field,
     FileField,
@@ -92,9 +95,7 @@ class _FieldOptionsViewTypeMixin:
         field_options = view.get_field_options(create_if_missing=True).order_by(
             "-field__primary", "field__id"
         )
-        ids_to_update = [
-            f.id for f in field_options[0 : self.initially_visible_fields]
-        ]
+        ids_to_update = [f.id for f in field_options[0 : self.initially_visible_fields]]
         if ids_to_update:
             self.field_options_model_class.objects.filter(id__in=ids_to_update).update(
                 hidden=False
@@ -309,18 +310,6 @@ class KanbanViewType(_FieldOptionsViewTypeMixin, ViewType):
                 single_select_field_id=None
             )
 
-    def after_fields_type_change(self, fields):
-        for field in fields:
-            specific_type = field_type_registry.get_by_model(field.specific_class)
-            if not specific_type.can_represent_files(field):
-                KanbanView.objects.filter(card_cover_image_field_id=field.id).update(
-                    card_cover_image_field_id=None
-                )
-            if not specific_type.can_represent_select_options(field):
-                KanbanView.objects.filter(single_select_field_id=field.id).update(
-                    single_select_field_id=None
-                )
-
 
 def _validate_date_field(field, table: Table, view_name: str):
     """
@@ -347,7 +336,7 @@ class CalendarViewType(_FieldOptionsViewTypeMixin, ViewType):
     field_options_related_name = "calendarviewfieldoptions_set"
     id_mapping_key = "database_calendar_view_field_options"
     initially_visible_fields = 1
-    allowed_fields = ["date_field", "ical_public"]
+    allowed_fields = ["date_field", "ical_public", "ical_slug"]
     serializer_field_names = ["date_field", "ical_public", "ical_feed_url"]
     serializer_field_overrides = {
         "date_field": serializers.PrimaryKeyRelatedField(
@@ -363,9 +352,10 @@ class CalendarViewType(_FieldOptionsViewTypeMixin, ViewType):
             default=None,
             help_text="Whether the iCal feed of the view is publicly accessible.",
         ),
-        "ical_feed_url": serializers.SerializerMethodField(
+        "ical_feed_url": serializers.CharField(
+            read_only=True,
             help_text="The URL of the iCal feed. It is only active when "
-            "`ical_public` is true."
+            "`ical_public` is true.",
         ),
     }
     api_exceptions_map = {
@@ -412,14 +402,6 @@ class CalendarViewType(_FieldOptionsViewTypeMixin, ViewType):
 
     def after_field_delete(self, field: Field) -> None:
         CalendarView.objects.filter(date_field_id=field.id).update(date_field_id=None)
-
-    def after_fields_type_change(self, fields):
-        for field in fields:
-            field_type = field_type_registry.get_by_model(field.specific_class)
-            if not field_type.can_represent_date(field.specific):
-                CalendarView.objects.filter(date_field_id=field.id).update(
-                    date_field_id=None
-                )
 
 
 class TimelineViewType(_FieldOptionsViewTypeMixin, ViewType):
@@ -513,9 +495,3 @@ class TimelineViewType(_FieldOptionsViewTypeMixin, ViewType):
         TimelineView.objects.filter(end_date_field_id=field.id).update(
             end_date_field_id=None
         )
-
-    def after_fields_type_change(self, fields):
-        for field in fields:
-            field_type = field_type_registry.get_by_model(field.specific_class)
-            if not field_type.can_represent_date(field.specific):
-                self.after_field_delete(field)

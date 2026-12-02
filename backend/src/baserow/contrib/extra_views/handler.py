@@ -1,6 +1,7 @@
 from collections import defaultdict
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta, timezone as dt_timezone
+from datetime import datetime, timedelta
+from datetime import timezone as dt_timezone
 from typing import Any, Dict, List, Optional
 from zoneinfo import ZoneInfo
 
@@ -56,7 +57,9 @@ class KanbanHandler:
 
         db_column = single_select_field.db_column
         if stack_settings is None:
-            option_ids = list(single_select_field.select_options.values_list("id", flat=True))
+            option_ids = list(
+                single_select_field.select_options.values_list("id", flat=True)
+            )
             stack_settings = [
                 SelectOptionStackSettings(None, default_limit, default_offset)
             ] + [
@@ -106,10 +109,9 @@ class KanbanHandler:
                 stack_q = Q(**{f"{db_column}__isnull": True})
             else:
                 stack_q = Q(**{db_column: s.option_id})
-            sub_query = (
-                queryset.filter(stack_q)
-                .values("id")[s.offset : s.offset + s.limit]
-            )
+            sub_query = queryset.filter(stack_q).values("id")[
+                s.offset : s.offset + s.limit
+            ]
             stack_filter |= Q(id__in=sub_query)
 
         if not stack_filter:
@@ -213,14 +215,22 @@ class CalendarHandler:
         if not days:
             return result
 
-        range_start, range_end = days[0][1], days[-1][2]
+        includes_time = bool(getattr(specific, "date_include_time", False))
+
+        def bound(value: datetime):
+            # Date only fields are stored as plain dates.
+            return value if includes_time else value.date()
+
+        range_start, range_end = bound(days[0][1]), bound(days[-1][2])
         in_range = queryset.filter(
             **{f"{db_column}__gte": range_start, f"{db_column}__lt": range_end}
         )
 
         counts = (
             in_range.order_by()
-            .annotate(_calendar_day=TruncDate(db_column, tzinfo=tz))
+            .annotate(
+                _calendar_day=TruncDate(db_column, tzinfo=tz if includes_time else None)
+            )
             .values("_calendar_day")
             .annotate(_calendar_count=Count("id"))
             .values_list("_calendar_day", "_calendar_count")
@@ -240,7 +250,10 @@ class CalendarHandler:
                 continue
             sub_query = (
                 in_range.filter(
-                    **{f"{db_column}__gte": start, f"{db_column}__lt": end}
+                    **{
+                        f"{db_column}__gte": bound(start),
+                        f"{db_column}__lt": bound(end),
+                    }
                 )
                 .order_by(*ordering)
                 .values("id")[offset : offset + limit]
@@ -253,12 +266,10 @@ class CalendarHandler:
         rows_by_day = defaultdict(list)
         for row in in_range.filter(day_filter).order_by(*ordering):
             value = getattr(row, db_column)
-            rows_by_day[value.astimezone(tz).date().isoformat()].append(row)
+            if isinstance(value, datetime):
+                value = value.astimezone(tz).date()
+            rows_by_day[value.isoformat()].append(row)
         for key, rows in rows_by_day.items():
             if key in result:
                 result[key]["results"] = rows
         return result
-
-
-def date_to_day_string(value: date) -> str:
-    return value.isoformat()

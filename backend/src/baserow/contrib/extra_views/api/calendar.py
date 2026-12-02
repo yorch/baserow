@@ -454,11 +454,9 @@ class RotateCalendarIcalSlugView(APIView):
     )
     @transaction.atomic
     def post(self, request: Request, view_id: int) -> Response:
-        view = (
-            ViewHandler()
-            .get_view_for_update(request.user, view_id, CalendarView)
-            .specific
-        )
+        view = ViewHandler().get_view_for_update(request.user, view_id).specific
+        if not isinstance(view, CalendarView):
+            raise ViewDoesNotExist()
         view = action_type_registry.get_by_type(RotateCalendarIcalSlugActionType).do(
             request.user, view
         )

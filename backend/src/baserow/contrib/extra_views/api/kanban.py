@@ -270,9 +270,7 @@ class KanbanViewView(APIView):
                 )
             )
         if row_metadata:
-            response["row_metadata"] = serialize_rows_metadata(
-                request.user, view, rows
-            )
+            response["row_metadata"] = serialize_rows_metadata(request.user, view, rows)
 
         view_loaded.send(
             sender=self,

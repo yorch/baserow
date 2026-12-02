@@ -1,3 +1,5 @@
+from django.shortcuts import reverse
+
 import pytest
 from rest_framework.status import (
     HTTP_200_OK,
@@ -5,8 +7,6 @@ from rest_framework.status import (
     HTTP_401_UNAUTHORIZED,
     HTTP_404_NOT_FOUND,
 )
-
-from django.shortcuts import reverse
 
 
 def _setup(data_fixture, extra, **view_kwargs):
@@ -227,10 +227,14 @@ def test_kanban_public(api_client, data_fixture, extra):
     # Ad-hoc order replaces the view sorts.
     data_fixture.create_view_sort(view=view, field=text, order="ASC")
     response = api_client.get(f"{url}?order_by=-field_{text.id}")
-    names = [r[f"field_{text.id}"] for r in response.json()["rows"][str(a.id)]["results"]]
+    names = [
+        r[f"field_{text.id}"] for r in response.json()["rows"][str(a.id)]["results"]
+    ]
     assert names == ["row1", "row0"]
     response = api_client.get(url)
-    names = [r[f"field_{text.id}"] for r in response.json()["rows"][str(a.id)]["results"]]
+    names = [
+        r[f"field_{text.id}"] for r in response.json()["rows"][str(a.id)]["results"]
+    ]
     assert names == ["row0", "row1"]
 
     # Saved filters on hidden fields still apply.
@@ -254,6 +258,4 @@ def test_kanban_public_not_public_and_password(api_client, data_fixture, extra):
     ViewHandler().update_view(user, view, public_view_password="secret")
     response = api_client.get(url)
     assert response.status_code == HTTP_401_UNAUTHORIZED
-    assert (
-        response.json()["error"] == "ERROR_NO_AUTHORIZATION_TO_PUBLICLY_SHARED_VIEW"
-    )
+    assert response.json()["error"] == "ERROR_NO_AUTHORIZATION_TO_PUBLICLY_SHARED_VIEW"
