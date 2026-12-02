@@ -75,6 +75,9 @@ EXPECTED = {
     "list_element_actions": (True, False),
     "create_element_actions": (False, False),
     "update_element_action": (False, True),
+    "list_row_comments": (True, False),
+    "search_row_comments": (True, False),
+    "create_row_comments": (False, False),
     # Disabled tools, annotated so they are ready when enabled.
     "update_table": (False, True),
     "delete_table": (False, True),

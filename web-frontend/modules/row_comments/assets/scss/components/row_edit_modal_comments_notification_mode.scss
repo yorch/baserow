@@ -1,0 +1,40 @@
+.row-edit-modal-comments-notification-mode {
+  display: inline-block;
+}
+
+.row-edit-modal-comments-notification-mode__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: $palette-neutral-1000;
+
+  &:hover {
+    background: $palette-neutral-100;
+  }
+}
+
+.row-edit-modal-comments-notification-mode__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 280px;
+}
+
+.row-edit-modal-comments-notification-mode__title {
+  font-weight: 600;
+}
+
+.row-edit-modal-comments-notification-mode__description {
+  font-size: 12px;
+  color: $palette-neutral-900;
+  white-space: normal;
+}
+
+.row-edit-modal-comments-notification-mode__check {
+  flex-shrink: 0;
+  color: $palette-blue-600;
+}
