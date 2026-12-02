@@ -4,12 +4,12 @@ import { notifyIf } from '@baserow/modules/core/utils/error'
 import AgentChannelService from '@baserow/modules/agents/services/agentChannels'
 
 /**
- * The channels of one agent: loads them and keeps the list in step with what the
- * server accepted. Values are saved one request at a time per call; a rejected
- * value leaves the channel as the server holds it.
+ * Reactive list of an agent's channels. It fetches them and mirrors whatever the
+ * server accepted; when an update is rejected, the channel keeps the server's
+ * version rather than the rejected draft.
  *
- * @param {import('vue').Ref<object>} agent The agent whose channels are listed.
- * @returns {object} The channels, their loading state and the actions.
+ * @param {import('vue').Ref<object>} agent Reactive reference to the agent.
+ * @returns {object} The channel list, loading flags and mutating actions.
  */
 export function useChannelList(agent) {
   const { $client } = useNuxtApp()
@@ -55,9 +55,9 @@ export function useChannelList(agent) {
   }
 
   /**
-   * @param {object} channel The channel to change.
-   * @param {object} values The values to save.
-   * @returns {Promise<boolean>} Whether the server accepted them.
+   * @param {object} channel Channel being edited.
+   * @param {object} values Fields to send to the server.
+   * @returns {Promise<boolean>} True when the server accepted the update.
    */
   async function updateChannel(channel, values) {
     savingIds.value = new Set(savingIds.value).add(channel.id)

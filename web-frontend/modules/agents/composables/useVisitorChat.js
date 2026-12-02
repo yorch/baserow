@@ -17,7 +17,7 @@ import {
 
 const RECONNECT_DELAY_MS = 1000
 
-/** @returns {string} A random identifier for a message or a conversation start. */
+/** @returns {string} A fresh random id for a message or a conversation. */
 export function randomId() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID()
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
@@ -29,13 +29,13 @@ export function randomId() {
 const errorCodeOf = (error) => error?.response?.data?.error
 
 /**
- * The state of one visitor's conversation on a public chat page. The visitor's
- * tokens live in the browser's local storage per chat, so a reload continues the
- * conversation. A message that failed to send is sent again with the same id, so
- * the server never adds it twice.
+ * Drives a visitor's conversation on a public chat page. Tokens are stored in
+ * local storage under the chat slug so that reloading resumes the same
+ * conversation, and a message whose delivery failed is retried under its original
+ * id, which keeps the server from storing it twice.
  *
- * @param {string} slug The slug of the public chat.
- * @returns {object} The state of the page and its actions.
+ * @param {string} slug Slug identifying the public chat.
+ * @returns {object} Reactive page state plus the actions to change it.
  */
 export function useVisitorChat(slug) {
   const { $client } = useNuxtApp()
@@ -51,7 +51,7 @@ export function useVisitorChat(slug) {
   const sendError = ref('')
   const passwordError = ref('')
   let tokens = { access: null, conversation: null }
-  // The key of the first message and the id of the next one, kept until sent.
+  // Ids reused when a send is retried: the start key and the next message id.
   let pendingStart = null
   let pendingMessage = null
   let abort = null

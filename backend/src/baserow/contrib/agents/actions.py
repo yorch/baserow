@@ -17,7 +17,7 @@ from .signals import agent_participation_rule_updated
 
 
 class UpdateAgentParticipationRuleActionType(ActionType):
-    """Changes who takes part in an agent. Recorded for the audit log, not undone."""
+    """Edit a participation rule of an agent; logged but not undoable."""
 
     type = "update_agent_participation_rule"
     description = ActionTypeDescription(
@@ -48,12 +48,12 @@ class UpdateAgentParticipationRuleActionType(ActionType):
         users: list[AbstractUser],
     ) -> AgentApplication:
         """
-        :param user: The user changing the rule.
-        :param agent_id: The id of the agent.
+        :param user: Who performs the change.
+        :param agent_id: Id of the agent to update.
         :param capability: `chat`, `approve` or `continue`.
-        :param role: The role to set.
-        :param users: The people a custom rule names.
-        :return: The agent.
+        :param role: Role to apply to the capability.
+        :param users: Users named when the role is custom.
+        :return: The updated agent.
         """
 
         agent = AgentParticipationService().update_rule(

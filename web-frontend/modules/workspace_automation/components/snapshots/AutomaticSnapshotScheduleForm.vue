@@ -148,7 +148,9 @@ const values = reactive(
 const errors = ref({})
 const weekdays = WEEKDAYS
 
-const intervals = computed(() => listPermittedIntervals(props.minIntervalMinutes))
+const intervals = computed(() =>
+  listPermittedIntervals(props.minIntervalMinutes)
+)
 const minimumMinutes = computed(() =>
   getMinimumMinutes(props.minIntervalMinutes)
 )

@@ -22,10 +22,11 @@ class ListRowCommentsAgentToolType(DatabaseAgentToolType):
     def get_step_preview(
         self, ctx: ToolContext, arguments: dict[str, Any]
     ) -> StepPreview:
-        table, reference = table_reference(ctx, arguments["table_id"])
-        names = row_names(ctx, table, [arguments["row_id"]]) if table else {}
-        row = names.get(arguments["row_id"])
-        return StepPreview({**reference, "row": row or arguments["row_id"]})
+        row_id = arguments["row_id"]
+        table, details = table_reference(ctx, arguments["table_id"])
+        label = row_names(ctx, table, [row_id]).get(row_id) if table else None
+        details["row"] = label or row_id
+        return StepPreview(details)
 
     def get_step_facts(
         self, ctx: ToolContext, arguments: dict[str, Any], result: Any
@@ -56,21 +57,18 @@ class CreateRowCommentsAgentToolType(DatabaseAgentToolType):
     def get_step_preview(
         self, ctx: ToolContext, arguments: dict[str, Any]
     ) -> StepPreview:
-        table, reference = table_reference(ctx, arguments["table_id"])
-        preview = StepPreview(reference, "comments")
-        comments = preview.cut_items(arguments["comments"])
-        names = (
-            row_names(ctx, table, [comment["row_id"] for comment in comments])
-            if table
-            else {}
-        )
-        preview.items = [
-            {
-                "row": names.get(comment["row_id"], comment["row_id"]),
-                "text": comment["text"],
-            }
-            for comment in comments
-        ]
+        table, details = table_reference(ctx, arguments["table_id"])
+        preview = StepPreview(details, "comments")
+        shown = preview.cut_items(arguments["comments"])
+        labels = {}
+        if table:
+            labels = row_names(ctx, table, [entry["row_id"] for entry in shown])
+        preview.items = []
+        for entry in shown:
+            row_id = entry["row_id"]
+            preview.items.append(
+                {"row": labels.get(row_id, row_id), "text": entry["text"]}
+            )
         return preview
 
     def get_step_facts(

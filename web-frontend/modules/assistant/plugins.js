@@ -9,9 +9,7 @@ export class AssistantPlugin extends BaserowPlugin {
   }
 
   getSidebarWorkspaceComponents(workspace) {
-    return assistantIsUsable(this.app, workspace)
-      ? [AssistantSidebarItem]
-      : []
+    return assistantIsUsable(this.app, workspace) ? [AssistantSidebarItem] : []
   }
 
   getRightSidebarWorkspaceComponents(workspace) {

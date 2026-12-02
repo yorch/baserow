@@ -62,7 +62,7 @@ import { useChannelList } from '@baserow/modules/agents/composables/useChannelLi
 
 defineOptions({ inheritAttrs: false })
 defineProps({
-  /** Whether the user may add, change and delete channels. */
+  /** True when the current user is allowed to manage the channels. */
   editable: Boolean,
 })
 const { $registry } = useNuxtApp()

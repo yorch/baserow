@@ -192,9 +192,9 @@ describe('filterRoles', () => {
 
 describe('utils', () => {
   test('builds the key of a subject', () => {
-    expect(
-      teamSubjectKey({ subject_type: 'auth.User', subject_id: 4 })
-    ).toBe('auth.User:4')
+    expect(teamSubjectKey({ subject_type: 'auth.User', subject_id: 4 })).toBe(
+      'auth.User:4'
+    )
   })
 
   test('appends pages of role assignments without duplicates', () => {
