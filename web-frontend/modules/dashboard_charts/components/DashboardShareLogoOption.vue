@@ -4,7 +4,7 @@
       <i
         class="switch__icon dashboard-sharing__option-icon iconoir-eye-closed"
       />
-      <span>{{ $t('premiumDashboardShareOptions.hideLogo') }}</span>
+      <span>{{ $t('dashboardShareLogoOption.hideLogo') }}</span>
     </SwitchInput>
   </div>
 </template>
@@ -32,7 +32,7 @@ const toggle = async (checked) => {
   const previous = props.dashboard.show_logo
   emit('update-dashboard', { show_logo: !checked })
   try {
-    await DashboardService($client).updatePremiumAttributes(
+    await DashboardService($client).updateLogoVisibility(
       props.dashboard.id,
       {
         show_logo: !checked,

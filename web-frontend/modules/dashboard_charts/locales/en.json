@@ -1,5 +1,5 @@
 {
-  "premiumDashboardShareOptions": {
+  "dashboardShareLogoOption": {
     "hideLogo": "Hide Baserow logo on shared dashboard"
   },
   "chart": {
