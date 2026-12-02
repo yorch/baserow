@@ -1,0 +1,7 @@
+// Entry of the SSO styles. Only the core layers that emit no CSS are imported, for
+// the variables, placeholders and mixins.
+@import '@baserow/modules/core/assets/scss/colors';
+@import '@baserow/modules/core/assets/scss/variables';
+@import '@baserow/modules/core/assets/scss/placeholders';
+@import '@baserow/modules/core/assets/scss/mixins/all';
+@import 'components/all';

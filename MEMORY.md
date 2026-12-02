@@ -127,3 +127,10 @@ Historical context and design decisions for this fork. Keep this updated.
   `inject('getRowPosition')`.
 - Kanban/calendar views are Options API (they reuse the `viewDecoration` and `viewHelpers` mixins); every other new
   component uses `<script setup>`. The timeline bars are positioned in UTC (forced timezones are not applied yet).
+
+### sso: instance SSO and application user sources (2026-12-02)
+
+- App `baserow.contrib.sso` (label `sso`) and Nuxt module `web-frontend/modules/sso`. Provides the SAML/OAuth2 (Google, GitHub, Facebook, GitLab, generic)/OIDC auth providers, the admin auth-provider API and page, the `local_baserow` user source type and the `local_baserow_password`/`saml`/`openid_connect` app auth providers.
+- SAML issuer matching is strict `entityID` equality. The redirect URL port must match in `get_valid_frontend_url`. The app SAML domain is optional and unique per user source. The SSRF check reuses advocate (`BASEROW_SSO_ALLOW_PRIVATE_ADDRESS` relaxes it). SAML tests need `xmlsec1` and are skipped without it.
+- The application-user-limit/seat system is intentionally not implemented. The builder `auth_form` element and the `setup_user_source` MCP tool are deferred: the visitor login components exist but are not wired to an element yet.
+- Frontend forms: Vue `extends` does not inherit `setup()`, so GitLab/OIDC forms repeat `useVuelidate`. Forms await `v$.$validate()` on submit; in tests set values through `v$.values.<field>.$model` (direct `values` mutation is not seen by Vuelidate).

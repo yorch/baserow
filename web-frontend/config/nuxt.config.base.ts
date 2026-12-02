@@ -19,6 +19,7 @@ import pkg from '../package.json'
  */
 const baserowModules = [
   `./modules/core/module.js`,
+  `./modules/sso/module.js`,
   `./modules/export_types/module.js`,
   `./modules/ai_field/module.js`,
   `./modules/dashboard_charts/module.js`,
