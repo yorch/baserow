@@ -1,0 +1,21 @@
+.field-permissions__description {
+  margin-bottom: 16px;
+  color: $palette-neutral-700;
+}
+
+.field-permissions__subjects {
+  margin-top: 12px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.field-permissions__subject {
+  display: flex;
+  align-items: center;
+  padding: 6px 0;
+}
+
+.field-permissions__subject-name {
+  flex: 1;
+  margin-left: 8px;
+}
