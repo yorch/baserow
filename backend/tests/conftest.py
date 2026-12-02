@@ -17,16 +17,13 @@ from baserow.test_utils.pytest_conftest import *  # noqa: F403, F401
 def _register_stub_ai_provider_features():
     """
     The core AI provider handler is generic over the registered feature types, but the
-    features that use it (AI fields, the assistant) are provided by optional apps. When
+    features that use it (the assistant) are provided by optional apps. When
     those apps aren't installed, register minimal stand-ins so the core behaviour that
     is exercised through them (default model selection, in use guards, ...) is still
     tested.
     """
 
-    from baserow.core.ai_provider.constants import (
-        AI_PROVIDER_FEATURE_AI_FIELDS,
-        AI_PROVIDER_FEATURE_KUMA,
-    )
+    from baserow.core.ai_provider.constants import AI_PROVIDER_FEATURE_KUMA
     from baserow.core.ai_provider.registries import (
         AIProviderModelFeatureType,
         ai_provider_model_feature_type_registry,
@@ -36,11 +33,8 @@ def _register_stub_ai_provider_features():
         type = AI_PROVIDER_FEATURE_KUMA
         supports_default_model = True
 
-    class StubAIFieldsFeatureType(AIProviderModelFeatureType):
-        type = AI_PROVIDER_FEATURE_AI_FIELDS
-
     registered = []
-    for feature_type in (StubKumaFeatureType(), StubAIFieldsFeatureType()):
+    for feature_type in (StubKumaFeatureType(),):
         if feature_type.type not in ai_provider_model_feature_type_registry.registry:
             ai_provider_model_feature_type_registry.register(feature_type)
             registered.append(feature_type)
