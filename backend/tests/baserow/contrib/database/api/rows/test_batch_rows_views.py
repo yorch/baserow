@@ -81,7 +81,7 @@ def test_batch_create_rows_user_not_in_workspace(api_client, data_fixture):
     request_body = {
         "items": [
             {
-                f"field_11": "green",
+                "field_11": "green",
             },
         ]
     }
@@ -609,14 +609,14 @@ def test_batch_create_rows_user_field_names(api_client, data_fixture):
     expected_response_body = {
         "items": [
             {
-                f"id": 1,
+                "id": 1,
                 f"{text_field_name}": "white",
                 f"{number_field_name}": "120",
                 f"{boolean_field_name}": False,
                 "order": "1.00000000000000000000",
             },
             {
-                f"id": 2,
+                "id": 2,
                 f"{text_field_name}": "yellow",
                 f"{number_field_name}": None,
                 f"{boolean_field_name}": True,
@@ -800,11 +800,11 @@ def test_batch_create_rows_dependent_fields(api_client, data_fixture):
     expected_response_body = {
         "items": [
             {
-                f"id": 1,
+                "id": 1,
                 f"field_{formula_field.id}": f"{str(120 * 2)}",
             },
             {
-                f"id": 2,
+                "id": 2,
                 f"field_{formula_field.id}": f"{str(240 * 2)}",
             },
         ]
@@ -1076,8 +1076,8 @@ def test_batch_update_rows_user_not_in_workspace(api_client, data_fixture):
     request_body = {
         "items": [
             {
-                f"id": 1,
-                f"field_11": "green",
+                "id": 1,
+                "field_11": "green",
             },
         ]
     }
@@ -1196,11 +1196,11 @@ def test_batch_update_rows_field_validation(api_client, data_fixture):
     request_body = {
         "items": [
             {
-                f"id": row_1.id,
+                "id": row_1.id,
                 f"field_{number_field.id}": 120,
             },
             {
-                f"id": row_2.id,
+                "id": row_2.id,
                 f"field_{number_field.id}": -200,
             },
         ]
@@ -1327,13 +1327,13 @@ def test_batch_update_rows(api_client, data_fixture, include_metadata):
     request_body = {
         "items": [
             {
-                f"id": row_1.id,
+                "id": row_1.id,
                 f"field_{text_field.id}": "green",
                 f"field_{number_field.id}": 120,
                 f"field_{boolean_field.id}": True,
             },
             {
-                f"id": row_2.id,
+                "id": row_2.id,
                 f"field_{text_field.id}": "yellow",
                 f"field_{number_field.id}": 240,
                 f"field_{boolean_field.id}": False,
@@ -1343,14 +1343,14 @@ def test_batch_update_rows(api_client, data_fixture, include_metadata):
     expected_response_body = {
         "items": [
             {
-                f"id": row_1.id,
+                "id": row_1.id,
                 f"field_{text_field.id}": "green",
                 f"field_{number_field.id}": "120",
                 f"field_{boolean_field.id}": True,
                 "order": "1.00000000000000000000",
             },
             {
-                f"id": row_2.id,
+                "id": row_2.id,
                 f"field_{text_field.id}": "yellow",
                 f"field_{number_field.id}": "240",
                 f"field_{boolean_field.id}": False,
@@ -1408,12 +1408,12 @@ def test_batch_update_rows_with_different_fields(
     request_body = {
         "items": [
             {
-                f"id": row_1.id,
+                "id": row_1.id,
                 f"field_{text_field.id}": "green",
                 f"field_{boolean_field.id}": True,
             },
             {
-                f"id": row_2.id,
+                "id": row_2.id,
                 f"field_{number_field.id}": 240,
             },
         ]
@@ -1421,14 +1421,14 @@ def test_batch_update_rows_with_different_fields(
     expected_response_body = {
         "items": [
             {
-                f"id": row_1.id,
+                "id": row_1.id,
                 f"field_{text_field.id}": "green",
                 f"field_{number_field.id}": None,
                 f"field_{boolean_field.id}": True,
                 "order": "1.00000000000000000000",
             },
             {
-                f"id": row_2.id,
+                "id": row_2.id,
                 f"field_{text_field.id}": "white",
                 f"field_{number_field.id}": "240",
                 f"field_{boolean_field.id}": False,
@@ -1533,13 +1533,13 @@ def test_batch_update_rows_with_disabled_webhook_events(api_client, data_fixture
     request_body = {
         "items": [
             {
-                f"id": row_1.id,
+                "id": row_1.id,
                 f"field_{text_field.id}": "green",
                 f"field_{number_field.id}": 120,
                 f"field_{boolean_field.id}": True,
             },
             {
-                f"id": row_2.id,
+                "id": row_2.id,
                 f"field_{text_field.id}": "yellow",
                 f"field_{number_field.id}": 240,
                 f"field_{boolean_field.id}": False,
@@ -1576,11 +1576,11 @@ def test_batch_update_rows_last_modified_field(api_client, data_fixture):
     request_body = {
         "items": [
             {
-                f"id": row_1.id,
+                "id": row_1.id,
                 f"field_{text_field.id}": "green",
             },
             {
-                f"id": row_2.id,
+                "id": row_2.id,
                 f"field_{text_field.id}": "yellow",
             },
         ]
@@ -1588,13 +1588,13 @@ def test_batch_update_rows_last_modified_field(api_client, data_fixture):
     expected_response_body = {
         "items": [
             {
-                f"id": row_1.id,
+                "id": row_1.id,
                 f"field_{text_field.id}": "green",
                 f"field_{last_modified_field.id}": "2022-04-18T00:00:00Z",
                 "order": "1.00000000000000000000",
             },
             {
-                f"id": row_2.id,
+                "id": row_2.id,
                 f"field_{text_field.id}": "yellow",
                 f"field_{last_modified_field.id}": "2022-04-18T00:00:00Z",
                 "order": "1.00000000000000000000",
@@ -1636,11 +1636,11 @@ def test_batch_update_rows_different_fields_provided(api_client, data_fixture):
     request_body = {
         "items": [
             {
-                f"id": row_1.id,
+                "id": row_1.id,
                 f"field_{number_field.id}": 120,
             },
             {
-                f"id": row_2.id,
+                "id": row_2.id,
                 f"field_{text_field.id}": "yellow",
                 f"field_{boolean_field.id}": True,
             },
@@ -1649,14 +1649,14 @@ def test_batch_update_rows_different_fields_provided(api_client, data_fixture):
     expected_response_body = {
         "items": [
             {
-                f"id": row_1.id,
+                "id": row_1.id,
                 f"field_{text_field.id}": "white",
                 f"field_{number_field.id}": "120",
                 f"field_{boolean_field.id}": False,
                 "order": "1.00000000000000000000",
             },
             {
-                f"id": row_2.id,
+                "id": row_2.id,
                 f"field_{text_field.id}": "yellow",
                 f"field_{number_field.id}": None,
                 f"field_{boolean_field.id}": True,
@@ -1722,15 +1722,15 @@ def test_batch_update_rows_different_manytomany_provided(api_client, data_fixtur
         {
             "items": [
                 {
-                    f"id": model_1_row_1.id,
+                    "id": model_1_row_1.id,
                     f"field_{link_row_field_1.id}": [model_2_row_1.id],
                 },
                 {
-                    f"id": model_1_row_2.id,
+                    "id": model_1_row_2.id,
                     f"field_{link_row_field_2.id}": [model_2_row_2.id],
                 },
                 {
-                    f"id": model_1_row_3.id,
+                    "id": model_1_row_3.id,
                     f"field_{link_row_field_1.id}": [
                         model_2_row_1.id,
                         model_2_row_2.id,
@@ -1787,14 +1787,14 @@ def test_batch_update_rows_different_manytomany_provided(api_client, data_fixtur
         {
             "items": [
                 {
-                    f"id": model_1_row_1.id,
+                    "id": model_1_row_1.id,
                     f"field_{link_row_field_2.id}": [model_2_row_1.id],
                 },
                 {
-                    f"id": model_1_row_2.id,
+                    "id": model_1_row_2.id,
                     f"field_{link_row_field_1.id}": [model_2_row_2.id],
                 },
-                {f"id": model_1_row_3.id},
+                {"id": model_1_row_3.id},
             ]
         },
         format="json",
@@ -1868,11 +1868,11 @@ def test_batch_update_rows_user_field_names(api_client, data_fixture):
     request_body = {
         "items": [
             {
-                f"id": row_1.id,
+                "id": row_1.id,
                 f"{number_field_name}": 120,
             },
             {
-                f"id": row_2.id,
+                "id": row_2.id,
                 f"{text_field_name}": "yellow",
                 f"{boolean_field_name}": True,
             },
@@ -1881,14 +1881,14 @@ def test_batch_update_rows_user_field_names(api_client, data_fixture):
     expected_response_body = {
         "items": [
             {
-                f"id": row_1.id,
+                "id": row_1.id,
                 f"{text_field_name}": "white",
                 f"{number_field_name}": "120",
                 f"{boolean_field_name}": False,
                 "order": "1.00000000000000000000",
             },
             {
-                f"id": row_2.id,
+                "id": row_2.id,
                 f"{text_field_name}": "yellow",
                 f"{number_field_name}": None,
                 f"{boolean_field_name}": True,
@@ -1925,11 +1925,11 @@ def test_batch_update_rows_readonly_fields(api_client, data_fixture):
     request_body = {
         "items": [
             {
-                f"id": row_1.id,
+                "id": row_1.id,
                 f"field_{created_on_field.id}": "2019-08-24T14:15:22Z",
             },
             {
-                f"id": row_2.id,
+                "id": row_2.id,
                 f"field_{created_on_field.id}": "2019-08-24T14:15:22Z",
             },
         ]
@@ -1969,11 +1969,11 @@ def test_batch_update_rows_dependent_fields(api_client, data_fixture):
     request_body = {
         "items": [
             {
-                f"id": row_1.id,
+                "id": row_1.id,
                 f"field_{number_field.id}": 120,
             },
             {
-                f"id": row_2.id,
+                "id": row_2.id,
                 f"field_{number_field.id}": 240,
             },
         ]
@@ -1981,11 +1981,11 @@ def test_batch_update_rows_dependent_fields(api_client, data_fixture):
     expected_response_body = {
         "items": [
             {
-                f"id": row_1.id,
+                "id": row_1.id,
                 f"field_{formula_field.id}": f"{str(120 * 2)}",
             },
             {
-                f"id": row_2.id,
+                "id": row_2.id,
                 f"field_{formula_field.id}": f"{str(240 * 2)}",
             },
         ]
@@ -2035,11 +2035,11 @@ def test_batch_update_rows_dependent_fields_diff_table(api_client, data_fixture)
     request_body = {
         "items": [
             {
-                f"id": row_b_1.id,
+                "id": row_b_1.id,
                 f"field_{number_field.id}": 120,
             },
             {
-                f"id": row_b_2.id,
+                "id": row_b_2.id,
                 f"field_{number_field.id}": 240,
             },
         ]
@@ -2081,7 +2081,7 @@ def test_batch_create_rows_dependent_fields_lookup(api_client, data_fixture):
         table_a,
         "formula",
         name="Row ID",
-        formula=f"row_id()",
+        formula="row_id()",
     )
     assert row_id_formula.formula_type == "number"
     model_a = table_a.get_model()
@@ -2106,17 +2106,17 @@ def test_batch_create_rows_dependent_fields_lookup(api_client, data_fixture):
     expected_response_body = {
         "items": [
             {
-                f"id": 1,
+                "id": 1,
                 f"field_{lookup_formula.id}": "2",
                 f"field_{row_id_formula.id}": "1",
             },
             {
-                f"id": 2,
+                "id": 2,
                 f"field_{lookup_formula.id}": "1",
                 f"field_{row_id_formula.id}": "2",
             },
             {
-                f"id": 3,
+                "id": 3,
                 f"field_{lookup_formula.id}": "0",
                 f"field_{row_id_formula.id}": "3",
             },
@@ -2242,7 +2242,7 @@ def test_batch_update_rows_num_of_queries(api_client, data_fixture):
         request_body = {
             "items": [
                 {
-                    f"id": row_b_1.id,
+                    "id": row_b_1.id,
                     f"field_{related_link_field.id}": [row_1.id],
                     f"field_{number_field.id}": 120,
                     f"field_{text_field.id}": "Text",
@@ -2270,7 +2270,7 @@ def test_batch_update_rows_num_of_queries(api_client, data_fixture):
         request_body2 = {
             "items": [
                 {
-                    f"id": row_b_2.id,
+                    "id": row_b_2.id,
                     f"field_{related_link_field.id}": [row_1.id],
                     f"field_{number_field.id}": 240,
                     f"field_{text_field.id}": "Text 2",
@@ -2286,7 +2286,7 @@ def test_batch_update_rows_num_of_queries(api_client, data_fixture):
                     ],
                 },
                 {
-                    f"id": row_b_3.id,
+                    "id": row_b_3.id,
                     f"field_{related_link_field.id}": [row_2.id],
                     f"field_{number_field.id}": 240,
                     f"field_{text_field.id}": "Text 3",
@@ -2299,7 +2299,7 @@ def test_batch_update_rows_num_of_queries(api_client, data_fixture):
                     f"field_{multiple_collaborators_field.id}": [{"id": user.id}],
                 },
                 {
-                    f"id": row_b_4.id,
+                    "id": row_b_4.id,
                     f"field_{related_link_field.id}": [row_1.id, row_2.id],
                     f"field_{number_field.id}": 500,
                     f"field_{text_field.id}": "Text 4",

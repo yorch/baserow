@@ -13,8 +13,8 @@ vi.mock('@baserow/modules/core/utils/error', async (importOriginal) => ({
   notifyIf,
 }))
 
-const { default: PremiumDashboardShareOptions } =
-  await import('@baserow/modules/dashboard_charts/components/PremiumDashboardShareOptions.vue')
+const { default: DashboardShareLogoOption } =
+  await import('@baserow/modules/dashboard_charts/components/DashboardShareLogoOption.vue')
 
 const SwitchInput = {
   props: ['value'],
@@ -24,7 +24,7 @@ const SwitchInput = {
 }
 
 const mountOptions = (dashboard) =>
-  mount(PremiumDashboardShareOptions, {
+  mount(DashboardShareLogoOption, {
     props: { dashboard },
     global: {
       components: { SwitchInput },
@@ -32,7 +32,7 @@ const mountOptions = (dashboard) =>
     },
   })
 
-describe('PremiumDashboardShareOptions', () => {
+describe('DashboardShareLogoOption', () => {
   beforeEach(() => {
     patch.mockReset()
     notifyIf.mockReset()
@@ -41,7 +41,7 @@ describe('PremiumDashboardShareOptions', () => {
   test('the switch is on when the logo is hidden', () => {
     const wrapper = mountOptions({ id: 1, show_logo: false })
     expect(wrapper.find('.switch').attributes('data-value')).toBe('true')
-    expect(wrapper.text()).toContain('premiumDashboardShareOptions.hideLogo')
+    expect(wrapper.text()).toContain('dashboardShareLogoOption.hideLogo')
   })
 
   test('toggling saves the attribute and updates the dashboard', async () => {

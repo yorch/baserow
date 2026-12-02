@@ -20,14 +20,14 @@ def _get_reschedule_flag(field_id: int) -> SingletonAutoRescheduleFlag:
     return SingletonAutoRescheduleFlag(f"ai_field_generation_lock_{field_id}")
 
 
-def _schedule_generate_ai_value_generation(field_id: int):
+def _enqueue_ai_generation(field_id: int):
     """
     Starts the task that generates the scheduled rows of the field, after the debounce
     time. If it's already waiting or running, it's asked to run again when it's done.
     """
 
     try:
-        generate_scheduled_ai_field_generation.apply_async(
+        run_queued_ai_field_generation.apply_async(
             args=[field_id],
             countdown=settings.BASEROW_AI_FIELD_AUTO_UPDATE_DEBOUNCE_TIME,
         )
@@ -44,7 +44,7 @@ def _schedule_generate_ai_value_generation(field_id: int):
     soft_time_limit=HARD_TIME_LIMIT - 30,
     time_limit=HARD_TIME_LIMIT,
 )
-def generate_scheduled_ai_field_generation(field_id: int):
+def run_queued_ai_field_generation(field_id: int):
     """
     Generates the values of the rows that are scheduled for the field, because a
     field that is referenced by its prompt changed.
@@ -100,7 +100,7 @@ def generate_scheduled_ai_field_generation(field_id: int):
         return
 
     if flag.is_set():
-        _schedule_generate_ai_value_generation(field_id)
+        _enqueue_ai_generation(field_id)
 
 
 @app.task(
@@ -138,7 +138,7 @@ def schedule_ai_field_generation(field_id: int, row_ids: Optional[List[int]] = N
         unique_fields=["field_id", "row_id"],
         update_fields=["updated_on"],
     )
-    _schedule_generate_ai_value_generation(field_id)
+    _enqueue_ai_generation(field_id)
 
 
 @app.task(
@@ -149,7 +149,7 @@ def schedule_ai_field_generation(field_id: int, row_ids: Optional[List[int]] = N
     soft_time_limit=HARD_TIME_LIMIT - 30,
     time_limit=HARD_TIME_LIMIT,
 )
-def periodic_reschedule_old_ai_field_generation():
+def requeue_stale_ai_field_generations():
     """
     Removes the scheduled rows that can't be generated anymore, and starts the
     generation of the other ones, in case the task that should have done so stopped.
@@ -173,12 +173,12 @@ def periodic_reschedule_old_ai_field_generation():
         .distinct()
     )
     for field_id in field_ids:
-        _schedule_generate_ai_value_generation(field_id)
+        _enqueue_ai_generation(field_id)
 
 
 @app.on_after_finalize.connect
 def setup_periodic_tasks(sender, **kwargs):
     sender.add_periodic_task(
         timedelta(minutes=PERIODIC_RESCHEDULE_MINUTES),
-        periodic_reschedule_old_ai_field_generation.s(),
+        requeue_stale_ai_field_generations.s(),
     )

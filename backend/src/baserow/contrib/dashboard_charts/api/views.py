@@ -28,12 +28,12 @@ from baserow.core.exceptions import UserNotInWorkspace
 from baserow.core.handler import CoreHandler
 from baserow.core.operations import UpdateApplicationOperationType
 
-from ..exceptions import CannotUpdatePremiumAttributesOnTemplate
-from .errors import ERROR_CANNOT_UPDATE_PREMIUM_ATTRIBUTES_ON_TEMPLATE
-from .serializers import UpdatePremiumDashboardAttributesSerializer
+from ..exceptions import CannotUpdateLogoOnTemplate
+from .errors import ERROR_CANNOT_UPDATE_LOGO_ON_TEMPLATE
+from .serializers import UpdateDashboardLogoSerializer
 
 
-class PremiumDashboardAttributesView(APIView):
+class DashboardLogoView(APIView):
     permission_classes = (IsAuthenticated,)
 
     @extend_schema(
@@ -50,12 +50,12 @@ class PremiumDashboardAttributesView(APIView):
             CLIENT_UNDO_REDO_ACTION_GROUP_ID_SCHEMA_PARAMETER,
         ],
         tags=["Dashboard"],
-        operation_id="update_premium_dashboard_attributes",
+        operation_id="update_dashboard_logo",
         description=(
             "Changes whether the Baserow logo is shown on the publicly shared "
             "dashboard and on its password page."
         ),
-        request=UpdatePremiumDashboardAttributesSerializer,
+        request=UpdateDashboardLogoSerializer,
         responses={
             200: PolymorphicApplicationResponseSerializer,
             400: get_error_schema(
@@ -73,10 +73,10 @@ class PremiumDashboardAttributesView(APIView):
         {
             UserNotInWorkspace: ERROR_USER_NOT_IN_GROUP,
             DashboardDoesNotExist: ERROR_DASHBOARD_DOES_NOT_EXIST,
-            CannotUpdatePremiumAttributesOnTemplate: ERROR_CANNOT_UPDATE_PREMIUM_ATTRIBUTES_ON_TEMPLATE,
+            CannotUpdateLogoOnTemplate: ERROR_CANNOT_UPDATE_LOGO_ON_TEMPLATE,
         }
     )
-    @validate_body(UpdatePremiumDashboardAttributesSerializer, return_validated=True)
+    @validate_body(UpdateDashboardLogoSerializer, return_validated=True)
     def patch(
         self, request: Request, dashboard_id: int, data: Dict[str, Any]
     ) -> Response:
@@ -88,7 +88,7 @@ class PremiumDashboardAttributesView(APIView):
             context=dashboard,
         )
         if dashboard.workspace.has_template():
-            raise CannotUpdatePremiumAttributesOnTemplate()
+            raise CannotUpdateLogoOnTemplate()
 
         dashboard = action_type_registry.get_by_type(
             UpdateDashboardSharingActionType

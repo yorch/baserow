@@ -1,3 +1,4 @@
+import re
 from typing import Dict, Optional
 
 from django.conf import settings
@@ -5,62 +6,8 @@ from django.db.models import Q
 
 from baserow.contrib.database.table.models import Table
 from baserow.contrib.database.views.operations import (
-    CanReceiveNotificationOnSubmitFormViewOperationType,
     CreateAndUsePersonalViewOperationType,
-    CreateViewDecorationOperationType,
-    CreateViewFilterGroupOperationType,
-    CreateViewFilterOperationType,
-    CreateViewGroupByOperationType,
-    CreateViewRowCommentOperationType,
-    CreateViewRowOperationType,
-    CreateViewSortOperationType,
-    DeleteViewDecorationOperationType,
-    DeleteViewFilterGroupOperationType,
-    DeleteViewFilterOperationType,
-    DeleteViewGroupByOperationType,
-    DeleteViewOperationType,
-    DeleteViewRowCommentOperationType,
-    DeleteViewRowOperationType,
-    DeleteViewSortOperationType,
-    DuplicateViewOperationType,
-    ListAggregationsViewOperationType,
-    ListViewDecorationOperationType,
-    ListViewFieldsOperationType,
-    ListViewFilterOperationType,
-    ListViewGroupByOperationType,
-    ListViewRowsOperationType,
     ListViewsOperationType,
-    ListViewSortOperationType,
-    MoveViewRowOperationType,
-    PrioritizeViewGroupByOperationType,
-    PrioritizeViewSortOperationType,
-    ReadAdjacentViewRowOperationType,
-    ReadAggregationsViewOperationType,
-    ReadViewDecorationOperationType,
-    ReadViewDefaultValuesOperationType,
-    ReadViewFieldOptionsOperationType,
-    ReadViewFilterGroupOperationType,
-    ReadViewFilterOperationType,
-    ReadViewGroupByOperationType,
-    ReadViewOperationType,
-    ReadViewRowCommentsOperationType,
-    ReadViewRowOperationType,
-    ReadViewSortOperationType,
-    RestoreViewOperationType,
-    RestoreViewRowCommentOperationType,
-    RestoreViewRowOperationType,
-    UpdateViewDecorationOperationType,
-    UpdateViewDefaultValuesOperationType,
-    UpdateViewFieldOptionsOperationType,
-    UpdateViewFilterGroupOperationType,
-    UpdateViewFilterOperationType,
-    UpdateViewGroupByOperationType,
-    UpdateViewOperationType,
-    UpdateViewPublicOperationType,
-    UpdateViewRowCommentOperationType,
-    UpdateViewRowOperationType,
-    UpdateViewSlugOperationType,
-    UpdateViewSortOperationType,
 )
 from baserow.core.exceptions import PermissionDenied
 from baserow.core.handler import CoreHandler
@@ -68,6 +15,7 @@ from baserow.core.registries import (
     PermissionManagerType,
     WorkspaceFilterDecision,
     object_scope_type_registry,
+    operation_type_registry,
 )
 from baserow.core.types import PermissionCheck
 from baserow.core.user.identity import is_human, load_user_types
@@ -104,80 +52,62 @@ class ViewOwnershipPermissionManagerType(PermissionManagerType):
 
     type = "view_ownership"
 
-    # The operations an owner can do on their own personal view, as long as they are
-    # allowed to use personal views at all. These are also allowed for the roles that
-    # normally can't edit the view, like a viewer.
-    OPERATIONS_ALLOWED_ON_OWN_VIEW = [
-        CreateViewSortOperationType.type,
-        ListViewSortOperationType.type,
-        ReadViewSortOperationType.type,
-        UpdateViewSortOperationType.type,
-        DeleteViewSortOperationType.type,
-        UpdateViewFieldOptionsOperationType.type,
-        ReadViewDefaultValuesOperationType.type,
-        UpdateViewDefaultValuesOperationType.type,
-        ReadViewOperationType.type,
-        UpdateViewOperationType.type,
-        DeleteViewOperationType.type,
-        CanReceiveNotificationOnSubmitFormViewOperationType.type,
-        DuplicateViewOperationType.type,
-        CreateViewFilterOperationType.type,
-        ListViewFilterOperationType.type,
-        ReadViewFilterOperationType.type,
-        UpdateViewFilterOperationType.type,
-        DeleteViewFilterOperationType.type,
-        CreateViewGroupByOperationType.type,
-        ListViewGroupByOperationType.type,
-        ReadViewGroupByOperationType.type,
-        UpdateViewGroupByOperationType.type,
-        DeleteViewGroupByOperationType.type,
-        PrioritizeViewSortOperationType.type,
-        PrioritizeViewGroupByOperationType.type,
-        RestoreViewOperationType.type,
-        ListAggregationsViewOperationType.type,
-        ReadAggregationsViewOperationType.type,
-        ReadViewFieldOptionsOperationType.type,
-        CreateViewFilterGroupOperationType.type,
-        ReadViewFilterGroupOperationType.type,
-        UpdateViewFilterGroupOperationType.type,
-        DeleteViewFilterGroupOperationType.type,
-        CreateViewDecorationOperationType.type,
-        UpdateViewDecorationOperationType.type,
-        DeleteViewDecorationOperationType.type,
-        ReadViewRowOperationType.type,
-        ReadAdjacentViewRowOperationType.type,
-        ListViewRowsOperationType.type,
-        ReadViewRowCommentsOperationType.type,
-        CreateViewRowCommentOperationType.type,
-        UpdateViewRowCommentOperationType.type,
-        DeleteViewRowCommentOperationType.type,
-        RestoreViewRowCommentOperationType.type,
-        CreateViewRowOperationType.type,
-        UpdateViewRowOperationType.type,
-        MoveViewRowOperationType.type,
-        DeleteViewRowOperationType.type,
-        RestoreViewRowOperationType.type,
-        ListViewFieldsOperationType.type,
-    ]
+    # Every operation on a view, or on something that lives inside a view (its rows,
+    # filters, sorts, comments, ...), is named below this namespace by the core. The
+    # operations on the collection of views of a table live outside of it.
+    VIEW_OPERATION_NAMESPACE = "database.table.view."
 
-    # The operations that only the owner can do on a personal view, but for which
-    # they still need the permission that the other managers give them. Sharing a
-    # view with the public for example requires more than just owning it.
-    OPERATIONS_ALLOWED_ON_OWN_VIEW_WITH_UNDERLYING_PERMISSION = [
-        UpdateViewSlugOperationType.type,
-        UpdateViewPublicOperationType.type,
-        ListViewDecorationOperationType.type,
-        CreateViewDecorationOperationType.type,
-        ReadViewDecorationOperationType.type,
-        UpdateViewDecorationOperationType.type,
-        DeleteViewDecorationOperationType.type,
-    ]
+    # Operations that don't follow from owning the view and being allowed to use
+    # personal views: changing how the view is shared with others, and reading the
+    # decorations. The other permission managers keep deciding about them, the owner
+    # check above only prevents anyone else from touching a personal view.
+    _SHARING_OPERATION = re.compile(r"\.update_(slug|public)$")
+    _DECORATION_READ_OPERATION = re.compile(r"(\.list_decoration|\.decoration\.read)$")
+
+    @classmethod
+    def get_view_operation_names(cls) -> set:
+        """
+        The names of all the registered operations that act on a view, derived from
+        the core operation registry. An operation added to the core under the view
+        namespace is guarded automatically.
+        """
+
+        return {
+            operation_type.type
+            for operation_type in operation_type_registry.get_all()
+            if operation_type.type.startswith(cls.VIEW_OPERATION_NAMESPACE)
+        }
+
+    @classmethod
+    def get_operations_deferred_to_other_managers(cls) -> set:
+        """
+        The view operations for which the owner must additionally hold the
+        permission given by the other permission managers.
+        """
+
+        return {
+            name
+            for name in cls.get_view_operation_names()
+            if cls._SHARING_OPERATION.search(name)
+            or cls._DECORATION_READ_OPERATION.search(name)
+        }
+
+    @classmethod
+    def get_operations_allowed_on_own_view(cls) -> set:
+        """
+        The operations an owner can do on their own personal view, as long as they
+        are allowed to use personal views in the table at all. These are also allowed
+        for the roles that normally can't edit the view, like a viewer.
+        """
+
+        return (
+            cls.get_view_operation_names()
+            - cls.get_operations_deferred_to_other_managers()
+        )
 
     @property
     def handled_operations(self) -> set:
-        return set(self.OPERATIONS_ALLOWED_ON_OWN_VIEW) | set(
-            self.OPERATIONS_ALLOWED_ON_OWN_VIEW_WITH_UNDERLYING_PERMISSION
-        )
+        return self.get_view_operation_names()
 
     def actor_is_supported(self, actor) -> bool:
         # Not only users must be handled, the actors that can't have personal views,
@@ -207,6 +137,7 @@ class ViewOwnershipPermissionManagerType(PermissionManagerType):
             return {}
 
         handled_operations = self.handled_operations
+        allowed_on_own_view = self.get_operations_allowed_on_own_view()
         relevant_checks = [
             check
             for check in checks
@@ -232,7 +163,7 @@ class ViewOwnershipPermissionManagerType(PermissionManagerType):
                 )
                 continue
 
-            if check.operation_name in self.OPERATIONS_ALLOWED_ON_OWN_VIEW:
+            if check.operation_name in allowed_on_own_view:
                 checks_to_verify[check] = PermissionCheck(
                     check.actor,
                     CreateAndUsePersonalViewOperationType.type,

@@ -5,7 +5,7 @@ export default (client) => {
      * sharing state, at the moment whether the Baserow logo is shown on the
      * shared dashboard.
      */
-    updatePremiumAttributes(dashboardId, values) {
+    updateLogoVisibility(dashboardId, values) {
       return client.patch(`/dashboard/${dashboardId}/premium/`, values)
     },
   }

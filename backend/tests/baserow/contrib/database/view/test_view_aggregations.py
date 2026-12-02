@@ -113,7 +113,7 @@ def test_view_empty_count_aggregation(data_fixture):
         with_total=True,
     )
 
-    assert result[f"total"] == 4
+    assert result["total"] == 4
 
 
 @pytest.mark.django_db

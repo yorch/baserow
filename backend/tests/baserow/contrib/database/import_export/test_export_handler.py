@@ -80,7 +80,7 @@ def test_hidden_fields_are_excluded(get_storage_mock, data_fixture):
     )
     _, contents = run_export_job_with_mock_storage(table, grid_view, storage_mock, user)
     bom = "\ufeff"
-    expected = bom + f"id,text_field\r\n1,Something\r\n"
+    expected = bom + "id,text_field\r\n1,Something\r\n"
     assert contents == expected
 
 
@@ -838,8 +838,8 @@ def test_can_export_csv_without_header(get_storage_mock, data_fixture):
     )
     expected = (
         "\ufeff"
-        f"2,atest,A,02/01/2020 01:23,,-10.20,linked_row_1\r\n"
-        f'1,test,B,02/01/2020 01:23,,10.20,"linked_row_1,linked_row_2"\r\n'
+        "2,atest,A,02/01/2020 01:23,,-10.20,linked_row_1\r\n"
+        '1,test,B,02/01/2020 01:23,,10.20,"linked_row_1,linked_row_2"\r\n'
     )
     assert expected == contents
 
@@ -929,8 +929,8 @@ def test_can_export_csv_with_different_charsets(get_storage_mock, data_fixture):
             bom = ""
         expected = (
             bom + "id,text_field,option_field,date_field,File,Price,Customer\r\n"
-            f"2,atest,A,02/01/2020 01:23,,-10.20,linked_row_1\r\n"
-            f'1,test,B,02/01/2020 01:23,,10.20,"linked_row_1,linked_row_2"\r\n'
+            "2,atest,A,02/01/2020 01:23,,-10.20,linked_row_1\r\n"
+            '1,test,B,02/01/2020 01:23,,10.20,"linked_row_1,linked_row_2"\r\n'
         )
         assert expected == contents
 
@@ -952,8 +952,8 @@ def test_can_export_csv_with_different_column_separators(
         bom = "\ufeff"
         expected = (
             bom + "id,text_field,option_field,date_field,File,Price,Customer\r\n"
-            f"2,atest,A,02/01/2020 01:23,,-10.20,linked_row_1\r\n"
-            f"1,test,B,02/01/2020 01:23,,10.20,quote_replace\r\n"
+            "2,atest,A,02/01/2020 01:23,,-10.20,linked_row_1\r\n"
+            "1,test,B,02/01/2020 01:23,,10.20,quote_replace\r\n"
         )
         expected = expected.replace(",", col_sep)
         if col_sep == ",":

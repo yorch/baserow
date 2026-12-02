@@ -165,7 +165,7 @@ def test_list_gallery_rows_adhoc_filtering_query_param_filter(api_client, data_f
     get_params = [
         f"filter__field_{text_field.id}__contains=a",
         f"filter__field_{text_field.id}__contains=b",
-        f"filter_type=OR",
+        "filter_type=OR",
     ]
     response = api_client.get(
         f"{url}?{'&'.join(get_params)}", HTTP_AUTHORIZATION=f"JWT {token}"
@@ -323,7 +323,7 @@ def test_list_gallery_rows_adhoc_filtering_advanced_filters_are_preferred_to_oth
     get_params = [
         "filters=" + json.dumps(advanced_filters),
         f"filter__field_{text_field.id}__equal=z",
-        f"filter_type=AND",
+        "filter_type=AND",
     ]
     response = api_client.get(
         f"{url}?{'&'.join(get_params)}", HTTP_AUTHORIZATION=f"JWT {token}"
@@ -1028,7 +1028,7 @@ def test_list_rows_public_with_query_param_filter(api_client, data_fixture):
     get_params = [
         f"filter__field_{public_field.id}__contains=a",
         f"filter__field_{public_field.id}__contains=b",
-        f"filter_type=OR",
+        "filter_type=OR",
     ]
     response = api_client.get(f"{url}?{'&'.join(get_params)}")
     response_json = response.json()

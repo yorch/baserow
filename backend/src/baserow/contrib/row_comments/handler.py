@@ -369,7 +369,7 @@ class RowCommentHandler:
         return comment
 
     @classmethod
-    def get_users_to_notify_for_comment(
+    def collect_comment_recipients(
         cls, comment: RowComment, exclude_ids: Iterable[int] = ()
     ) -> List[AbstractUser]:
         """

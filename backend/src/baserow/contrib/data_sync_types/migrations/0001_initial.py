@@ -11,7 +11,7 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
-        ("database", "0231_alter_formview_mode"),
+        ("database", "0230_multiplecollaboratorsfield_include_identities"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 

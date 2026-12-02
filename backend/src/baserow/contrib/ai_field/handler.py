@@ -45,7 +45,7 @@ UNUSABLE_FILES_NOTE = (
 
 class AIFieldHandler:
     @classmethod
-    def get_valid_model_type_or_raise(
+    def get_supported_generative_model(
         cls,
         workspace,
         ai_type: str,
@@ -118,7 +118,7 @@ class AIFieldHandler:
         """
 
         workspace = ai_field.table.database.workspace
-        model_type = cls.get_valid_model_type_or_raise(
+        model_type = cls.get_supported_generative_model(
             workspace,
             ai_field.ai_generative_ai_type,
             ai_field.ai_generative_ai_model,
@@ -271,7 +271,7 @@ class AIFieldHandler:
         """
 
         workspace = table.database.workspace
-        model_type = cls.get_valid_model_type_or_raise(workspace, ai_type, ai_model)
+        model_type = cls.get_supported_generative_model(workspace, ai_type, ai_model)
 
         # The fields leave the instance in the prompt, so nothing sensitive, like the
         # keys of a button field, can be part of them.

@@ -122,7 +122,7 @@ def test_email_title_and_description(data_fixture):
     mention = Notification.objects.get(type="row_comment_mention")
     assert (
         RowCommentMentionNotificationType.get_notification_title_for_email(mention, {})
-        == "Author mentioned you in row First row in Tasks."
+        == "Author tagged you in a comment on row First row of Tasks."
     )
     assert (
         RowCommentMentionNotificationType.get_notification_description_for_email(
@@ -133,7 +133,7 @@ def test_email_title_and_description(data_fixture):
     posted = Notification.objects.get(type="row_comment")
     assert (
         RowCommentNotificationType.get_notification_title_for_email(posted, {})
-        == "Author posted a comment in row First row in Tasks."
+        == "Author commented on row First row of Tasks."
     )
     assert RowCommentNotificationType.has_web_frontend_route is True
 
