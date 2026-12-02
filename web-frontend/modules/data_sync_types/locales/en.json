@@ -1,0 +1,71 @@
+{
+  "dataSyncType": {
+    "localBaserowTable": "Sync another Baserow table",
+    "jiraIssues": "Sync Jira issues",
+    "githubIssues": "Sync GitHub issues",
+    "gitlabIssues": "Sync GitLab issues",
+    "hubspotContacts": "Sync HubSpot contacts"
+  },
+  "twoWaySyncStrategy": {
+    "realtimePushDescription": "Changes made in this table are pushed to the source immediately. Changes made in the source arrive with the next manual or periodic sync."
+  },
+  "localBaserowTableDataSync": {
+    "description": "Synchronizes the rows of another Baserow table into this table. Only the tables you have access to can be selected.",
+    "database": "Database",
+    "table": "Table",
+    "view": "View",
+    "viewHelp": "Optionally only sync the rows that are visible in the selected view. Hidden fields of the view are not synced.",
+    "noView": "No view, sync all rows"
+  },
+  "jiraIssuesDataSync": {
+    "description": "Synchronizes the issues of a Jira project, or of the whole Jira instance when no project key is provided, with a Baserow table.",
+    "url": "Jira URL",
+    "projectKey": "Project key",
+    "authentication": "Authentication",
+    "apiToken": "API token (Jira Cloud)",
+    "personalAccessToken": "Personal access token (Jira Server)",
+    "username": "Username or email",
+    "token": "Token"
+  },
+  "githubIssuesDataSync": {
+    "description": "Synchronizes the issues of a GitHub repository with a Baserow table. Pull requests are not synced.",
+    "owner": "Repository owner",
+    "repo": "Repository name",
+    "token": "Personal access token"
+  },
+  "gitlabIssuesDataSync": {
+    "description": "Synchronizes the issues of a GitLab project with a Baserow table.",
+    "url": "GitLab URL",
+    "projectId": "Project ID or path",
+    "token": "Access token"
+  },
+  "hubspotContactsDataSync": {
+    "description": "Synchronizes the contacts of a HubSpot account with a Baserow table.",
+    "token": "Private app access token"
+  },
+  "configureDataSyncPeriodicInterval": {
+    "name": "Periodic sync",
+    "title": "Periodic sync",
+    "deactivatedTitle": "The periodic sync was deactivated",
+    "deactivated": "The periodic sync failed too many times consecutively and was deactivated. Save the settings again to activate it."
+  },
+  "dataSyncPeriodicIntervalForm": {
+    "interval": "Sync interval",
+    "manual": "Manual",
+    "daily": "Daily",
+    "hourly": "Hourly",
+    "timeOfDay": "Time of day",
+    "minuteOfHour": "Minute of the hour",
+    "timezone": "In your local timezone ({timezone})."
+  },
+  "periodicDataSyncDeactivatedNotification": {
+    "body": "The periodic sync of {name} was deactivated because it failed too many times."
+  },
+  "twoWaySyncUpdateFailedNotification": {
+    "title": "Updating the source of {name} failed."
+  },
+  "twoWaySyncDeactivatedNotification": {
+    "title": "The two-way sync of {name} was deactivated.",
+    "description": "An update failed too many times. Sync manually, and reactivate when the problem is resolved."
+  }
+}

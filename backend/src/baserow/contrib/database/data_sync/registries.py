@@ -422,10 +422,12 @@ class TwoWaySyncStrategy(Instance, ABC):
     when the data is updated. It could for make changes in real-time or queue them up.
     """
 
-    def before_enable(self):
+    def before_enable(self, workspace=None):
         """
         Hook that is called before a two-way sync is created or updated, and the two-way
         sync is enabled.
+
+        :param workspace: The workspace of the table that is being synced.
         """
 
     def rows_created(
@@ -465,7 +467,9 @@ class TwoWaySyncStrategy(Instance, ABC):
             "Two-way sync strategy must implement the `rows_updated` method."
         )
 
-    def rows_deleted(self, serialized_rows: List[dict], data_sync: DataSync):
+    def rows_deleted(
+        self, task_context: Context, serialized_rows: List[dict], data_sync: DataSync
+    ):
         """
         Called when rows are deleted in the data sync table. These are by default
         routed through a celery task.
