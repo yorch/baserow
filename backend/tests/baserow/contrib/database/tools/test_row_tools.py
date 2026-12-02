@@ -37,7 +37,20 @@ def test_row_tools_over_mcp_keep_their_arguments(data_fixture):
         name: (set(schemas[name]["properties"]), schemas[name]["required"])
         for name in ("list_table_rows", "create_rows", "update_rows", "delete_rows")
     } == {
-        "list_table_rows": ({"table_id", "search", "page", "size"}, ["table_id"]),
+        "list_table_rows": (
+            {
+                "table_id",
+                "search",
+                "page",
+                "size",
+                "view_id",
+                "filters",
+                "order_by",
+                "include_fields",
+                "exclude_fields",
+            },
+            ["table_id"],
+        ),
         "create_rows": ({"table_id", "rows"}, ["table_id", "rows"]),
         "update_rows": ({"table_id", "rows"}, ["table_id", "rows"]),
         "delete_rows": ({"table_id", "row_ids"}, ["table_id", "row_ids"]),

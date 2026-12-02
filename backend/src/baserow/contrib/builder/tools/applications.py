@@ -111,3 +111,19 @@ def update_builder(
         },
         "changed": changed,
     }
+
+
+@tool_execution
+def delete_builder(
+    ctx: ToolContext,
+    builder_id: Annotated[
+        int, Field(description="The ID of the application builder, from list_builders.")
+    ],
+) -> dict[str, Any]:
+    """
+    Move an application builder with its pages to the trash. It can be restored with
+    restore_from_trash until the trash is emptied.
+    """
+
+    builder = get_builder_in_workspace(ctx, builder_id)
+    return shared_applications.delete_application(ctx, builder, "deleted_builder")
