@@ -486,8 +486,7 @@ export default {
     initialRoleUid(roles) {
       const active = roles.filter(
         (role) =>
-          !role.isDeactivated &&
-          (this.emailRoleUids === null || this.emailRoleUids.includes(role.uid))
+          this.emailRoleUids === null || this.emailRoleUids.includes(role.uid)
       )
       return (
         active.find((role) => role.isDefaultForInvitations)?.uid ??

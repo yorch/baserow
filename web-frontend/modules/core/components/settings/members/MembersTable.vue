@@ -184,13 +184,11 @@ export default {
      */
     rowExpansion() {
       for (const plugin of this.membersPagePlugins) {
-        if (!plugin.isDeactivated(this.workspace.id)) {
-          const expansion = plugin.getRowExpansion({
-            workspace: this.workspace,
-          })
-          if (expansion) {
-            return expansion
-          }
+        const expansion = plugin.getRowExpansion({
+          workspace: this.workspace,
+        })
+        if (expansion) {
+          return expansion
         }
       }
       return null
@@ -238,12 +236,10 @@ export default {
         new CrudTableColumn(null, null, MoreField, false, false, true),
       ]
       for (const plugin of this.membersPagePlugins) {
-        if (!plugin.isDeactivated(this.workspace.id)) {
-          columns = plugin.mutateMembersTableColumns(columns, {
-            workspace: this.workspace,
-            client: this.$client,
-          })
-        }
+        columns = plugin.mutateMembersTableColumns(columns, {
+          workspace: this.workspace,
+          client: this.$client,
+        })
       }
       return columns
     },

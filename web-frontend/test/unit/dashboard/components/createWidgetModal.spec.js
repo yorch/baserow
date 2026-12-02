@@ -3,12 +3,6 @@ import { TestApp } from '@baserow/test/helpers/testApp'
 import { ModalStub } from '@baserow/test/helpers/modalStub'
 import CreateWidgetModal from '@baserow/modules/dashboard/components/CreateWidgetModal'
 
-const UpgradeModal = {
-  ...ModalStub,
-  name: 'UpgradeModal',
-  template: '<div v-if="open" class="upgrade-modal">Upgrade</div>',
-}
-
 describe('CreateWidgetModal', () => {
   let testApp
 
@@ -21,18 +15,14 @@ describe('CreateWidgetModal', () => {
     await testApp.afterEach()
   })
 
-  async function mountModal({ loading = false, chartAvailable = true } = {}) {
+  async function mountModal({ loading = false } = {}) {
     const chartType = {
       name: 'Chart',
       isFilterWidget: false,
-      isAvailable: () => chartAvailable,
-      getDeactivatedModal: () => [UpgradeModal, {}],
     }
     const filterType = {
       name: 'Text filter',
       isFilterWidget: true,
-      isAvailable: () => true,
-      getDeactivatedModal: () => null,
     }
     chartType.variations = ['Bar chart', 'Line chart'].map((name) => ({
       name,
@@ -93,18 +83,6 @@ describe('CreateWidgetModal', () => {
       await card.trigger('click')
     }
 
-    expect(wrapper.emitted('widget-variation-selected')).toBeUndefined()
-    expect(wrapper.findAll('.item-picker-card')).toHaveLength(3)
-  })
-
-  test('opens the upgrade modal for locked widgets without selecting or closing the picker', async () => {
-    const { wrapper } = await mountModal({ chartAvailable: false })
-
-    const card = wrapper.findAll('.item-picker-card')[0]
-    expect(card.find('.iconoir-lock').exists()).toBe(true)
-    await card.trigger('click')
-
-    expect(wrapper.get('.upgrade-modal').text()).toBe('Upgrade')
     expect(wrapper.emitted('widget-variation-selected')).toBeUndefined()
     expect(wrapper.findAll('.item-picker-card')).toHaveLength(3)
   })

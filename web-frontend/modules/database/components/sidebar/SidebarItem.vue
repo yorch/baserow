@@ -113,18 +113,7 @@
           <a class="context__menu-item-link" @click="openSyncModal()">
             <i class="context__menu-item-icon iconoir-data-transfer-down"></i>
             {{ $t('sidebarItem.sync') }}
-            <div v-if="dataSyncDeactivated" class="deactivated-label">
-              <i class="iconoir-lock"></i>
-            </div>
           </a>
-          <component
-            :is="dataSyncDeactivatedClickModal[0]"
-            v-if="dataSyncDeactivatedClickModal !== null"
-            ref="deactivatedDataSyncClickModal"
-            v-bind="dataSyncDeactivatedClickModal[1]"
-            :workspace="database.workspace"
-            :name="dataSyncType.getName()"
-          ></component>
         </li>
         <li
           v-if="
@@ -148,9 +137,6 @@
           >
             <i class="context__menu-item-icon iconoir-settings"></i>
             {{ $t('sidebarItem.updateSyncConfig') }}
-            <div v-if="dataSyncDeactivated" class="deactivated-label">
-              <i class="iconoir-lock"></i>
-            </div>
           </a>
           <ConfigureDataSyncModal
             ref="configureDataSyncModal"
@@ -316,15 +302,6 @@ export default {
       )
       return this.$t(`datetime.${period}Ago`, { count })
     },
-    dataSyncType() {
-      return this.$registry.get('dataSync', this.table.data_sync.type)
-    },
-    dataSyncDeactivated() {
-      return this.dataSyncType.isDeactivated(this.database.workspace.id)
-    },
-    dataSyncDeactivatedClickModal() {
-      return this.dataSyncType.getDeactivatedClickModal()
-    },
   },
   methods: {
     setLoading(database, value) {
@@ -357,20 +334,12 @@ export default {
       this.$refs.webhookModal.show()
     },
     openSyncModal() {
-      if (this.dataSyncDeactivated) {
-        this.$refs.deactivatedDataSyncClickModal.show()
-      } else {
-        this.$refs.context.hide()
-        this.$refs.syncModal.show()
-      }
+      this.$refs.context.hide()
+      this.$refs.syncModal.show()
     },
     openConfigureDataSyncModal() {
-      if (this.dataSyncDeactivated) {
-        this.$refs.deactivatedDataSyncClickModal.show()
-      } else {
-        this.$refs.context.hide()
-        this.$refs.configureDataSyncModal.show()
-      }
+      this.$refs.context.hide()
+      this.$refs.configureDataSyncModal.show()
     },
     enableRename() {
       this.$refs.context.hide()

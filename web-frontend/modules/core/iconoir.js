@@ -10,7 +10,7 @@ export function patchIconoirStrokeWidth(css) {
 }
 
 /**
- * The directories of the Baserow modules, like core, premium, enterprise and the
+ * The directories of the Baserow modules, like core and the
  * ones added with `ADDITIONAL_MODULES`, which are registered as a path to their
  * `module.js`.
  */

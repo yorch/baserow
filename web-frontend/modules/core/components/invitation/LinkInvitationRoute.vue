@@ -231,7 +231,7 @@ export default {
      * active one, which is the role with the least access.
      */
     defaultRoleUid() {
-      const active = this.roles.filter((role) => !role.isDeactivated)
+      const active = this.roles
       return (
         active.find((role) => role.isDefaultForInvitations)?.uid ??
         active[active.length - 1]?.uid ??

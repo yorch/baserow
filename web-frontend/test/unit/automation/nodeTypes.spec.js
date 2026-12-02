@@ -40,7 +40,6 @@ describe('NodeType service validation context', () => {
     const workspace = { id: 2 }
     const application = { id: 3 }
     const serviceType = {
-      isDeactivatedReason: vi.fn(() => null),
       isInError: vi.fn(() => true),
       getErrorMessage: vi.fn(() => 'Unavailable model'),
     }
@@ -138,18 +137,15 @@ describe('Automation node types', () => {
       'local_baserow_delete_row',
       'local_baserow_get_row',
       'local_baserow_list_rows',
-      'local_baserow_semantic_search',
       'local_baserow_aggregate_rows',
       'start_workflow',
       'http_request',
       'smtp_email',
-      'code',
       'response',
       'ai_agent',
       'router',
       'iterator',
       'csv_file_reader',
-      'xls_file_reader',
       'goto',
       'wait',
       'slack_write_message',
@@ -170,10 +166,8 @@ describe('Automation node types', () => {
     const registry = testApp.getRegistry()
 
     expect(
-      ['csv_file_reader', 'xls_file_reader'].map(
-        (type) => registry.get('node', type).group.id
-      )
-    ).toEqual(['files', 'files'])
+      ['csv_file_reader'].map((type) => registry.get('node', type).group.id)
+    ).toEqual(['files'])
   })
 
   test('groups workflow nodes under Workflow', () => {

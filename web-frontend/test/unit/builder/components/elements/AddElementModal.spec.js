@@ -23,7 +23,6 @@ const elementType = ({
   category: () => 'baseElement',
   getPagePlace: () => pagePlace,
   isDisallowedReason: () => '',
-  getDeactivatedClickModal: () => null,
   ...overrides,
 })
 

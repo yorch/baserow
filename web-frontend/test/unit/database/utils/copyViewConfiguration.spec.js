@@ -2,6 +2,7 @@ import { readFileSync } from 'fs'
 import { resolve } from 'path'
 import { TestApp } from '@baserow/test/helpers/testApp'
 import { expect } from 'vitest'
+import { ViewDecoratorType } from '@baserow/modules/database/viewDecorators'
 
 import {
   getCompatibleSourceViews,
@@ -46,9 +47,8 @@ describe('getEnabledCopyOptionKeys', () => {
 
   const view = (type) => ({ id: 1, type })
 
-  // The TestApp registers the premium view decorators, but the test workspace
-  // has no premium license, so they are deactivated and the `decorations`
-  // option is disabled to prevent a copy that the backend would reject.
+  // Core registers no view decorator type, so the `decorations` option stays
+  // disabled until a feature module registers a compatible one.
   test('grid to grid enables every option with an available decorator', () => {
     const registry = testApp.getRegistry()
     expect(
@@ -64,14 +64,22 @@ describe('getEnabledCopyOptionKeys', () => {
       'default_row_values',
     ])
 
-    const decorator = Object.values(registry.getAll('viewDecorator'))[0]
-    const isDeactivatedSpy = vi
-      .spyOn(Object.getPrototypeOf(decorator), 'isDeactivated')
-      .mockReturnValue(false)
+    class CompatibleDecoratorType extends ViewDecoratorType {
+      static getType() {
+        return 'compatible_decorator'
+      }
+
+      isCompatible(view) {
+        return view.type === 'grid'
+      }
+    }
+    registry.register(
+      'viewDecorator',
+      new CompatibleDecoratorType({ app: testApp })
+    )
     expect(
       getEnabledCopyOptionKeys(registry, view('grid'), view('grid'))
     ).toContain('decorations')
-    isDeactivatedSpy.mockRestore()
   })
 
   test('grid to gallery disables grid specific options', () => {

@@ -62,9 +62,6 @@ describe('lastViewedItem registry types', () => {
       'database_view:grid',
       'database_view:gallery',
       'database_view:form',
-      'database_view:kanban',
-      'database_view:calendar',
-      'database_view:timeline',
     ])
     expect(options[0]).toEqual({
       value: 'database_view:grid',

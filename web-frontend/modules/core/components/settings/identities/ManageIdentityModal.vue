@@ -153,9 +153,7 @@ export default {
     show(...args) {
       this.openingGeneration++
       this.loading = false
-      const defaultRole = this.roles.some(
-        (role) => role.uid === 'NO_ACCESS' && !role.isDeactivated
-      )
+      const defaultRole = this.roles.some((role) => role.uid === 'NO_ACCESS')
         ? 'NO_ACCESS'
         : 'MEMBER'
       this.values = {}

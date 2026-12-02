@@ -3,7 +3,6 @@ import AgentTriggerService from '@baserow/modules/agent/services/agentTriggers'
 import AgentActionService from '@baserow/modules/agent/services/agentActions'
 import { AGENT_APPLICATION_TYPE } from '@baserow/modules/agent/constants'
 import { ActionToolPresentationType } from '@baserow/modules/agent/toolPresentationTypes'
-import { usableAgentTools } from '@baserow/modules/agent/agentTools'
 import {
   newTriggerValues,
   serviceTypeOf,
@@ -121,7 +120,6 @@ export function newIdentityRole(workspace, setup, availableTools) {
   const roles = (workspace._?.roles || []).filter(
     (role) =>
       role.isVisible &&
-      !role.isDeactivated &&
       (!Array.isArray(role.allowedSubjectTypes) ||
         role.allowedSubjectTypes.includes(UserSubjectType.getType()))
   )
@@ -211,11 +209,10 @@ export function setupEnabledModels(workspace) {
  *   allowed and those that ask first.
  */
 export function toolsForPermissions(availableTools, permissions) {
-  const usableTools = usableAgentTools(availableTools)
   const allowed =
     permissions === SETUP_PERMISSIONS.READ
-      ? usableTools.filter((tool) => !tool.changes_data)
-      : usableTools
+      ? availableTools.filter((tool) => !tool.changes_data)
+      : availableTools
   return {
     allowed_tools: allowed.map((tool) => tool.name),
     ask_first_tools:
@@ -240,10 +237,9 @@ export function setupTools(setup, availableTools) {
 
 /**
  * @param {object} registry The app registry.
- * @param {object} workspace The workspace the agent is created in.
  * @returns {object[]} The service types of the actions the wizard offers.
  */
-export function setupActionTypes(registry, workspace) {
+export function setupActionTypes(registry) {
   return registry
     .getOrderedList('toolPresentation')
     .filter(
@@ -252,9 +248,7 @@ export function setupActionTypes(registry, workspace) {
         presentation.offeredInSetup
     )
     .map((presentation) => serviceTypeOf(registry, presentation.getType()))
-    .filter(
-      (serviceType) => serviceType && !serviceType.isDeactivated({ workspace })
-    )
+    .filter((serviceType) => serviceType)
 }
 
 /**

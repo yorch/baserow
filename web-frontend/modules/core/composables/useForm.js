@@ -21,7 +21,6 @@ export function useForm({
   v$ = null,
   emitChange = null,
   root = null,
-  selectedFieldIsDeactivated = false,
 }) {
   const parentForm = inject(formParentKey, null)
   const emitValues = ref(true)
@@ -122,10 +121,6 @@ export function useForm({
       }
     },
     submit(deep = false) {
-      if (unref(selectedFieldIsDeactivated)) {
-        return
-      }
-
       formApi.touch(deep)
 
       if (formApi.isFormValid(deep)) {

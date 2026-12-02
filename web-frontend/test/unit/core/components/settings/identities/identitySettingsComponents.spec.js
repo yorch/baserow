@@ -130,13 +130,13 @@ test('only recommends No access when the role is available', async () => {
     props: {
       modelValue: { name: 'Writer', role_uid: 'MEMBER' },
       workspace: { id: 12 },
-      roles: [{ uid: 'NO_ACCESS', isDeactivated: true }],
+      roles: [{ uid: 'MEMBER' }],
     },
     global: { stubs: { WorkspaceRoleSelector: true } },
   })
   expect(wrapper.find('.control__helper-text').exists()).toBe(false)
   await wrapper.setProps({
-    roles: [{ uid: 'NO_ACCESS', isDeactivated: false }],
+    roles: [{ uid: 'MEMBER' }, { uid: 'NO_ACCESS' }],
   })
   expect(wrapper.get('.control__helper-text').text()).toBe(
     'identities.roleHelpText'

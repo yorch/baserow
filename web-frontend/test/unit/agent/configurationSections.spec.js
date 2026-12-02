@@ -97,8 +97,6 @@ describe('Agent configuration sections', () => {
       'agent.instructions',
       'agent.agentSettings',
       'agent.triggers',
-      'agentChannels.section',
-      'agentPermissions.section',
       'Plugin settings',
       'agent.workspaceAccess',
       'agent.actions',
@@ -113,14 +111,14 @@ describe('Agent configuration sections', () => {
       'agent.groupStart',
       'agent.groupCapabilities',
     ])
-    expect(sections[5].get('.icon--error').attributes('aria-label')).toBe(
+    expect(sections[3].get('.icon--error').attributes('aria-label')).toBe(
       'agent.fieldError'
     )
     expect(
       sections.every((section) => section.attributes('type') === 'button')
     ).toBe(true)
 
-    await sections[5].trigger('click')
+    await sections[3].trigger('click')
     expect(wrapper.get('h2').text()).toBe('Plugin settings')
     const input = wrapper.get('input[aria-label="Plugin option"]')
     expect(input.element.value).toBe('Existing value')
@@ -135,7 +133,7 @@ describe('Agent configuration sections', () => {
     const back = wrapper.get('button[aria-label="action.back"]')
     expect(back.attributes('type')).toBe('button')
     await back.trigger('click')
-    expect(wrapper.findAll('.menu-list__item-button')).toHaveLength(9)
+    expect(wrapper.findAll('.menu-list__item-button')).toHaveLength(7)
     const close = wrapper.get('button[aria-label="action.close"]')
     expect(close.attributes('type')).toBe('button')
     await close.trigger('click')
@@ -171,10 +169,10 @@ describe('Agent configuration sections', () => {
     expect(wrapper.get('aside').attributes('aria-busy')).toBe('true')
     expect(wrapper.get('.skeleton').attributes('aria-hidden')).toBe('true')
     expect(wrapper.findAll('.agent-configuration__skeleton-row')).toHaveLength(
-      8
+      6
     )
     expect(wrapper.findAll('.agent-configuration__group')).toHaveLength(3)
-    expect(wrapper.findAll('.skeleton-block')).toHaveLength(27)
+    expect(wrapper.findAll('.skeleton-block')).toHaveLength(21)
     expect(wrapper.find('.menu-list__item-button').exists()).toBe(false)
   })
 

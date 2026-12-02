@@ -57,7 +57,7 @@ const store = useStore()
 const { $registry } = useNuxtApp()
 const nameInput = ref(null)
 const offeredActionTypes = computed(() =>
-  setupActionTypes($registry, props.workspace).map((type) => type.getType())
+  setupActionTypes($registry).map((type) => type.getType())
 )
 
 function update(values) {

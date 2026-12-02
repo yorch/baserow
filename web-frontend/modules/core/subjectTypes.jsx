@@ -52,7 +52,7 @@ export class SubjectType extends Registerable {
 
   /**
    * Whether a subject of this type can be a member of a team. It must match the
-   * `SUPPORTED_SUBJECT_TYPES` of the enterprise team handler in the backend.
+   * `SUPPORTED_SUBJECT_TYPES` of the team handler in the backend.
    */
   get canJoinTeam() {
     return false
