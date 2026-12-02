@@ -532,3 +532,23 @@ def test_row_changes_are_queued_per_row(setup, data_fixture, semantic_search_ava
             "row_id", flat=True
         )
     ) == [1, 2]
+
+
+@pytest.mark.django_db
+def test_field_models_with_their_own_getattr_have_no_setting(setup, data_fixture):
+    # The AI field replaces the error of a missing reverse relation with its own.
+    data_fixture.register_fake_generate_ai_type()
+    user, _, table = setup
+    field = FieldHandler().create_field(
+        user,
+        table,
+        "ai",
+        name="AI",
+        ai_generative_ai_type="test_generative_ai",
+        ai_generative_ai_model="test_1",
+        ai_output_type="text",
+        ai_prompt="'x'",
+    )
+
+    assert SemanticSearchHandler.get_setting(field) is None
+    assert SemanticSearchHandler.is_enabled(field) is False

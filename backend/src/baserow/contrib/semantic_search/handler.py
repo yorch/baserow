@@ -57,7 +57,10 @@ class SemanticSearchHandler:
 
         try:
             return field.semantic_search
-        except SemanticSearchField.DoesNotExist:
+        except (SemanticSearchField.DoesNotExist, AttributeError):
+            # The AttributeError is for models like the AI field, whose own
+            # `__getattr__` replaces the `RelatedObjectDoesNotExist` of a missing
+            # setting.
             return None
 
     @staticmethod

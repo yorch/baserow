@@ -31,6 +31,7 @@ const baserowModules = [
   `./modules/builder/module.js`,
   `./modules/automation/module.js`,
   `./modules/integrations/module.js`,
+  `./modules/semantic_search/module.js`,
 ]
 
 function baserowModuleConfig() {

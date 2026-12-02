@@ -127,3 +127,21 @@ Historical context and design decisions for this fork. Keep this updated.
   `inject('getRowPosition')`.
 - Kanban/calendar views are Options API (they reuse the `viewDecoration` and `viewHelpers` mixins); every other new
   component uses `<script setup>`. The timeline bars are positioned in UTC (forced timezones are not applied yet).
+
+### semantic_search (2026-12-02)
+
+- Backend app `baserow.contrib.semantic_search` (in `BASEROW_BUILT_IN_PLUGINS`) and Nuxt module
+  `web-frontend/modules/semantic_search` (last in `baserowModules`, because it registers into `node` of automation).
+- Vectors live in one table per workspace (`database_semantic_search_workspace_<id>_data`, `vector(768)`, HNSW cosine);
+  the table is created lazily by the first indexing and dropped with the workspace. Search is hybrid: 0.75 * similarity +
+  0.25 * normalized `ts_rank`; exact comparison when the queryset has at most 2000 rows, HNSW otherwise.
+- The updater (`search_data_updater_registry`, type `semantic_search`) keeps a nullable `row_id` for full-field updates, which
+  a unique constraint can't dedupe, so `_queue_full_field_updates` reuses the queued row. Marks for deleted vectors are rows
+  with `deletion_workspace_id`, written on commit and hidden from the default manager.
+- `field.semantic_search` is read through `SemanticSearchHandler.get_setting`: models with their own `__getattr__` (AI field)
+  raise a plain `AttributeError` for a missing reverse relation. Use `refresh_setting` after changing another field.
+- The extension adds `semantic_search_enabled` and `semantic_search_status` to every serialized field, so core tests with
+  exact field dicts need those keys. Existing failures unrelated to it: AI field serializer `error`, grouped aggregate
+  service type missing in `test_local_baserow_service_type_dispatch_types`.
+- The vector SQL (`vector_table.py`, `search.py`) is only covered by `test_vector_search.py`, which is skipped when pgvector
+  isn't installed; the updater is tested with the in-memory `fake_vectors` fixture.
