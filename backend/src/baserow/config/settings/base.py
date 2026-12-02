@@ -129,6 +129,7 @@ INSTALLED_APPS = [
     "baserow.contrib.export_types",
     "baserow.contrib.row_comments",
     "baserow.contrib.ai_field",
+    "baserow.contrib.extra_views",
     *BASEROW_BUILT_IN_PLUGINS,
 ]
 
