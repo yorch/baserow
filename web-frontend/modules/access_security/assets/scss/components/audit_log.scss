@@ -1,0 +1,56 @@
+.audit-log {
+  padding: 32px;
+}
+
+.audit-log__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.audit-log__title {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.audit-log__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.audit-log__filter {
+  min-width: 200px;
+}
+
+.audit-log__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.audit-log__cell {
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid $palette-neutral-200;
+}
+
+.audit-log__cell--head {
+  font-weight: 600;
+  color: $palette-neutral-700;
+}
+
+.audit-log__empty {
+  padding: 32px 0;
+  text-align: center;
+  color: $palette-neutral-700;
+}
+
+.audit-log__pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 16px;
+}
