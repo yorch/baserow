@@ -1,7 +1,6 @@
 from collections import defaultdict
 from typing import Dict, Optional, Set, Tuple
 
-from django.apps import apps
 from django.contrib.auth.models import AnonymousUser
 
 from baserow.contrib.database.fields.operations import (
@@ -10,7 +9,7 @@ from baserow.contrib.database.fields.operations import (
 )
 from baserow.contrib.database.table.handler import TableHandler
 from baserow.core.exceptions import PermissionDenied
-from baserow.core.registries import PermissionManagerType
+from baserow.core.registries import PermissionManagerType, subject_type_registry
 from baserow.core.subjects import AnonymousUserSubjectType, UserSubjectType
 
 from ..models import FieldPermissions, FieldPermissionsSubject
@@ -137,10 +136,10 @@ class WriteFieldValuesPermissionManagerType(PermissionManagerType):
         if workspace is None or _is_anonymous(actor):
             return None
 
-        workspace_levels = get_role_levels([actor], workspace)[actor.id]
-        has_table_roles = apps.is_installed("baserow.contrib.rbac")
-        if not workspace_levels and not has_table_roles:
-            # Not part of the workspace, the other managers refuse everything.
+        subject_type = subject_type_registry.get_by_model(actor)
+        if actor.id not in subject_type.get_workspace_role_uids([actor], workspace):
+            # Not part of the workspace, the other managers refuse everything. A
+            # member without a workspace role can still have roles on tables.
             return None
 
         tables = TableHandler().list_workspace_tables(actor, workspace)
