@@ -3455,13 +3455,13 @@ def test_empty_filter_type(data_fixture):
         link_row_table=tmp_table,
     )
     file_a = data_fixture.create_user_file(
-        original_name=f"a.txt",
-        unique=f"hashed",
+        original_name="a.txt",
+        unique="hashed",
         sha256_hash="name",
     )
     file_b = data_fixture.create_user_file(
-        original_name=f"b.txt",
-        unique=f"other",
+        original_name="b.txt",
+        unique="other",
         sha256_hash="name",
     )
 
@@ -3604,8 +3604,8 @@ def test_not_empty_filter_type(data_fixture):
     boolean_field = data_fixture.create_boolean_field(table=table)
     file_field = data_fixture.create_file_field(table=table)
     file_a = data_fixture.create_user_file(
-        original_name=f"a.txt",
-        unique=f"hashed",
+        original_name="a.txt",
+        unique="hashed",
         sha256_hash="name",
     )
     single_select_field = data_fixture.create_single_select_field(table=table)
@@ -4113,7 +4113,7 @@ def test_link_row_preload_values(data_fixture, django_assert_num_queries):
         view=grid_view,
         field=link_row_field,
         type="link_row_has",
-        value=f"",
+        value="",
     )
     assert view_filter.preload_values["display_name"] is None
 
@@ -4233,7 +4233,7 @@ def test_link_row_has_filter_type(data_fixture):
         view=grid_view,
         field=link_row_field,
         type="link_row_has",
-        value=f"",
+        value="",
     )
     ids = [r.id for r in handler.apply_filters(grid_view, model.objects.all()).all()]
     assert len(ids) == 5
@@ -4386,7 +4386,7 @@ def test_link_row_reference_same_table_has_filter_type(data_fixture):
         view=grid_view,
         field=link_row_field,
         type="link_row_has",
-        value=f"",
+        value="",
     )
     ids = [r.id for r in handler.apply_filters(grid_view, model.objects.all()).all()]
     assert len(ids) == 5
@@ -4552,7 +4552,7 @@ def test_link_row_has_not_filter_type(data_fixture):
         view=grid_view,
         field=link_row_field,
         type="link_row_has_not",
-        value=f"",
+        value="",
     )
     ids = [r.id for r in handler.apply_filters(grid_view, model.objects.all()).all()]
     assert len(ids) == 5
@@ -4692,7 +4692,7 @@ def test_multiple_select_has_filter_type(data_fixture):
         view=grid_view,
         field=multiple_select_field,
         type="multiple_select_has",
-        value=f"",
+        value="",
     )
     ids = [r.id for r in handler.apply_filters(grid_view, model.objects.all()).all()]
     assert len(ids) == 4
@@ -4838,7 +4838,7 @@ def test_multiple_select_has_not_filter_type(data_fixture):
         view=grid_view,
         field=multiple_select_field,
         type="multiple_select_has_not",
-        value=f"",
+        value="",
     )
     ids = [r.id for r in handler.apply_filters(grid_view, model.objects.all()).all()]
     assert len(ids) == 4
@@ -5244,7 +5244,7 @@ def test_link_row_contains_filter_type(data_fixture):
         view=grid_view,
         field=link_row_field,
         type="link_row_contains",
-        value=f"",
+        value="",
     )
 
     ids = [
@@ -5392,7 +5392,7 @@ def test_link_row_contains_filter_type_date_field(data_fixture):
         view=grid_view,
         field=link_row_field,
         type="link_row_contains",
-        value=f"",
+        value="",
     )
 
     ids = [
@@ -5489,7 +5489,7 @@ def test_link_row_contains_filter_type_created_on_field(data_fixture):
         view=grid_view,
         field=link_row_field,
         type="link_row_contains",
-        value=f"",
+        value="",
     )
 
     ids = [
@@ -5584,7 +5584,7 @@ def test_link_row_contains_filter_type_file_field(
         view=grid_view,
         field=link_row_field,
         type="link_row_contains",
-        value=f"",
+        value="",
     )
 
     ids = [
@@ -5688,7 +5688,7 @@ def test_link_row_contains_filter_type_single_select_field(data_fixture):
         view=grid_view,
         field=link_row_field,
         type="link_row_contains",
-        value=f"",
+        value="",
     )
 
     ids = [
@@ -5785,7 +5785,7 @@ def test_link_row_contains_filter_type_uuid_field(data_fixture):
         view=grid_view,
         field=link_row_field,
         type="link_row_contains",
-        value=f"",
+        value="",
     )
 
     ids = [
@@ -5895,7 +5895,7 @@ def test_link_row_contains_filter_type_multiple_select_field(data_fixture):
         view=grid_view,
         field=link_row_field,
         type="link_row_contains",
-        value=f"",
+        value="",
     )
 
     ids = [
@@ -5980,7 +5980,7 @@ def test_link_row_contains_filter_type_performance(data_fixture):
         view=grid_view,
         field=link_row_field,
         type="link_row_contains",
-        value=f"related row",
+        value="related row",
     )
 
     profiler = Profiler()
@@ -6161,7 +6161,7 @@ def test_multiple_collaborators_has_filter_type(data_fixture):
             view=grid_view,
             field=field,
             type="multiple_collaborators_has",
-            value=f"",
+            value="",
         )
         ids = [
             r.id for r in handler.apply_filters(grid_view, model.objects.all()).all()
@@ -6291,7 +6291,7 @@ def test_multiple_collaborators_has_not_filter_type(data_fixture):
             view=grid_view,
             field=field,
             type="multiple_collaborators_has_not",
-            value=f"",
+            value="",
         )
         ids = [
             r.id for r in handler.apply_filters(grid_view, model.objects.all()).all()
@@ -6834,17 +6834,17 @@ def test_user_is_filter_type(data_fixture):
 
     row = model.objects.create(
         **{
-            f"last_modified_by": user,
+            "last_modified_by": user,
         }
     )
     row_2 = model.objects.create(
         **{
-            f"last_modified_by": user2,
+            "last_modified_by": user2,
         }
     )
     row_3 = model.objects.create(
         **{
-            f"last_modified_by": None,
+            "last_modified_by": None,
         }
     )
 
@@ -6886,17 +6886,17 @@ def test_user_is_not_filter_type(data_fixture):
 
     row = model.objects.create(
         **{
-            f"last_modified_by": user,
+            "last_modified_by": user,
         }
     )
     row_2 = model.objects.create(
         **{
-            f"last_modified_by": user2,
+            "last_modified_by": user2,
         }
     )
     row_3 = model.objects.create(
         **{
-            f"last_modified_by": None,
+            "last_modified_by": None,
         }
     )
 
@@ -7252,13 +7252,13 @@ def test_empty_not_empty_formula_filter(field_factory, data_fixture):
     ref_target_field = data_fixture.create_formula_field(
         name="ref_field",
         table=table,
-        formula=f"field('target')",
+        formula="field('target')",
     )
     assert ref_target_field.error is None
     ref_ref_target_field = data_fixture.create_formula_field(
         name="ref_ref_field",
         table=table,
-        formula=f"field('ref_field')",
+        formula="field('ref_field')",
     )
     assert ref_ref_target_field.error is None
 

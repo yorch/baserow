@@ -81,6 +81,7 @@ from baserow.contrib.database.views.view_ownership_types import (
 )
 from baserow.contrib.database.views.view_types import GridViewType
 from baserow.contrib.database.ws.views.rows.handler import ViewRealtimeRowsHandler
+from baserow.contrib.view_features.models import OWNERSHIP_TYPE_PERSONAL
 from baserow.core.action.registries import action_type_registry
 from baserow.core.db import get_collation_name
 from baserow.core.exceptions import PermissionDenied, UserNotInWorkspace
@@ -2680,6 +2681,298 @@ def test_update_view_ownership_type_non_existing(data_fixture):
 
     form.refresh_from_db()
     assert form.ownership_type == OWNERSHIP_TYPE_COLLABORATIVE
+
+
+def _create_personal_view_setup(data_fixture, type_name="grid"):
+    """
+    Returns a workspace with an owner and another member that both can edit the
+    table, and a personal view that belongs to the owner.
+    """
+
+    workspace = data_fixture.create_workspace(name="Workspace 1")
+    owner = data_fixture.create_user(workspace=workspace)
+    other = data_fixture.create_user(workspace=workspace)
+    database = data_fixture.create_database_application(workspace=workspace)
+    table = data_fixture.create_database_table(user=owner, database=database)
+    handler = ViewHandler()
+    view = handler.create_view(
+        user=owner,
+        table=table,
+        type_name=type_name,
+        name="Personal",
+        ownership_type=OWNERSHIP_TYPE_PERSONAL,
+    )
+    return owner, other, table, handler, view
+
+
+@pytest.mark.django_db
+@pytest.mark.view_ownership
+def test_list_views_ownership_type(data_fixture):
+    owner, other, table, handler, personal = _create_personal_view_setup(data_fixture)
+    shared = handler.create_view(
+        user=owner,
+        table=table,
+        type_name="grid",
+        name="Shared",
+        ownership_type=OWNERSHIP_TYPE_COLLABORATIVE,
+    )
+
+    def listed(user):
+        views = handler.list_views(user, table, "grid", False, False, False, False, 10)
+        return {view.id for view in views}
+
+    assert personal.owned_by_id == owner.id
+    assert listed(owner) == {personal.id, shared.id}
+    assert listed(other) == {shared.id}
+
+
+@pytest.mark.django_db
+@pytest.mark.view_ownership
+def test_get_view_ownership_type(data_fixture):
+    owner, other, table, handler, view = _create_personal_view_setup(data_fixture)
+
+    assert handler.get_view_as_user(owner, view.id).id == view.id
+    with pytest.raises(PermissionDenied):
+        handler.get_view_as_user(other, view.id)
+
+
+@pytest.mark.django_db
+@pytest.mark.view_ownership
+def test_create_personal_view_ownership_type_requires_registered_type(data_fixture):
+    ownership_types = {"collaborative": CollaborativeViewOwnershipType()}
+
+    with patch(
+        "baserow.contrib.database.views.registries.view_ownership_type_registry.registry",
+        ownership_types,
+    ):
+        user = data_fixture.create_user()
+        table = data_fixture.create_database_table(user=user)
+
+        with pytest.raises(ViewOwnershipTypeDoesNotExist):
+            ViewHandler().create_view(
+                user=user,
+                table=table,
+                type_name="grid",
+                name="grid",
+                ownership_type=OWNERSHIP_TYPE_PERSONAL,
+            )
+
+
+@pytest.mark.django_db
+@pytest.mark.view_ownership
+def test_duplicate_view_ownership_type(data_fixture):
+    owner, other, table, handler, view = _create_personal_view_setup(data_fixture)
+
+    duplicated = handler.duplicate_view(owner, view)
+    assert duplicated.ownership_type == OWNERSHIP_TYPE_PERSONAL
+    assert duplicated.owned_by_id == owner.id
+
+    with pytest.raises(PermissionDenied):
+        handler.duplicate_view(other, view)
+
+
+@pytest.mark.django_db
+@pytest.mark.view_ownership
+def test_delete_view_ownership_type(data_fixture):
+    owner, other, table, handler, view = _create_personal_view_setup(data_fixture)
+
+    with pytest.raises(PermissionDenied):
+        handler.delete_view(other, view)
+    assert View.objects.filter(id=view.id).exists()
+
+    handler.delete_view(owner, view)
+    assert not View.objects.filter(id=view.id).exists()
+
+
+@pytest.mark.django_db
+@pytest.mark.view_ownership
+def test_field_options_view_ownership_type(data_fixture):
+    owner, other, table, handler, view = _create_personal_view_setup(data_fixture)
+
+    handler.get_field_options_as_user(owner, view)
+    handler.update_field_options(view, {}, owner)
+
+    with pytest.raises(PermissionDenied):
+        handler.get_field_options_as_user(other, view)
+
+    with pytest.raises(PermissionDenied):
+        handler.update_field_options(view, {}, other)
+
+
+@pytest.mark.django_db
+@pytest.mark.view_ownership
+def test_filters_view_ownership_type(data_fixture):
+    owner, other, table, handler, view = _create_personal_view_setup(data_fixture)
+    field = data_fixture.create_text_field(table=table)
+
+    created = handler.create_filter(owner, view, field, "equal", "value")
+    assert handler.get_filter(owner, created.id).id == created.id
+    assert [f.id for f in handler.list_filters(owner, view.id)] == [created.id]
+    handler.update_filter(owner, created, field, "equal", "another value")
+
+    with pytest.raises(PermissionDenied):
+        handler.create_filter(other, view, field, "equal", "value")
+
+    with pytest.raises(PermissionDenied):
+        handler.get_filter(other, created.id)
+
+    with pytest.raises(PermissionDenied):
+        handler.list_filters(other, view.id)
+
+    with pytest.raises(PermissionDenied):
+        handler.update_filter(other, created, field, "equal", "third value")
+
+    with pytest.raises(PermissionDenied):
+        handler.delete_filter(other, created)
+
+    handler.delete_filter(owner, created)
+    assert not ViewFilter.objects.filter(id=created.id).exists()
+
+
+@pytest.mark.django_db
+@pytest.mark.view_ownership
+def test_sorts_view_ownership_type(data_fixture):
+    owner, other, table, handler, view = _create_personal_view_setup(data_fixture)
+    field = data_fixture.create_text_field(table=table)
+
+    sort = handler.create_sort(user=owner, view=view, field=field, order="ASC")
+    assert handler.get_sort(owner, sort.id).id == sort.id
+    assert [s.id for s in handler.list_sorts(owner, view.id)] == [sort.id]
+    handler.update_sort(owner, sort, field, order="DESC")
+
+    with pytest.raises(PermissionDenied):
+        handler.create_sort(user=other, view=view, field=field, order="ASC")
+
+    with pytest.raises(PermissionDenied):
+        handler.get_sort(other, sort.id)
+
+    with pytest.raises(PermissionDenied):
+        handler.list_sorts(other, view.id)
+
+    with pytest.raises(PermissionDenied):
+        handler.update_sort(other, sort, field)
+
+    with pytest.raises(PermissionDenied):
+        handler.delete_sort(other, sort)
+
+    handler.delete_sort(owner, sort)
+    assert not ViewSort.objects.filter(id=sort.id).exists()
+
+
+@pytest.mark.django_db
+@pytest.mark.view_ownership
+def test_decorations_view_ownership_type(data_fixture):
+    owner, other, table, handler, view = _create_personal_view_setup(data_fixture)
+
+    decoration = handler.create_decoration(
+        view, "left_border_color", "", {}, user=owner
+    )
+    assert handler.get_decoration(owner, decoration.id).id == decoration.id
+    assert [d.id for d in handler.list_decorations(owner, view.id)] == [decoration.id]
+    handler.update_decoration(decoration, owner)
+
+    with pytest.raises(PermissionDenied):
+        handler.create_decoration(view, "left_border_color", "", {}, user=other)
+
+    with pytest.raises(PermissionDenied):
+        handler.get_decoration(other, decoration.id)
+
+    with pytest.raises(PermissionDenied):
+        handler.list_decorations(other, view.id)
+
+    with pytest.raises(PermissionDenied):
+        handler.update_decoration(decoration, other)
+
+    with pytest.raises(PermissionDenied):
+        handler.delete_decoration(decoration, other)
+
+    handler.delete_decoration(decoration, owner)
+
+
+@pytest.mark.django_db
+@pytest.mark.view_ownership
+def test_aggregations_view_ownership_type(data_fixture):
+    owner, other, table, handler, view = _create_personal_view_setup(data_fixture)
+    field = data_fixture.create_number_field(user=owner, table=table)
+    handler.update_field_options(
+        view=view,
+        field_options={
+            field.id: {"aggregation_type": "sum", "aggregation_raw_type": "sum"}
+        },
+    )
+    aggregations = [(field, "max")]
+
+    handler.get_view_field_aggregations(owner, view)
+    handler.get_field_aggregations(owner, view, aggregations)
+
+    with pytest.raises(PermissionDenied):
+        handler.get_view_field_aggregations(other, view)
+
+    with pytest.raises(PermissionDenied):
+        handler.get_field_aggregations(other, view, aggregations)
+
+
+@pytest.mark.django_db
+@pytest.mark.view_ownership
+def test_update_view_slug_ownership_type(data_fixture):
+    owner, other, table, handler, view = _create_personal_view_setup(
+        data_fixture, type_name="form"
+    )
+
+    with pytest.raises(PermissionDenied):
+        handler.update_view_slug(other, view, "new-slug")
+
+    handler.update_view_slug(owner, view, "new-slug")
+    view.refresh_from_db()
+    assert view.slug == "new-slug"
+
+
+@pytest.mark.django_db
+@pytest.mark.view_ownership
+def test_get_public_view_ownership_type(data_fixture):
+    owner, other, table, handler, view = _create_personal_view_setup(data_fixture)
+    view.public = False
+    view.slug = "slug"
+    view.save()
+
+    # The owner can open their own view, it isn't hidden because it isn't shared.
+    assert handler.get_public_view_by_slug(owner, "slug").id == view.id
+
+    with pytest.raises(ViewDoesNotExist):
+        handler.get_public_view_by_slug(other, "slug")
+
+    with pytest.raises(ViewDoesNotExist):
+        handler.get_public_view_by_slug(AnonymousUser(), "slug")
+
+
+@pytest.mark.django_db
+@pytest.mark.view_ownership
+def test_order_views_ownership_type(data_fixture):
+    owner, other, table, handler, personal = _create_personal_view_setup(data_fixture)
+    personal2 = handler.create_view(
+        user=owner,
+        table=table,
+        type_name="grid",
+        name="Personal 2",
+        ownership_type=OWNERSHIP_TYPE_PERSONAL,
+    )
+    shared = handler.create_view(
+        user=owner,
+        table=table,
+        type_name="grid",
+        name="Shared",
+        ownership_type=OWNERSHIP_TYPE_COLLABORATIVE,
+    )
+
+    # The views are ordered per ownership type, and only the ones the user can see.
+    handler.order_views(owner, table, [personal2.id, personal.id])
+    handler.order_views(other, table, [shared.id])
+
+    with pytest.raises(ViewNotInTable):
+        handler.order_views(other, table, [personal.id])
+
+    with pytest.raises(ViewNotInTable):
+        handler.order_views(owner, table, [shared.id, personal.id])
 
 
 @override_settings(AUTO_INDEX_VIEW_ENABLED=True)

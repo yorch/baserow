@@ -33,7 +33,7 @@ def test_list_tokens(api_client, data_fixture):
     token_3 = data_fixture.create_token(user=user, workspace=workspace_2)
 
     url = reverse("api:database:tokens:list")
-    response = api_client.get(url, HTTP_AUTHORIZATION=f"JWT random")
+    response = api_client.get(url, HTTP_AUTHORIZATION="JWT random")
     assert response.status_code == HTTP_401_UNAUTHORIZED
 
     url = reverse("api:database:tokens:list")
@@ -119,7 +119,7 @@ def test_create_token(api_client, data_fixture):
         url,
         {"name": "Test 1", "workspace": workspace_1.id},
         format="json",
-        HTTP_AUTHORIZATION=f"JWT random",
+        HTTP_AUTHORIZATION="JWT random",
     )
     assert response.status_code == HTTP_401_UNAUTHORIZED
 
@@ -200,7 +200,7 @@ def test_get_token(api_client, data_fixture):
     )
 
     url = reverse("api:database:tokens:item", kwargs={"token_id": token_1.id})
-    response = api_client.get(url, format="json", HTTP_AUTHORIZATION=f"JWT random")
+    response = api_client.get(url, format="json", HTTP_AUTHORIZATION="JWT random")
     assert response.status_code == HTTP_401_UNAUTHORIZED
 
     url = reverse("api:database:tokens:item", kwargs={"token_id": 99999})
@@ -305,7 +305,7 @@ def test_update_token(api_client, data_fixture):
 
     url = reverse("api:database:tokens:item", kwargs={"token_id": token_1.id})
     response = api_client.patch(
-        url, {"name": "New name"}, format="json", HTTP_AUTHORIZATION=f"JWT random"
+        url, {"name": "New name"}, format="json", HTTP_AUTHORIZATION="JWT random"
     )
     assert response.status_code == HTTP_401_UNAUTHORIZED
 
@@ -569,7 +569,7 @@ def test_delete_token(api_client, data_fixture):
     )
 
     url = reverse("api:database:tokens:item", kwargs={"token_id": token_1.id})
-    response = api_client.delete(url, format="json", HTTP_AUTHORIZATION=f"JWT random")
+    response = api_client.delete(url, format="json", HTTP_AUTHORIZATION="JWT random")
     assert response.status_code == HTTP_401_UNAUTHORIZED
 
     url = reverse("api:database:tokens:item", kwargs={"token_id": 99999})

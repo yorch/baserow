@@ -171,12 +171,12 @@ def multiple_collaborators_field_factory(data_fixture, table, user):
 
 def file_field_factory(data_fixture, table, user):
     data_fixture.create_user_file(
-        original_name=f"a.txt",
+        original_name="a.txt",
         sha256_hash="a",
         uploaded_by=user,
     )
     data_fixture.create_user_file(
-        original_name=f"b.txt",
+        original_name="b.txt",
         sha256_hash="b",
         uploaded_by=user,
     )

@@ -955,7 +955,7 @@ def test_user_with_invalid_token_cant_get_info_about_a_public_password_protected
     response = api_client.get(
         reverse("api:database:views:public_info", kwargs={"slug": grid_view.slug}),
         format="json",
-        HTTP_BASEROW_VIEW_AUTHORIZATION=f"JWT token",
+        HTTP_BASEROW_VIEW_AUTHORIZATION="JWT token",
     )
     assert response.status_code == HTTP_401_UNAUTHORIZED
 

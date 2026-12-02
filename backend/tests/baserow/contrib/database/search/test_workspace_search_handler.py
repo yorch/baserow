@@ -37,7 +37,7 @@ def test_search_handler_query_count(data_fixture, django_assert_num_queries):
     user = data_fixture.create_user()
     workspace = data_fixture.create_workspace(user=user)
 
-    data_fixture.create_database_application(workspace=workspace, name=f"Database 1")
+    data_fixture.create_database_application(workspace=workspace, name="Database 1")
     handler = WorkspaceSearchHandler()
 
     def do_search(q: str):

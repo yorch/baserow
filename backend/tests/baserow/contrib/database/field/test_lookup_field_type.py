@@ -54,8 +54,8 @@ def test_can_update_lookup_field_value(
     )
 
     table2_model = table2.get_model(attribute_names=True)
-    a = table2_model.objects.create(lookupfield=f"2021-02-01", primaryfield="primary a")
-    b = table2_model.objects.create(lookupfield=f"2022-02-03", primaryfield="primary b")
+    a = table2_model.objects.create(lookupfield="2021-02-01", primaryfield="primary a")
+    b = table2_model.objects.create(lookupfield="2022-02-03", primaryfield="primary b")
 
     table_model = table.get_model(attribute_names=True)
 
@@ -704,10 +704,10 @@ def test_moving_a_looked_up_row_updates_the_order(
 
     table2_model = table2.get_model(attribute_names=True)
     a = table2_model.objects.create(
-        lookupfield=f"2021-02-01", primaryfield="primary a", order=0
+        lookupfield="2021-02-01", primaryfield="primary a", order=0
     )
     b = table2_model.objects.create(
-        lookupfield=f"2022-02-03", primaryfield="primary b", order=1
+        lookupfield="2022-02-03", primaryfield="primary b", order=1
     )
 
     table_model = table.get_model(attribute_names=True)
@@ -834,11 +834,11 @@ def test_can_modify_row_containing_lookup(
             table2,
             [
                 {
-                    looked_up_field.db_column: f"2021-02-01",
+                    looked_up_field.db_column: "2021-02-01",
                     table2_primary_field.db_column: "primary a",
                 },
                 {
-                    looked_up_field.db_column: f"2022-02-03",
+                    looked_up_field.db_column: "2022-02-03",
                     table2_primary_field.db_column: "primary b",
                 },
             ],
@@ -975,10 +975,10 @@ def test_deleting_restoring_lookup_target_works(
 
     table2_model = table2.get_model(attribute_names=True)
     a = table2_model.objects.create(
-        lookupfield=f"2021-02-01", primaryfield="primary a", order=0
+        lookupfield="2021-02-01", primaryfield="primary a", order=0
     )
     b = table2_model.objects.create(
-        lookupfield=f"2022-02-03", primaryfield="primary b", order=1
+        lookupfield="2022-02-03", primaryfield="primary b", order=1
     )
 
     table_model = table.get_model(attribute_names=True)
@@ -1168,10 +1168,10 @@ def test_deleting_related_link_row_field_dep_breaks_deps(
 
     table2_model = table2.get_model(attribute_names=True)
     a = table2_model.objects.create(
-        lookupfield=f"2021-02-01", primaryfield="primary a", order=0
+        lookupfield="2021-02-01", primaryfield="primary a", order=0
     )
     b = table2_model.objects.create(
-        lookupfield=f"2022-02-03", primaryfield="primary b", order=1
+        lookupfield="2022-02-03", primaryfield="primary b", order=1
     )
 
     table_model = table.get_model(attribute_names=True)
@@ -1579,10 +1579,10 @@ def test_deleting_related_link_row_field_still_lets_you_create_edit_rows(
 
     table2_model = table2.get_model(attribute_names=True)
     a = table2_model.objects.create(
-        lookupfield=f"2021-02-01", primaryfield="primary a", order=0
+        lookupfield="2021-02-01", primaryfield="primary a", order=0
     )
     b = table2_model.objects.create(
-        lookupfield=f"2022-02-03", primaryfield="primary b", order=1
+        lookupfield="2022-02-03", primaryfield="primary b", order=1
     )
 
     table_model = table.get_model(attribute_names=True)
@@ -1663,10 +1663,10 @@ def test_deleting_related_table_still_lets_you_create_edit_rows(
 
     table2_model = table2.get_model(attribute_names=True)
     a = table2_model.objects.create(
-        lookupfield=f"2021-02-01", primaryfield="primary a", order=0
+        lookupfield="2021-02-01", primaryfield="primary a", order=0
     )
     b = table2_model.objects.create(
-        lookupfield=f"2022-02-03", primaryfield="primary b", order=1
+        lookupfield="2022-02-03", primaryfield="primary b", order=1
     )
 
     table_model = table.get_model(attribute_names=True)
@@ -1736,10 +1736,10 @@ def test_converting_away_from_lookup_field_deletes_parent_formula_field(
     )
     table2_model = table2.get_model(attribute_names=True)
     a = table2_model.objects.create(
-        lookupfield=f"2021-02-01", primaryfield="primary a", order=0
+        lookupfield="2021-02-01", primaryfield="primary a", order=0
     )
     b = table2_model.objects.create(
-        lookupfield=f"2022-02-03", primaryfield="primary b", order=1
+        lookupfield="2022-02-03", primaryfield="primary b", order=1
     )
 
     table_model = table.get_model(attribute_names=True)
@@ -1912,7 +1912,7 @@ def test_can_modify_row_containing_lookup_diamond_dep(
     )
     response = api_client.get(
         reverse("api:database:rows:list", kwargs={"table_id": table2.id})
-        + f"?include=linkrowfield,middle_lookup&user_field_names=true",
+        + "?include=linkrowfield,middle_lookup&user_field_names=true",
         format="json",
         HTTP_AUTHORIZATION=f"JWT {token}",
     )
@@ -1949,7 +1949,7 @@ def test_can_modify_row_containing_lookup_diamond_dep(
     }
     response = api_client.get(
         reverse("api:database:rows:list", kwargs={"table_id": table3.id})
-        + f"?include=a,b,final_lookup&user_field_names=true",
+        + "?include=a,b,final_lookup&user_field_names=true",
         format="json",
         HTTP_AUTHORIZATION=f"JWT {token}",
     )
@@ -1992,7 +1992,7 @@ def test_can_modify_row_containing_lookup_diamond_dep(
     assert response.status_code == HTTP_200_OK
     response = api_client.get(
         reverse("api:database:rows:list", kwargs={"table_id": table3.id})
-        + f"?include=a,b,final_lookup&user_field_names=true",
+        + "?include=a,b,final_lookup&user_field_names=true",
         format="json",
         HTTP_AUTHORIZATION=f"JWT {token}",
     )
@@ -2268,7 +2268,7 @@ def test_converting_a_lookup_field_doesnt_break_its_dependants(
 
     # A field which depends on the lookup field
     dependant = FieldHandler().create_field(
-        user, table_a, "formula", name="dependant on lookup", formula=f"field('lookup')"
+        user, table_a, "formula", name="dependant on lookup", formula="field('lookup')"
     )
 
     assert list(specific_iterator(dependant.field_dependencies.all())) == [lookup]
@@ -2475,7 +2475,7 @@ def test_formula_lookup_same_table_relationship_different_row(
         table_1,
         "formula",
         name="formula",
-        formula=f'join(lookup("link", "name"), "")',
+        formula='join(lookup("link", "name"), "")',
     )
     row_handler = RowHandler()
     row_1 = row_handler.create_row(

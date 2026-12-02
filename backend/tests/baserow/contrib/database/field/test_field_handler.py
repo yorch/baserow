@@ -11,6 +11,7 @@ from django.test.utils import CaptureQueriesContext
 import pytest
 from faker import Faker
 
+from baserow.contrib.ai_field.field_types import AIFieldType
 from baserow.contrib.database.fields.constants import (
     UNIQUE_WITH_EMPTY_CONSTRAINT_NAME,
     UPSERT_OPTION_DICT_KEY,
@@ -381,6 +382,13 @@ def test_field_conversion_created_by(data_fixture):
 @pytest.mark.django_db
 def test_field_conversion_autonumber(data_fixture):
     _test_can_convert_between_fields(data_fixture, AutonumberFieldType.type)
+
+
+@pytest.mark.field_ai
+@pytest.mark.disabled_in_ci
+@pytest.mark.django_db
+def test_field_conversion_ai(data_fixture):
+    _test_can_convert_between_fields(data_fixture, AIFieldType.type)
 
 
 @pytest.mark.django_db

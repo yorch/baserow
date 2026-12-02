@@ -313,27 +313,27 @@ def test_list_rows_with_group_by(api_client, data_fixture):
                 {
                     f"field_{text_field.id}": "Green",
                     f"field_{number_field.id}": "10.0",
-                    f"count": 3,
+                    "count": 3,
                 },
                 {
                     f"field_{text_field.id}": "Green",
                     f"field_{number_field.id}": "20.0",
-                    f"count": 3,
+                    "count": 3,
                 },
                 {
                     f"field_{text_field.id}": "Orange",
                     f"field_{number_field.id}": "10.0",
-                    f"count": 1,
+                    "count": 1,
                 },
                 {
                     f"field_{text_field.id}": "Orange",
                     f"field_{number_field.id}": "30.0",
-                    f"count": 1,
+                    "count": 1,
                 },
                 {
                     f"field_{text_field.id}": "Orange",
                     f"field_{number_field.id}": "40.0",
-                    f"count": 1,
+                    "count": 1,
                 },
             ]
         ),
@@ -343,37 +343,37 @@ def test_list_rows_with_group_by(api_client, data_fixture):
                     f"field_{text_field.id}": "Orange",
                     f"field_{number_field.id}": "10.0",
                     f"field_{boolean_field.id}": True,
-                    f"count": 1,
+                    "count": 1,
                 },
                 {
                     f"field_{text_field.id}": "Green",
                     f"field_{number_field.id}": "10.0",
                     f"field_{boolean_field.id}": True,
-                    f"count": 1,
+                    "count": 1,
                 },
                 {
                     f"field_{text_field.id}": "Green",
                     f"field_{number_field.id}": "20.0",
                     f"field_{boolean_field.id}": True,
-                    f"count": 3,
+                    "count": 3,
                 },
                 {
                     f"field_{text_field.id}": "Green",
                     f"field_{number_field.id}": "10.0",
                     f"field_{boolean_field.id}": False,
-                    f"count": 2,
+                    "count": 2,
                 },
                 {
                     f"field_{text_field.id}": "Orange",
                     f"field_{number_field.id}": "30.0",
                     f"field_{boolean_field.id}": True,
-                    f"count": 1,
+                    "count": 1,
                 },
                 {
                     f"field_{text_field.id}": "Orange",
                     f"field_{number_field.id}": "40.0",
                     f"field_{boolean_field.id}": True,
-                    f"count": 1,
+                    "count": 1,
                 },
             ]
         ),
@@ -705,7 +705,7 @@ def test_field_aggregation(api_client, data_fixture):
         kwargs={"view_id": 9999, "field_id": text_field.id},
     )
     response = api_client.get(
-        url + f"?type=empty_count",
+        url + "?type=empty_count",
         **{"HTTP_AUTHORIZATION": f"JWT {token}"},
     )
     assert response.status_code == HTTP_404_NOT_FOUND
@@ -717,7 +717,7 @@ def test_field_aggregation(api_client, data_fixture):
         kwargs={"view_id": grid.id, "field_id": 9999},
     )
     response = api_client.get(
-        url + f"?type=empty_count",
+        url + "?type=empty_count",
         **{"HTTP_AUTHORIZATION": f"JWT {token}"},
     )
     assert response.status_code == HTTP_404_NOT_FOUND
@@ -729,7 +729,7 @@ def test_field_aggregation(api_client, data_fixture):
         kwargs={"view_id": grid_2.id, "field_id": text_field.id},
     )
     response = api_client.get(
-        url + f"?type=empty_count",
+        url + "?type=empty_count",
         **{"HTTP_AUTHORIZATION": f"JWT {token}"},
     )
 
@@ -742,7 +742,7 @@ def test_field_aggregation(api_client, data_fixture):
         kwargs={"view_id": grid.id, "field_id": text_field2.id},
     )
     response = api_client.get(
-        url + f"?type=empty_count",
+        url + "?type=empty_count",
         **{"HTTP_AUTHORIZATION": f"JWT {token}"},
     )
 
@@ -764,7 +764,7 @@ def test_field_aggregation(api_client, data_fixture):
 
     # Test bad aggregation type
     response = api_client.get(
-        url + f"?type=bad_aggregation_type",
+        url + "?type=bad_aggregation_type",
         **{"HTTP_AUTHORIZATION": f"JWT {token}"},
     )
     assert response.status_code == HTTP_400_BAD_REQUEST
@@ -772,13 +772,13 @@ def test_field_aggregation(api_client, data_fixture):
 
     # Test normal response with no data
     response = api_client.get(
-        url + f"?type=empty_count",
+        url + "?type=empty_count",
         **{"HTTP_AUTHORIZATION": f"JWT {token}"},
     )
     assert response.status_code == HTTP_200_OK
     response_json = response.json()
 
-    assert response_json == {f"value": 0}
+    assert response_json == {"value": 0}
 
     # Add more data
     model = grid.table.get_model()
@@ -808,13 +808,13 @@ def test_field_aggregation(api_client, data_fixture):
 
     # Count empty boolean field
     response = api_client.get(
-        url + f"?type=empty_count",
+        url + "?type=empty_count",
         **{"HTTP_AUTHORIZATION": f"JWT {token}"},
     )
     response_json = response.json()
     assert response.status_code == HTTP_200_OK
 
-    assert response_json == {f"value": 2}
+    assert response_json == {"value": 2}
 
     url = reverse(
         "api:database:views:grid:field-aggregation",
@@ -823,7 +823,7 @@ def test_field_aggregation(api_client, data_fixture):
 
     # Count not empty "For sale" field
     response = api_client.get(
-        url + f"?type=not_empty_count",
+        url + "?type=not_empty_count",
         **{"HTTP_AUTHORIZATION": f"JWT {token}"},
     )
     response_json = response.json()
@@ -835,7 +835,7 @@ def test_field_aggregation(api_client, data_fixture):
 
     # Count with total
     response = api_client.get(
-        url + f"?type=not_empty_count&include=total",
+        url + "?type=not_empty_count&include=total",
         **{"HTTP_AUTHORIZATION": f"JWT {token}"},
     )
     response_json = response.json()
@@ -850,7 +850,7 @@ def test_field_aggregation(api_client, data_fixture):
 
     # Count with total
     response = api_client.get(
-        url + f"?type=not_empty_count",
+        url + "?type=not_empty_count",
         **{"HTTP_AUTHORIZATION": f"JWT {token}"},
     )
     response_json = response.json()
@@ -895,7 +895,7 @@ def test_view_aggregations(api_client, data_fixture):
         kwargs={"view_id": grid_2.id},
     )
     response = api_client.get(
-        url + f"?type=empty_count",
+        url + "?type=empty_count",
         **{"HTTP_AUTHORIZATION": f"JWT {token}"},
     )
 
@@ -1077,7 +1077,7 @@ def test_view_aggregations(api_client, data_fixture):
 
     # with total
     response = api_client.get(
-        url + f"?include=total",
+        url + "?include=total",
         **{"HTTP_AUTHORIZATION": f"JWT {token}"},
     )
     response_json = response.json()
@@ -1091,7 +1091,7 @@ def test_view_aggregations(api_client, data_fixture):
 
     # Does it work with filter
     response = api_client.get(
-        url + f"?include=total&search=GREE",
+        url + "?include=total&search=GREE",
         **{"HTTP_AUTHORIZATION": f"JWT {token}"},
     )
     assert response.status_code == HTTP_200_OK
@@ -1129,7 +1129,7 @@ def test_view_aggregations(api_client, data_fixture):
     assert cache.get(f"aggregation_version__{grid.id}_{boolean_field.db_column}") == 7
 
     response = api_client.get(
-        url + f"?include=total",
+        url + "?include=total",
         **{"HTTP_AUTHORIZATION": f"JWT {token}"},
     )
     assert response.status_code == HTTP_200_OK
@@ -1162,7 +1162,7 @@ def test_view_aggregations(api_client, data_fixture):
     assert cache.get(f"aggregation_version__{grid.id}_{boolean_field.db_column}") == 8
 
     response = api_client.get(
-        url + f"?include=total",
+        url + "?include=total",
         **{"HTTP_AUTHORIZATION": f"JWT {token}"},
     )
     assert response.status_code == HTTP_200_OK
@@ -1184,7 +1184,7 @@ def test_view_aggregations(api_client, data_fixture):
     assert cache.get(f"aggregation_version__{grid.id}_{boolean_field.db_column}") == 9
 
     response = api_client.get(
-        url + f"?include=total",
+        url + "?include=total",
         **{"HTTP_AUTHORIZATION": f"JWT {token}"},
     )
     assert response.status_code == HTTP_200_OK
@@ -1350,7 +1350,7 @@ def test_view_aggregations_adhoc_filtering_advanced_filters_are_preferred_to_oth
     get_params = [
         "filters=" + json.dumps(advanced_filters),
         f"filter__field_{text_field.id}__equal=z",
-        f"filter_type=AND",
+        "filter_type=AND",
     ]
     response = api_client.get(
         f"{url}?{'&'.join(get_params)}", HTTP_AUTHORIZATION=f"JWT {token}"
@@ -2337,7 +2337,7 @@ def test_public_view_aggregations(api_client, data_fixture):
 
     # with total
     response = api_client.get(
-        url + f"?include=total",
+        url + "?include=total",
     )
     response_json = response.json()
     assert response.status_code == HTTP_200_OK
@@ -2350,7 +2350,7 @@ def test_public_view_aggregations(api_client, data_fixture):
 
     # Does it work with filter
     response = api_client.get(
-        url + f"?include=total&search=GREE",
+        url + "?include=total&search=GREE",
     )
     assert response.status_code == HTTP_200_OK
 
@@ -2387,7 +2387,7 @@ def test_public_view_aggregations(api_client, data_fixture):
     assert cache.get(f"aggregation_version__{grid.id}_{boolean_field.db_column}") == 7
 
     response = api_client.get(
-        url + f"?include=total",
+        url + "?include=total",
     )
     assert response.status_code == HTTP_200_OK
 
@@ -2419,7 +2419,7 @@ def test_public_view_aggregations(api_client, data_fixture):
     assert cache.get(f"aggregation_version__{grid.id}_{boolean_field.db_column}") == 8
 
     response = api_client.get(
-        url + f"?include=total",
+        url + "?include=total",
     )
     assert response.status_code == HTTP_200_OK
 
@@ -2440,7 +2440,7 @@ def test_public_view_aggregations(api_client, data_fixture):
     assert cache.get(f"aggregation_version__{grid.id}_{boolean_field.db_column}") == 9
 
     response = api_client.get(
-        url + f"?include=total",
+        url + "?include=total",
     )
     assert response.status_code == HTTP_200_OK
 
@@ -2832,7 +2832,7 @@ def test_public_view_aggregations_adhoc_filtering_advanced_filters_are_preferred
     get_params = [
         "filters=" + json.dumps(advanced_filters),
         f"filter__field_{text_field.id}__equal=z",
-        f"filter_type=AND",
+        "filter_type=AND",
     ]
     response = api_client.get(f"{url}?{'&'.join(get_params)}")
     assert response.status_code == HTTP_200_OK
@@ -3635,7 +3635,7 @@ def test_list_rows_public_with_query_param_filter(api_client, data_fixture):
     get_params = [
         f"filter__field_{public_field.id}__contains=a",
         f"filter__field_{public_field.id}__contains=b",
-        f"filter_type=OR",
+        "filter_type=OR",
     ]
     response = api_client.get(f"{url}?{'&'.join(get_params)}")
     response_json = response.json()
@@ -4835,7 +4835,7 @@ def test_invalid_search_mode_raises(api_client, data_fixture):
 
     response = api_client.get(
         reverse("api:database:views:grid:list", kwargs={"view_id": grid_view.id})
-        + f"?search=test&search_mode=invalid"
+        + "?search=test&search_mode=invalid"
     )
     response_json = response.json()
     assert response.status_code == HTTP_400_BAD_REQUEST
@@ -4891,7 +4891,7 @@ def test_list_rows_public_advanced_filters_are_preferred_to_other_filter_query_p
     get_params = [
         "filters=" + json.dumps(advanced_filters),
         f"filter__field_{public_field.id}__equal=z",
-        f"filter_type=AND",
+        "filter_type=AND",
     ]
     response = api_client.get(f"{url}?{'&'.join(get_params)}")
     response_json = response.json()
@@ -4935,7 +4935,7 @@ def test_list_grid_rows_adhoc_filtering_query_param_filter(api_client, data_fixt
     get_params = [
         f"filter__field_{text_field.id}__contains=a",
         f"filter__field_{text_field.id}__contains=b",
-        f"filter_type=OR",
+        "filter_type=OR",
     ]
     response = api_client.get(
         f"{url}?{'&'.join(get_params)}", HTTP_AUTHORIZATION=f"JWT {token}"
@@ -5108,7 +5108,7 @@ def test_list_grid_rows_adhoc_filtering_advanced_filters_are_preferred_to_other_
     get_params = [
         "filters=" + json.dumps(advanced_filters),
         f"filter__field_{text_field.id}__equal=z",
-        f"filter_type=AND",
+        "filter_type=AND",
     ]
     response = api_client.get(
         f"{url}?{'&'.join(get_params)}", HTTP_AUTHORIZATION=f"JWT {token}"

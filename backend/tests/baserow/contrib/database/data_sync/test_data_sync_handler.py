@@ -1358,7 +1358,7 @@ def test_sync_data_sync_table_with_formula_field_dependency(data_fixture):
         table=data_sync.table,
         type_name="formula",
         name="formula",
-        formula=f"field('Summary')",
+        formula="field('Summary')",
     )
 
     model = data_sync.table.get_model()
