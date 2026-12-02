@@ -132,6 +132,13 @@ class RoleAssignmentHandler:
             raise RoleNotExist(f"The role {uid} does not exist.")
         return role
 
+    def ensure_role_in_workspace(self, role: CachedRole, workspace: Workspace) -> None:
+        """
+        :raises RoleNotExist: When the role is hidden or belongs to another workspace.
+        """
+
+        self.get_assignable_role_by_uid(role.uid, workspace)
+
     # ----------------------------------------------------------------------------
     # Scopes
 
@@ -470,6 +477,8 @@ class RoleAssignmentHandler:
                 raise ScopeNotExist()
             if key[0] == "database_view" and not self.is_view_role_supported(scope):
                 raise ScopeNotExist()
+            if item.role is not None:
+                self.ensure_role_in_workspace(item.role, workspace)
             if (
                 item.role is not None
                 and not isinstance(scope, Workspace)
