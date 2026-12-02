@@ -71,3 +71,18 @@ Historical context and design decisions for this fork. Keep this updated.
   Tests needing a user source type, personal views, AI field, charts or kuma-only handler behaviour were deleted;
   restore them from the parent of the detach commit (they are core tests) when the matching feature is re-implemented.
 - `makemigrations --check` reports `FormView.mode` choices drift (survey mode not registered) until survey mode returns.
+
+### extra_views: kanban, calendar, timeline (2026-12-02)
+
+- App `baserow.contrib.extra_views` (registered in `INSTALLED_APPS`) and Nuxt module `web-frontend/modules/extra_views`.
+  Models keep the legacy `database_*` table names, so an existing install needs `migrate extra_views --fake-initial`.
+- Core gives no saved sorts to public querysets, so kanban/timeline public endpoints apply them via
+  `apply_default_public_sorts`. Type-change hooks (`after_fields_type_change`) were dropped: they broke the core
+  query-count test; incompatible types are reported by `ERROR_INCOMPATIBLE_FIELD` when the timeline is listed.
+- Kanban/calendar stores ignore realtime row updates for rows that are not loaded (counts are not adjusted).
+- Overlay hook for table field rules: registry namespace `timelineFieldRules`, base class
+  `@baserow/modules/extra_views/timelineFieldRuleType` (`TimelineFieldRuleType`). Overlays get `rows`
+  (`[{item, position:{top}}]`), `fields`, `rule`, `view`, `width`, `height`, `store-prefix` and
+  `inject('getRowPosition')`.
+- Kanban/calendar views are Options API (they reuse the `viewDecoration` and `viewHelpers` mixins); every other new
+  component uses `<script setup>`. The timeline bars are positioned in UTC (forced timezones are not applied yet).
