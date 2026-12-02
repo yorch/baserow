@@ -1,0 +1,96 @@
+.automatic-snapshot-section {
+  padding: 12px 0;
+  margin-bottom: 16px;
+  border-bottom: 1px solid $palette-neutral-200;
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__title {
+    font-weight: 600;
+  }
+
+  &__state {
+    color: $palette-neutral-700;
+    font-size: 13px;
+  }
+
+  &__error {
+    margin-top: 4px;
+    color: $palette-red-600;
+    font-size: 13px;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+.automatic-snapshot-schedule-form {
+  &__note {
+    margin-top: 12px;
+    color: $palette-neutral-700;
+    font-size: 13px;
+  }
+}
+
+.automatic-snapshots-settings {
+  margin-top: 32px;
+
+  &__title {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  &__intro,
+  &__muted {
+    color: $palette-neutral-700;
+    font-size: 13px;
+  }
+
+  &__card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px;
+    margin: 12px 0;
+    border: 1px solid $palette-neutral-200;
+    border-radius: 6px;
+  }
+
+  &__card-title {
+    font-weight: 600;
+  }
+
+  &__actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  &__bulk {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+
+    th,
+    td {
+      padding: 8px;
+      text-align: left;
+      border-bottom: 1px solid $palette-neutral-200;
+    }
+  }
+}
