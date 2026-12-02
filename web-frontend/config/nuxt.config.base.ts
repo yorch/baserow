@@ -27,6 +27,7 @@ const baserowModules = [
   `./modules/view_features/module.js`,
   `./modules/extra_views/module.js`,
   `./modules/date_dependency/module.js`,
+  `./modules/workspace_automation/module.js`,
   `./modules/dashboard/module.js`,
   `./modules/agent/module.js`,
   `./modules/builder/module.js`,
