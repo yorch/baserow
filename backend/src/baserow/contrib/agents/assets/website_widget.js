@@ -83,23 +83,32 @@
     }
 
     var frame = null
-    function setOpen(open) {
-      if (open && !frame) {
-        frame = document.createElement('iframe')
-        frame.src = config.chatUrl
-        frame.title = config.title
-        frame.setAttribute('allow', 'clipboard-write')
-        panel.appendChild(frame)
+    function ensureFrame() {
+      if (frame) {
+        return
       }
-      wrap.classList.toggle('open', open)
-      button.setAttribute('aria-expanded', open ? 'true' : 'false')
+      frame = document.createElement('iframe')
+      frame.setAttribute('allow', 'clipboard-write')
+      frame.title = config.title
+      frame.src = config.chatUrl
+      panel.appendChild(frame)
+    }
+    function isOpen() {
+      return wrap.classList.contains('open')
+    }
+    function setOpen(shouldOpen) {
+      if (shouldOpen) {
+        ensureFrame()
+      }
+      wrap.classList.toggle('open', shouldOpen)
+      button.setAttribute('aria-expanded', String(shouldOpen))
     }
 
     button.addEventListener('click', function () {
-      setOpen(!wrap.classList.contains('open'))
+      setOpen(!isOpen())
     })
     document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && wrap.classList.contains('open')) {
+      if (event.key === 'Escape' && isOpen()) {
         setOpen(false)
         button.focus()
       }

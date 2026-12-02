@@ -13,7 +13,6 @@ from baserow.api.workspaces.invitation_links.serializers import (
 from baserow.core.models import User, WorkspaceInvitationLink
 
 from ..constants import TEAM_SUBJECT_TYPE, USER_SUBJECT_TYPE
-from ..exceptions import RoleNotExist
 from ..handler import RoleAssignmentHandler
 from ..models import (
     RoleAssignment,
@@ -31,17 +30,17 @@ class RoleField(serializers.CharField):
     """
     Accepts the uid of a role that isn't hidden and turns it into the cached role.
     Unknown or hidden roles raise `RoleNotExist`, which the views map to an error.
+    When the serializer context has a `workspace`, a role that only exists in another
+    workspace is refused too. The handlers check this again for every assignment.
     """
 
     default_error_messages = {}
 
     def to_internal_value(self, data) -> CachedRole:
         uid = super().to_internal_value(data)
-        uid = "BUILDER" if uid == "MEMBER" else uid
-        role = role_cache.by_uid(uid)
-        if role is None or role.hidden:
-            raise RoleNotExist(f"The role {uid} doesn't exist.")
-        return role
+        return RoleAssignmentHandler().get_assignable_role_by_uid(
+            uid, self.context.get("workspace")
+        )
 
     def to_representation(self, value) -> str:
         return value.uid if isinstance(value, CachedRole) else str(value)

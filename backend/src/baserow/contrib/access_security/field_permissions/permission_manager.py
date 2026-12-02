@@ -1,6 +1,7 @@
 from collections import defaultdict
 from typing import Dict, Optional, Set, Tuple
 
+from django.apps import apps
 from django.contrib.auth.models import AnonymousUser
 
 from baserow.contrib.database.fields.operations import (
@@ -94,12 +95,20 @@ class WriteFieldValuesPermissionManagerType(PermissionManagerType):
                 if permission.role == ROLE_CUSTOM
             ]
         )
+        # The roles can differ per table, so the levels are looked up per field.
         users = {
             check.actor
             for check in relevant
             if check.operation_name == WRITE and not _is_anonymous(check.actor)
         }
-        levels = get_role_levels(users, workspace, include_trash=include_trash)
+        levels_per_field = {}
+        for check in relevant:
+            if check.operation_name == WRITE and check.context.id not in (
+                levels_per_field
+            ):
+                levels_per_field[check.context.id] = get_role_levels(
+                    users, workspace, include_trash=include_trash, context=check.context
+                )
 
         result = {}
         for check in relevant:
@@ -115,7 +124,9 @@ class WriteFieldValuesPermissionManagerType(PermissionManagerType):
                 allowed = self._can_write(
                     check.actor,
                     permission,
-                    levels.get(check.actor.id, set()) if not anonymous else set(),
+                    levels_per_field[check.context.id].get(check.actor.id, set())
+                    if not anonymous
+                    else set(),
                     subjects.get(permission.field_id, set()),
                 )
                 result[check] = True if allowed else PermissionDenied()
@@ -126,8 +137,9 @@ class WriteFieldValuesPermissionManagerType(PermissionManagerType):
         if workspace is None or _is_anonymous(actor):
             return None
 
-        levels = get_role_levels([actor], workspace)[actor.id]
-        if not levels:
+        workspace_levels = get_role_levels([actor], workspace)[actor.id]
+        has_table_roles = apps.is_installed("baserow.contrib.rbac")
+        if not workspace_levels and not has_table_roles:
             # Not part of the workspace, the other managers refuse everything.
             return None
 
@@ -135,7 +147,7 @@ class WriteFieldValuesPermissionManagerType(PermissionManagerType):
         permissions = list(
             FieldPermissions.objects.filter(
                 field__table__in=tables, field__trashed=False
-            )
+            ).select_related("field__table__database__workspace")
         )
         subjects = self._get_subjects(
             [p.field_id for p in permissions if p.role == ROLE_CUSTOM]
@@ -146,6 +158,10 @@ class WriteFieldValuesPermissionManagerType(PermissionManagerType):
         for permission in permissions:
             if not permission.allow_in_forms:
                 not_in_forms.append(permission.field_id)
+            # With roles on tables the levels depend on the table of the field.
+            levels = get_role_levels([actor], workspace, context=permission.field)[
+                actor.id
+            ]
             if not self._can_write(
                 actor, permission, levels, subjects.get(permission.field_id, set())
             ):

@@ -13,7 +13,6 @@ from .constants import MEMBER_ROLE_ALIAS, OPERATION_ALIASES
 from .resolution import (
     WORKSPACE_SCOPE,
     compute_operation_decision,
-    get_context_chain,
     get_role_with_fallback,
     get_scope_key,
     load_workspace_roles,
@@ -66,12 +65,26 @@ class RolePermissionManagerType(PermissionManagerType):
 
     @staticmethod
     def _get_chain(context, workspace):
-        try:
-            return get_context_chain(context)
-        except Exception:  # noqa: BLE001
-            # An object that isn't part of the scope hierarchy is judged by the roles
-            # on the workspace it is used in.
-            return [get_scope_key(workspace)]
+        """
+        :return: The keys of the context and its ancestors, the closest first. An
+            object that isn't a known scope type is skipped and the nearest known
+            parent decides instead. When no known scope is found at all the chain is
+            empty, which no role gives access to: unknown objects are denied.
+        """
+
+        chain = []
+        obj = context
+        while obj is not None:
+            try:
+                chain.append(get_scope_key(obj))
+            except Exception:  # noqa: BLE001
+                pass
+            get_parent = getattr(obj, "get_parent", None)
+            try:
+                obj = get_parent() if callable(get_parent) else None
+            except Exception:  # noqa: BLE001
+                obj = None
+        return chain
 
     def get_permissions_object(self, actor, workspace=None):
         if workspace is None:

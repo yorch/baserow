@@ -152,7 +152,11 @@ def test_callback_creates_the_user_and_redirects_with_a_token(api_client, data_f
     responses.add(
         responses.GET,
         USERINFO_URL,
-        json={"email": "oidc.user@example.com", "name": "Oidc User"},
+        json={
+            "email": "oidc.user@example.com",
+            "name": "Oidc User",
+            "email_verified": True,
+        },
     )
     original = preview_url(data["builder"], "page")
     state = query(login(api_client, data, iss=BASE_URL, original=original))["state"]
@@ -182,7 +186,11 @@ def test_callback_logs_in_an_existing_user(api_client, data_fixture):
     responses.add(
         responses.GET,
         USERINFO_URL,
-        json={"email": "ADMIN@example.com", "name": "Whatever"},
+        json={
+            "email": "ADMIN@example.com",
+            "name": "Whatever",
+            "email_verified": True,
+        },
     )
     original = preview_url(data["builder"])
     state = query(login(api_client, data, iss=BASE_URL, original=original))["state"]

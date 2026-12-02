@@ -1,9 +1,11 @@
 import base64
 import functools
 import os
+import time
 from typing import Any, Dict, List, Optional, Type
 from xml.etree.ElementTree import Element
 
+from django.core.cache import cache
 from django.db.models import QuerySet
 
 import defusedxml.ElementTree as safe_et
@@ -14,6 +16,7 @@ from saml2 import BINDING_HTTP_POST, BINDING_HTTP_REDIRECT
 from saml2.client import Saml2Client
 from saml2.config import Config as Saml2Config
 from saml2.sigver import get_xmlsec_binary
+from saml2.time_util import str_to_time
 
 from baserow.contrib.sso.exceptions import (
     InvalidSamlConfiguration,
@@ -29,6 +32,12 @@ SAML_METADATA_NS = "{urn:oasis:names:tc:SAML:2.0:metadata}"
 # The attribute the identity providers that don't map the first and last name
 # separately give the full name in.
 LEGACY_NAME_ATTRIBUTE = "user.name"
+
+# How long the id of an accepted assertion is remembered when the assertion doesn't
+# say when it expires, and the bounds applied to the time it does say.
+ASSERTION_MEMORY_DEFAULT_SECONDS = 3600
+ASSERTION_MEMORY_MIN_SECONDS = 300
+ASSERTION_MEMORY_MAX_SECONDS = 24 * 3600
 
 
 @functools.lru_cache(maxsize=1)
@@ -243,6 +252,40 @@ class SamlAuthProviderHandler:
         raise InvalidSamlConfiguration()
 
     @classmethod
+    def _remember_assertion(cls, provider, authn_response) -> None:
+        """
+        Accepts every assertion once. The id of an accepted assertion is kept until
+        it would have expired anyway, so a captured response can't be posted again.
+
+        :raises InvalidSamlResponse: When the assertion has no id or was seen before.
+        """
+
+        assertion = getattr(authn_response, "assertion", None)
+        assertion_id = getattr(assertion, "id", None) or getattr(
+            getattr(authn_response, "response", None), "id", None
+        )
+        if not assertion_id:
+            raise InvalidSamlResponse()
+
+        timeout = ASSERTION_MEMORY_DEFAULT_SECONDS
+        try:
+            not_on_or_after = assertion.conditions.not_on_or_after
+            timeout = int(str_to_time(not_on_or_after) - time.time())
+        except Exception:  # noqa: BLE001
+            pass
+        timeout = min(
+            max(timeout, ASSERTION_MEMORY_MIN_SECONDS), ASSERTION_MEMORY_MAX_SECONDS
+        )
+
+        key = (
+            f"sso-saml-assertion-{type(provider).__name__}-{provider.id}-{assertion_id}"
+        )
+        # `add` only stores the key when it is missing, atomically.
+        if not cache.add(key, 1, timeout=timeout):
+            logger.warning("A SAML assertion was presented more than once")
+            raise InvalidSamlResponse()
+
+    @classmethod
     def get_user_info_from_response(
         cls,
         provider,
@@ -292,6 +335,18 @@ class SamlAuthProviderHandler:
         email = first_value(provider.email_attr_key)
         if not email:
             raise InvalidSamlResponse()
+
+        # A provider that belongs to a domain only vouches for addresses of it.
+        provider_domain = (getattr(provider, "domain", None) or "").strip().lower()
+        if provider_domain:
+            email_domain = (
+                email.rsplit("@", 1)[-1].strip().lower() if "@" in email else ""
+            )
+            if email_domain != provider_domain:
+                logger.warning("The SAML email is outside the domain of the provider")
+                raise InvalidSamlResponse()
+
+        cls._remember_assertion(provider, authn_response)
 
         first_name = first_value(provider.first_name_attr_key)
         last_name = first_value(provider.last_name_attr_key)

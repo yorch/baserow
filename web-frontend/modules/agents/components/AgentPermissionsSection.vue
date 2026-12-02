@@ -40,7 +40,7 @@ import { useAgentPermissions } from '@baserow/modules/agents/composables/useAgen
 
 defineOptions({ inheritAttrs: false })
 defineProps({
-  /** Whether the user may change the rules. */
+  /** True when the current user is allowed to edit the participation rules. */
   editable: Boolean,
 })
 const agent = inject('agentApplication')

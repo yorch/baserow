@@ -43,13 +43,18 @@ from .constants import (
 def get_shared_tools() -> list[FunctionMCPTool]:
     """
     :return: The shared tools the assistant offers: the enabled workspace tools of
-        the MCP registry that a deliberate choice doesn't hold back.
+        the MCP registry that a deliberate choice doesn't hold back. Tools that
+        change data are only offered when `BASEROW_ASSISTANT_ALLOW_WRITE_TOOLS` is
+        on, since a run has no step where the user approves a change.
     """
 
+    allow_writes = settings.BASEROW_ASSISTANT_ALLOW_WRITE_TOOLS
     return [
         tool
         for tool in mcp_tool_registry.get_enabled_tools(SCOPE_WORKSPACE)
-        if isinstance(tool, FunctionMCPTool) and not tool.off_by_default
+        if isinstance(tool, FunctionMCPTool)
+        and not tool.off_by_default
+        and (tool.read_only or allow_writes)
     ]
 
 

@@ -450,3 +450,37 @@ def test_saml_login_options_hide_disabled_providers(api_client):
     response = api_client.get(reverse("api:auth_provider:login_options"))
 
     assert "saml" not in response.json()
+
+
+@pytest.mark.django_db
+def test_acs_refuses_an_email_outside_the_domain_of_the_provider(api_client):
+    create_provider(domain="example.com")
+
+    response = post_acs(api_client, saml_response(email="victim@other.com"))
+
+    assert error_of(response) == "errorInvalidSamlResponse"
+    assert not User.objects.filter(email="victim@other.com").exists()
+
+
+@pytest.mark.django_db
+def test_acs_accepts_the_domain_in_any_case(api_client):
+    create_provider(domain="Example.COM")
+
+    response = post_acs(api_client, saml_response(email="User@EXAMPLE.com"))
+
+    assert response.status_code == HTTP_302_FOUND
+    assert query_of(response)["token"]
+
+
+@pytest.mark.django_db
+def test_acs_refuses_a_response_that_is_posted_twice(api_client):
+    create_provider()
+    response = saml_response()
+
+    first = post_acs(api_client, response)
+    second = post_acs(api_client, response)
+
+    assert query_of(first)["token"]
+    assert error_of(second) == "errorInvalidSamlResponse"
+    # A new assertion of the same user is fine.
+    assert query_of(post_acs(api_client, saml_response()))["token"]

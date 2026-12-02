@@ -182,10 +182,10 @@ class AutomaticSnapshotScheduleHandler:
         **values: Any,
     ) -> AutomaticSnapshotSchedule:
         """
-        Creates the schedule of an application, or the default one of the workspace
-        when no application is given.
+        Adds a schedule for the given application, or the workspace-wide default
+        schedule when `application` is None.
 
-        :raises AutomaticSnapshotScheduleAlreadyExists: When there is one already.
+        :raises AutomaticSnapshotScheduleAlreadyExists: If a schedule already exists.
         :raises AutomaticSnapshotScheduleInvalid: When a value is out of range.
         :raises AutomaticSnapshotScheduleIntervalTooShort: When it runs too often.
         :raises ApplicationOperationNotSupported: When the application type doesn't

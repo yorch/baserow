@@ -113,10 +113,10 @@ runs). Behaviour of `check_multiple_permissions(checks, workspace, include_trash
 - Ignore (no verdict) if operation not in the handled set, no workspace, or no context.
 - Resolve the view by `object_scope_type_registry.get_parent(context, at_scope_type=
   object_scope_type_registry.get("database_view"))`.
-- Non-human actor: personal view -> `PermissionDenied("Only users can access personal views")`;
+- Non-human actor: personal view -> `PermissionDenied([msg: error: personal views are for their owner only])`;
   non-personal -> no verdict.
 - Human actor, view is personal:
-  - owner != actor -> `PermissionDenied("The user doesn't own this personal view")`.
+  - owner != actor -> `PermissionDenied([msg: error: user does not own this personal view])`.
   - operation in ALLOWED_ON_OWN list -> verdict = the result of re-checking
     `CreateAndUsePersonalViewOperationType` on `view.table` for that actor (i.e. owner may
     do the "safe" operations on their own personal view if the underlying role still lets them
@@ -218,8 +218,8 @@ identical to `form` mode (mode only changes presentation).
      (a `view_filter_type_registry` type)|null, `value` str (default "", null->""), `group`
      str|null. Filter group: `id` str, `filter_type` AND|OR (default AND), `parent_group`
      str|null. Validation per color: every group's `parent_group` must reference an earlier
-     group id (or null) else "Filter group references a non-existent parent group."; every
-     filter `group` must exist else "Filter references a non-existent group.".
+     group id (or null) else [msg: error: filter group points at a missing parent group]; every
+     filter `group` must exist else [msg: error: filter points at a missing group].
      Import: for each color ensure `id` (generate uuid if missing, templates lack it); map each
      filter `field` via `id_mapping["database_fields"]`; convert filter value with
      `view_filter_type_registry.get(type).set_import_serialized_value(value, id_mapping,
@@ -259,7 +259,7 @@ FormViewPreview / FormViewSidebar (`formViewMode`).
 
 ### 3.1 Personal ownership type (`PersonalViewOwnershipType`, type `personal`)
 `$registry.register('viewOwnershipType', new PersonalViewOwnershipType(context))`.
-Methods: `getName` "Personal"; `getDescription` "Only you can see the view."; `getFeatureName`
+Methods: `getName` "Personal"; `getDescription` [msg: help text: only you can see this view]; `getFeatureName`
 "Personal views"; `getIconClass` `iconoir-user`; `isDeactivated` false (nothing gated);
 `getListViewTypeSort` 40 (collaborative uses default 50, restricted 30);
 `getChangeOwnershipTypeMenuItemComponent` -> `ViewOwnershipMenuLink`;
@@ -328,12 +328,12 @@ visible at the same time."; icon `iconoir-reports`; `isDeactivated` false;
 
 ### 3.4 Row coloring
 - `LeftBorderColorViewDecoratorType` type `left_border_color`, place `first_cell`, name "Left
-  border", description "Color the left border of a row"; `BackgroundColorViewDecoratorType`
+  border", description [msg: description: colors a row's left border]; `BackgroundColorViewDecoratorType`
   type `background_color`, place `wrapper`, name "Background color", description "Color the
   background of a row". Both: `getImage` (svg illustration), `isCompatible(view)` true for
   view types grid, gallery, kanban, calendar, timeline AND not public view
   (`$store.getters['page/view/public/getIsPublic']` false); `canAdd({view})` -> `[false,
-  "A view can contain just one decoration of this kind"]` if one of that type already in
+  [msg: error: only one decoration of each kind per view]]` if one of that type already in
   `view.decorations`, else `[true]`; `isDeactivated` false; `getComponent(workspaceId)` returns
   `LeftBorderColorViewDecorator` / `BackgroundColorViewDecorator`.
   Components: prop `value` (String color name, may be ""); left border renders div
@@ -341,13 +341,13 @@ visible at the same time."; icon `iconoir-reports`; `isDeactivated` false;
   default slot in a div with `background-color--<value>`.
 - Value providers (`$registry.register('decoratorValueProvider', ...)`):
   `SingleSelectColorValueProviderType` type `single_select_color`, name "Single select",
-  description "Use the color of a single select option for the row", icon `baserow-icon-single-select`,
+  description [msg: description: color rows by a single select option], icon `baserow-icon-single-select`,
   `getValue({options,fields,row})` = `row['field_'+options.field_id]?.color || ''`,
   `getDefaultConfiguration({fields})` = `{field_id: first single_select field id or null}`,
   form `SingleSelectColorValueProviderForm` (props options, database, view, table, fields,
-  readOnly; uses core `ChooseSingleSelectField` with label "Which single select field determines the row color?"; emits `update` `{field_id}`).
+  readOnly; uses core `ChooseSingleSelectField` with label [msg: prompt: choose the single select field that sets color]; emits `update` `{field_id}`).
   `ConditionalColorValueProviderType` type `conditional_color`, name "Conditions", description
-  "Color the rows that satisfy your conditions", icon `iconoir-filter`; default conf
+  [msg: description: colors rows matching conditions], icon `iconoir-filter`; default conf
   `{default:null, colors:[defaultColor]}`; `getValue`: iterate `options.colors` in order; first
   color whose filters match returns its color (rows with id -1/undefined never match; empty
   filters = always match); matching uses core util `matchSearchFilters(registry, operator,
@@ -361,7 +361,7 @@ visible at the same time."; icon `iconoir-reports`; `isDeactivated` false;
   already used), draggable (v-sortable handle) list of colours, each: colour swatch opening
   `ColorSelectContext`, `ViewFieldConditionsForm` (variant dark, sorted, filter groups
   supported), "Add condition", "Add condition group", "Delete color" (only when >1 colors);
-  when no filters shows "This color applies by default." / "You can add conditions by clicking
+  when no filters shows [msg: help text: default color] / "You can add conditions by clicking
   on the \"Add condition\" button."; every change emits `update` with the full new `{colors}`
   object; new filters dispatch `view/setFocusFilter`.
 - Colour decorations in the UI: premium previously also hid/disabled for lower roles through
@@ -369,21 +369,21 @@ visible at the same time."; icon `iconoir-reports`; `isDeactivated` false;
   existing operations.
 
 ### 3.5 i18n keys (English only; one nesting level)
-`viewOwnershipType.personal` "Personal", `.personalDescription` "Only you can see the view.",
+`viewOwnershipType.personal` "Personal", `.personalDescription` [msg: help text: only you can see this view],
 `.restricted`, `.restrictedDescription` (enterprise; wording free); `viewContext.toPersonal`
 "To personal"/`toCollaborative` "To collaborative" (already core); `viewDecoratorType.
-leftBorderColor` "Left border", `leftBorderColorDescription` "Color the left border of a row",
+leftBorderColor` "Left border", `leftBorderColorDescription` [msg: description: colors a row's left border],
 `backgroundColor` "Background color", `backgroundColorDescription` "Color the background of a
-row", `onlyOneDecoratorPerView` "A view can contain just one decoration of this kind";
+row", `onlyOneDecoratorPerView` [msg: error: only one decoration of each kind per view];
 `decoratorValueProviderType.singleSelectColor` "Single select", `singleSelectColorDescription`
-"Use the color of a single select option for the row", `conditionalColor` "Conditions",
-`conditionalColorDescription` "Color the rows that satisfy your conditions";
+[msg: description: color rows by a single select option], `conditionalColor` "Conditions",
+`conditionalColorDescription` [msg: description: colors rows matching conditions];
 `conditionalColorValueProviderForm.{addCondition "Add condition", addConditionGroup "Add
-condition group", colorAlwaysApplyTitle "This color applies by default.", colorAlwaysApply "You
+condition group", colorAlwaysApplyTitle [msg: help text: default color], colorAlwaysApply "You
 can add conditions by clicking on the \"Add condition\" button.", addColor "Add color",
 deleteColor "Delete color", title "Colors"}`; `singleSelectColorValueProviderForm.chooseAColor`
-"Which single select field determines the row color?"; `formViewModeType.survey` "Survey",
-`.surveyDescription` "One field is visible at the same time."; `formViewModePreviewSurvey.
+[msg: prompt: choose the single select field that sets color]; `formViewModeType.survey` "Survey",
+`.surveyDescription` [msg: help text: one field is visible at a time]; `formViewModePreviewSurvey.
 orderFields` "Order fields"; `action.next` "Next" (core). Drop all "onlyForPremium",
 "deactivated", "more information", paid-feature texts.
 

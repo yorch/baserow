@@ -43,7 +43,7 @@ export function getAssistantRoute(location) {
   }
 }
 
-export function navigateToAssistantLocation(router, location) {
+export function openAssistantLocation(router, location) {
   const route = getAssistantRoute(location)
   if (route) router.push(route)
   return !!route

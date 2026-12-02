@@ -132,6 +132,13 @@ class RoleAssignmentHandler:
             raise RoleNotExist(f"The role {uid} does not exist.")
         return role
 
+    def ensure_role_in_workspace(self, role: CachedRole, workspace: Workspace) -> None:
+        """
+        :raises RoleNotExist: When the role is hidden or belongs to another workspace.
+        """
+
+        self.get_assignable_role_by_uid(role.uid, workspace)
+
     # ----------------------------------------------------------------------------
     # Scopes
 
@@ -282,9 +289,7 @@ class RoleAssignmentHandler:
         is_workspace_scope = isinstance(scope, Workspace)
 
         if subject_type.has_direct_workspace_roles and is_workspace_scope:
-            return self._set_direct_workspace_role(
-                subject, workspace, role, send_signals
-            )
+            return self._store_workspace_role(subject, workspace, role, send_signals)
 
         if role is None:
             return self.remove_role(subject, workspace, scope, send_signals)
@@ -312,7 +317,7 @@ class RoleAssignmentHandler:
         scope = scope if scope is not None else workspace
         subject_type = subject_type_registry.get_by_model(subject)
         if subject_type.has_direct_workspace_roles and isinstance(scope, Workspace):
-            self._set_direct_workspace_role(subject, workspace, None, send_signals)
+            self._store_workspace_role(subject, workspace, None, send_signals)
             return None
 
         assignments = list(
@@ -336,7 +341,7 @@ class RoleAssignmentHandler:
             )
         return None
 
-    def _set_direct_workspace_role(
+    def _store_workspace_role(
         self, subject, workspace, role: Optional[CachedRole], send_signals: bool
     ) -> RoleAssignment:
         subject_type = subject_type_registry.get_by_model(subject)
@@ -472,6 +477,8 @@ class RoleAssignmentHandler:
                 raise ScopeNotExist()
             if key[0] == "database_view" and not self.is_view_role_supported(scope):
                 raise ScopeNotExist()
+            if item.role is not None:
+                self.ensure_role_in_workspace(item.role, workspace)
             if (
                 item.role is not None
                 and not isinstance(scope, Workspace)

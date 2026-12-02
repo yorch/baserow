@@ -8,8 +8,8 @@ vi.mock('#app', async (importOriginal) => ({
   useNuxtApp: () => ({ $client: client }),
 }))
 
-const { usePublicAgentChat } =
-  await import('@baserow/modules/agents/composables/usePublicAgentChat')
+const { useVisitorChat } =
+  await import('@baserow/modules/agents/composables/useVisitorChat')
 
 const reply = (error, status = 401) =>
   Promise.reject({ response: { status, data: { error } } })
@@ -19,7 +19,7 @@ function setup(slug = 'chat-slug') {
   mount(
     defineComponent({
       setup() {
-        chat = usePublicAgentChat(slug)
+        chat = useVisitorChat(slug)
         return () => h('div')
       },
     })
@@ -47,7 +47,7 @@ beforeEach(() => {
   localStorage.clear()
 })
 
-describe('usePublicAgentChat', () => {
+describe('useVisitorChat', () => {
   test('a password protected chat asks for the password first', async () => {
     client.get.mockResolvedValueOnce(
       info({ password_protected: true, has_access: false })

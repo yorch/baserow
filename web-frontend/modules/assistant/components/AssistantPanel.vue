@@ -71,7 +71,7 @@ import ChatTyping from '@baserow/modules/core/components/chat/ChatTyping'
 import AssistantChatHistory from '@baserow/modules/assistant/components/AssistantChatHistory'
 import AssistantMessageList from '@baserow/modules/assistant/components/AssistantMessageList'
 import AssistantWelcomeMessage from '@baserow/modules/assistant/components/AssistantWelcomeMessage'
-import { navigateToAssistantLocation } from '@baserow/modules/assistant/utils/assistantNavigation'
+import { openAssistantLocation } from '@baserow/modules/assistant/utils/assistantNavigation'
 import { isStopping } from '@baserow/modules/assistant/utils/assistant'
 
 const MESSAGE_MAX_LENGTH = 10000
@@ -124,7 +124,7 @@ watch(pendingPrompt, (prompt) => {
 
 watch(uiLocation, (location) => {
   if (!location) return
-  navigateToAssistantLocation(router, location)
+  openAssistantLocation(router, location)
   store.dispatch('assistant/clearLocation')
 })
 

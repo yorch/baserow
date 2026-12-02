@@ -278,3 +278,21 @@ Historical context and design decisions for this fork. Keep this updated.
 - Removed `docs/plugins/custom-client-scripts.md` and its env var row: `BASEROW_EXTRA_CLIENT_SCRIPT_URLS` is not implemented in the fork.
 - Docs still mentioning premium/enterprise on purpose: `docs/technical/template-marketplace/content-rules.md`, `docs/testing/*`, `docs/decisions/*` (historical).
 - Dead settings left in code/compose: `BASEROW_OSS_ONLY`, `BASEROW_SEAT_USAGE_JOB_CRONTAB`, `BASEROW_ROLE_USAGE_QUEUE`, `LICENSE_AUTHORITY_CHECK_TIMEOUT_SECONDS`.
+
+### Clean-room pass and security hardening (2026-12-02)
+
+- UI copy of 40+ characters in the sso, rbac, date_dependency, builder_extras, workspace_automation, agents and assistant locale files was reworded again
+  (keys unchanged), `docs/reimplementation/specs/*.md` no longer quote UI strings (they say `[msg: ...]` with a description) and the private helpers named
+  in the review were renamed (`runEmbeddedScripts`, `teamSubjectKey`, `_store_workspace_role`, `assistantIsUsable`, `assistantHasModel`, `runNoticeKey`,
+  `openAssistantLocation`, `useChannelList`, `useVisitorChat`, `listPermittedIntervals`, `formatSchedule`). Keep new copy original.
+- agents: the participation manager no longer grants `continue` by itself: a passing rule still needs the rbac decision for `agent_application.create_message`
+  and "admin" rules resolve the workspace admin role through rbac, teams included (`agents/rbac_bridge.py`; without rbac the membership is used).
+  The `allowed` list of its permissions object follows the same rule. Public chat `auth` and `conversations` (start) endpoints are throttled per IP and slug
+  (`BASEROW_AGENT_PUBLIC_CHAT_AUTH_THROTTLE_RATE` 10/m, `..._START_THROTTLE_RATE` 30/h; empty disables).
+- SAML: a provider with a domain only accepts assertions whose email has that domain; every assertion id is accepted once (cache until it expires, 5 min to 24 h).
+  OIDC: `email_verified` is only trusted when the `email` claim equals the used email and the claim is present and true, otherwise the email counts as unverified
+  (so providers without `email_verified` can't sign in new or existing users).
+- assistant: only read-only MCP tools are offered unless `BASEROW_ASSISTANT_ALLOW_WRITE_TOOLS` is true (no approval step exists yet).
+- access_security: with rbac installed the field permission levels come from the effective roles on the table of the field (table/database roles and team roles).
+- rbac: contexts that aren't scope types are judged by their nearest known parent and denied when there is none; roles of another workspace are refused by the
+  handlers (assignments, scoped invitations and links) and by `RoleField` when the serializer context has a `workspace`.
