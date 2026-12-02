@@ -24,15 +24,13 @@ function render(content, props = {}) {
 describe('ChatMarkdown', () => {
   afterEach(() => vi.restoreAllMocks())
 
-  test('agent web links carry attribution and rel while email and app paths are preserved', () => {
+  test('agent web links carry rel while email and app paths are preserved', () => {
     const { wrapper } = render(
-      '[Web](http://example.com/a?x=1&utm_source=old#section) [Mail](mailto:test@example.com) [Table](/database/1/table/2)',
+      '[Web](http://example.com/a?x=1#section) [Mail](mailto:test@example.com) [Table](/database/1/table/2)',
       { agentLinks: true }
     )
     const [web, mail, table] = wrapper.findAll('a')
-    expect(web.attributes('href')).toBe(
-      'http://example.com/a?x=1&utm_source=baserow.io#section'
-    )
+    expect(web.attributes('href')).toBe('http://example.com/a?x=1#section')
     expect(web.attributes('rel')).toBe('noopener noreferrer')
     expect(mail.attributes('href')).toBe('mailto:test@example.com')
     expect(table.attributes('href')).toBe('/database/1/table/2')

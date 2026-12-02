@@ -250,11 +250,7 @@
               >
                 <a
                   class="context__menu-item-link"
-                  @click.prevent="
-                    copyLink(focusedCopyLinkItem.url, copied, focusedTemplate, {
-                      source: 'browser',
-                    })
-                  "
+                  @click.prevent="copyLink(focusedCopyLinkItem.url, copied)"
                 >
                   <i class="context__menu-item-icon iconoir-link"></i>
                   {{ $t(focusedCopyLinkItem.label) }}
@@ -548,7 +544,7 @@ function edit(mode) {
 async function downloadTemplate() {
   // The user's own templates, so their latest revision is shown.
   const template = focusedTemplate.value
-  const downloaded = await download(template, { source: 'browser' })
+  const downloaded = await download(template)
   if (downloaded && focusedTemplate.value?.id === template.id) {
     actionsContext.value?.hide()
   }

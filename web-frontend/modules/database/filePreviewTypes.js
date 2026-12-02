@@ -3,7 +3,6 @@ import PreviewImage from '@baserow/modules/database/components/preview/PreviewIm
 import PreviewVideo from '@baserow/modules/database/components/preview/PreviewVideo'
 import PreviewAudio from '@baserow/modules/database/components/preview/PreviewAudio'
 import PreviewPDFBrowser from '@baserow/modules/database/components/preview/PreviewPDFBrowser'
-import PreviewGoogleDocs from '@baserow/modules/database/components/preview/PreviewGoogleDocs'
 
 export class FilePreviewType extends Registerable {
   /**
@@ -111,52 +110,5 @@ export class PDFBrowserFilePreview extends FilePreviewType {
 
   getPreviewComponent() {
     return PreviewPDFBrowser
-  }
-}
-
-export class GoogleDocFilePreview extends FilePreviewType {
-  static getType() {
-    return 'google-docs'
-  }
-
-  getName() {
-    const { $i18n: i18n } = this.app
-    return i18n.t('previewType.googleDocs')
-  }
-
-  isCompatible(mimeType, fileName) {
-    if (this.app.$config.public.baserowDisableGoogleDocsFilePreview) {
-      return false
-    }
-
-    const conds = [
-      'application/pdf',
-
-      /ms-?word/,
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-
-      /ms-?powerpoint/,
-      'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-
-      /ms-?excel/,
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    ]
-    return conds.some((cond) => {
-      if (cond instanceof RegExp) {
-        return cond.test(mimeType)
-      } else if (cond === undefined) {
-        return true
-      } else {
-        return mimeType === cond
-      }
-    })
-  }
-
-  getPreviewComponent() {
-    return PreviewGoogleDocs
-  }
-
-  isExternal() {
-    return true
   }
 }

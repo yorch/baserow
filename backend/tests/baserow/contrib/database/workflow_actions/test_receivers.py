@@ -115,11 +115,10 @@ def test_an_action_adds_to_the_action_metrics(counter, duration):
 
 
 @pytest.mark.django_db
-@patch("baserow.contrib.database.workflow_actions.receivers.capture_user_event")
 @patch(f"{TELEMETRY}.workflow_action_dispatch_counter")
 @patch(f"{TELEMETRY}.button_field_dispatch_counter")
 def test_the_metric_receivers_are_connected(
-    click_counter, action_counter, mock_capture, data_fixture
+    click_counter, action_counter, data_fixture
 ):
     from baserow.contrib.database.workflow_actions.signals import (
         button_field_dispatched,

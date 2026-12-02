@@ -28,7 +28,15 @@
             <i class="iconoir-nav-arrow-left"></i>
           </a>
           <div ref="playerEl" class="guided-tour-video-modal__player">
-            <div ref="player"></div>
+            <iframe
+              v-if="open"
+              :key="videos[selected]"
+              :src="embedUrl"
+              :title="$t('guidedTourStep.watchVideo')"
+              allow="autoplay; encrypted-media; fullscreen"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
           </div>
           <a
             v-if="hasMultiple"
@@ -54,7 +62,7 @@
                 }"
                 @click="select(index)"
               >
-                <img :src="getThumbnailUrl(video)" alt="" />
+                {{ index + 1 }}
               </a>
             </li>
           </ul>
@@ -78,10 +86,7 @@ import {
   doesAncestorMatchPredicate,
 } from '@baserow/modules/core/utils/dom'
 import { BASEROW_ACADEMY_URL } from '@baserow/modules/core/utils/academy'
-import {
-  createYouTubePlayer,
-  getYouTubeThumbnailUrl,
-} from '@baserow/modules/core/utils/youtube'
+import { getYouTubeEmbedUrl } from '@baserow/modules/core/utils/youtube'
 
 export default {
   name: 'GuidedTourVideoModal',
@@ -96,7 +101,6 @@ export default {
   data() {
     return {
       selected: 0,
-      player: null,
     }
   },
   computed: {
@@ -106,46 +110,20 @@ export default {
     hasMultiple() {
       return this.videos.length > 1
     },
-  },
-  beforeUnmount() {
-    this.player?.destroy()
-    this.player = null
+    embedUrl() {
+      return getYouTubeEmbedUrl(this.videos[this.selected])
+    },
   },
   methods: {
-    getThumbnailUrl(videoId) {
-      return getYouTubeThumbnailUrl(videoId)
-    },
-    async show(index = 0) {
+    // The iframe is only rendered while the modal is open, which is the result of an
+    // explicit click. Closing the modal removes it, which stops the video.
+    show(index = 0) {
       this.selected = index
       baseModal.methods.show.call(this)
-      await this.$nextTick()
-
-      try {
-        this.player = await createYouTubePlayer(
-          this.$refs.player,
-          this.videos[this.selected],
-          () => this.next()
-        )
-      } catch (error) {
-        // Without internet access the API can't be loaded. There is nothing to play
-        // then, so the modal closes again.
-        this.hide()
-      }
-    },
-    hide(emit = true) {
-      // The player must be destroyed, otherwise the video keeps playing in the
-      // background.
-      this.player?.destroy()
-      this.player = null
-      baseModal.methods.hide.call(this, emit)
     },
     select(index) {
       this.selected = index
-      // `loadVideoById` immediately starts playing the new video.
-      this.player?.loadVideoById(this.videos[index])
     },
-    // The videos are deliberately not wrapping around because the last one
-    // automatically calls `next` when it finished, and that would loop forever.
     next() {
       if (this.selected < this.videos.length - 1) {
         this.select(this.selected + 1)

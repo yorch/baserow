@@ -153,9 +153,7 @@ watch(
 )
 
 function copy() {
-  return copyLink(url.value, copiedRef.value, props.template, {
-    source: 'browser',
-  })
+  return copyLink(url.value, copiedRef.value)
 }
 
 async function send(newOperation, template) {

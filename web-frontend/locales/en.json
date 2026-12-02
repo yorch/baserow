@@ -575,8 +575,7 @@
     "imageBrowser": "Open in browser",
     "videoBrowser": "Open in browser",
     "AudioBrowser": "Open in browser",
-    "pdfBrowser": "Open in browser",
-    "googleDocs": "Open with Google Docs"
+    "pdfBrowser": "Open in browser"
   },
   "humanDateFormat": {
     "dd/mm/yyyy": "dd/mm/yyyy",

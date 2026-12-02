@@ -159,16 +159,14 @@ const ACTIONS = {
         router,
         config.public.publicWebFrontendUrl
       ),
-      copied,
-      props.template,
-      { source: 'admin' }
+      copied
     )
   },
   async download() {
     const template = props.template
     const onOutdated = () => emit('changed', template.id)
     if (
-      (await download(template, { onOutdated, source: 'admin' })) &&
+      (await download(template, { onOutdated })) &&
       props.template?.id === template.id
     ) {
       hide()
