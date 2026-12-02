@@ -42,7 +42,7 @@ class IdentityTeamsExtensionType(IdentityExtensionType):
 
     def _workspace(self, identity):
         return (
-            WorkspaceUser.objects.select_related("workspace")
+            WorkspaceUser.objects_and_identities.select_related("workspace")
             .get(user=identity)
             .workspace
         )
@@ -98,7 +98,9 @@ class IdentityTeamsExtensionType(IdentityExtensionType):
 
     def scope_to_applications(self, identity, applications, user, roles) -> None:
         workspace = self._workspace(identity)
-        workspace_user = WorkspaceUser.objects.get(user=identity, workspace=workspace)
+        workspace_user = WorkspaceUser.objects_and_identities.get(
+            user=identity, workspace=workspace
+        )
         if workspace_user.permissions not in (
             NO_ACCESS_ROLE_UID,
             NO_ROLE_LOW_PRIORITY_ROLE_UID,
