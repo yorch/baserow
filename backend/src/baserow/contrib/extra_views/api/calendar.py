@@ -27,43 +27,17 @@ from baserow.contrib.database.api.constants import (
     LIMIT_LINKED_ITEMS_API_PARAM,
     SEARCH_MODE_API_PARAM,
 )
-from baserow.contrib.database.api.fields.errors import (
-    ERROR_FIELD_DOES_NOT_EXIST,
-    ERROR_FILTER_FIELD_NOT_FOUND,
-)
 from baserow.contrib.database.api.views.errors import (
     ERROR_CANNOT_SHARE_VIEW_TYPE,
-    ERROR_NO_AUTHORIZATION_TO_PUBLICLY_SHARED_VIEW,
     ERROR_VIEW_DOES_NOT_EXIST,
-    ERROR_VIEW_FILTER_TYPE_DOES_NOT_EXIST,
-    ERROR_VIEW_FILTER_TYPE_UNSUPPORTED_FIELD,
 )
 from baserow.contrib.database.api.views.serializers import ViewSerializer
-from baserow.contrib.database.api.views.utils import (
-    get_hidden_field_ids_for_view_user,
-    get_public_view_authorization_token,
-    get_view_filtered_queryset,
-    serialize_rows_metadata,
-    serialize_view_field_options,
-)
-from baserow.contrib.database.fields.exceptions import (
-    FieldDoesNotExist,
-    FilterFieldNotFound,
-)
-from baserow.contrib.database.table.operations import ListRowsDatabaseTableOperationType
 from baserow.contrib.database.views.exceptions import (
     CannotShareViewTypeError,
-    NoAuthorizationToPubliclySharedView,
     ViewDoesNotExist,
-    ViewFilterTypeDoesNotExist,
-    ViewFilterTypeNotAllowedForField,
 )
-from baserow.contrib.database.views.filters import AdHocFilters
 from baserow.contrib.database.views.handler import ViewHandler
-from baserow.contrib.database.views.operations import ListViewRowsOperationType
 from baserow.contrib.database.views.registries import view_type_registry
-from baserow.contrib.database.views.signals import view_loaded
-from baserow.contrib.database.views.utils import check_permissions_with_view_fallback
 from baserow.core.action.registries import action_type_registry
 from baserow.core.exceptions import UserNotInWorkspace
 
@@ -77,7 +51,16 @@ from ..exceptions import CalendarViewHasNoDateField
 from ..handler import CalendarHandler
 from ..ical_utils import build_calendar
 from ..models import CalendarView
-from .common import all_rows, serialize_grouped_rows
+from .common import (
+    SHARED_LISTING_EXCEPTIONS,
+    ExtraViewRowsView,
+    PublicExtraViewRowsView,
+    all_rows,
+    include_parameter,
+    serialize_grouped_rows,
+    slug_parameter,
+    view_id_parameter,
+)
 from .errors import ERROR_CALENDAR_VIEW_HAS_NO_DATE_FIELD
 
 
@@ -157,36 +140,41 @@ _PARAMETERS = [
 ]
 
 _EXCEPTIONS = {
-    UserNotInWorkspace: ERROR_USER_NOT_IN_GROUP,
+    **SHARED_LISTING_EXCEPTIONS,
     ViewDoesNotExist: ERROR_VIEW_DOES_NOT_EXIST,
     CalendarViewHasNoDateField: ERROR_CALENDAR_VIEW_HAS_NO_DATE_FIELD,
-    FilterFieldNotFound: ERROR_FILTER_FIELD_NOT_FOUND,
-    ViewFilterTypeDoesNotExist: ERROR_VIEW_FILTER_TYPE_DOES_NOT_EXIST,
-    ViewFilterTypeNotAllowedForField: ERROR_VIEW_FILTER_TYPE_UNSUPPORTED_FIELD,
-    FieldDoesNotExist: ERROR_FIELD_DOES_NOT_EXIST,
-    NoAuthorizationToPubliclySharedView: ERROR_NO_AUTHORIZATION_TO_PUBLICLY_SHARED_VIEW,
 }
 
 
-class CalendarViewView(APIView):
-    permission_classes = (AllowAny,)
+def _fetch_days(view, queryset, query_params):
+    return CalendarHandler.fetch_rows_per_day(
+        view.date_field,
+        queryset,
+        query_params["from_timestamp"],
+        query_params["to_timestamp"],
+        query_params["limit"],
+        query_params["offset"],
+        query_params["user_timezone"],
+    )
+
+
+class CalendarViewView(ExtraViewRowsView):
+    view_model = CalendarView
+    select_related = ("date_field",)
+
+    def build_payload(
+        self, request, view, model, queryset, hidden_field_ids, query_params
+    ):
+        grouped = _fetch_days(view, queryset, query_params)
+        rows = serialize_grouped_rows(
+            request, model, grouped, exclude_field_ids=hidden_field_ids
+        )
+        return {"rows": rows}, all_rows(grouped)
 
     @extend_schema(
         parameters=[
-            OpenApiParameter(
-                name="view_id",
-                location=OpenApiParameter.PATH,
-                type=OpenApiTypes.INT,
-                description="Returns only rows that belong to the related view's "
-                "table.",
-            ),
-            OpenApiParameter(
-                name="include",
-                location=OpenApiParameter.QUERY,
-                type=OpenApiTypes.STR,
-                description="A comma separated list allowing the values of "
-                "`field_options` and `row_metadata`.",
-            ),
+            view_id_parameter(),
+            include_parameter("field_options", "row_metadata"),
             OpenApiParameter(
                 name="search",
                 location=OpenApiParameter.QUERY,
@@ -227,86 +215,26 @@ class CalendarViewView(APIView):
         row_metadata: bool,
         query_params,
     ):
-        adhoc_filters = AdHocFilters.from_request(request)
-        view = ViewHandler().get_view_as_user(
-            request.user,
-            view_id,
-            CalendarView,
-            base_queryset=CalendarView.objects.select_related("date_field"),
-        )
-        check_permissions_with_view_fallback(
-            ListRowsDatabaseTableOperationType.type,
-            ListViewRowsOperationType.type,
-            request.user,
-            view.table,
-            view,
+        return self.list_rows(
+            request, view_id, field_options, row_metadata, query_params
         )
 
-        model = view.table.get_model()
-        hidden_field_ids = get_hidden_field_ids_for_view_user(request.user, view)
-        queryset = get_view_filtered_queryset(
-            request.user,
-            view,
-            adhoc_filters,
-            None,
-            query_params,
-            model=model,
-            hidden_field_ids=hidden_field_ids,
-        )
-        grouped = CalendarHandler.get_rows_grouped_by_date_field(
-            view.date_field,
-            queryset,
-            query_params["from_timestamp"],
-            query_params["to_timestamp"],
-            query_params["limit"],
-            query_params["offset"],
-            query_params["user_timezone"],
-        )
 
-        response = {
+class PublicCalendarViewView(PublicExtraViewRowsView):
+    view_model = CalendarView
+
+    def build_payload(self, request, view, model, queryset, field_ids, query_params):
+        grouped = _fetch_days(view, queryset, query_params)
+        return {
             "rows": serialize_grouped_rows(
-                request, model, grouped, exclude_field_ids=hidden_field_ids
+                request, model, grouped, field_ids=list(field_ids)
             )
         }
-        if field_options:
-            response.update(
-                serialize_view_field_options(
-                    view, model, exclude_field_ids=hidden_field_ids
-                )
-            )
-        if row_metadata:
-            response["row_metadata"] = serialize_rows_metadata(
-                request.user, view, all_rows(grouped)
-            )
-
-        view_loaded.send(
-            sender=self,
-            table=view.table,
-            view=view,
-            table_model=model,
-            user=request.user,
-        )
-        return Response(response)
-
-
-class PublicCalendarViewView(APIView):
-    permission_classes = (AllowAny,)
 
     @extend_schema(
         parameters=[
-            OpenApiParameter(
-                name="slug",
-                location=OpenApiParameter.PATH,
-                type=OpenApiTypes.STR,
-                description="Returns only rows that belong to the related view.",
-            ),
-            OpenApiParameter(
-                name="include",
-                location=OpenApiParameter.QUERY,
-                type=OpenApiTypes.STR,
-                description="A comma separated list allowing the value "
-                "`field_options`.",
-            ),
+            slug_parameter(),
+            include_parameter("field_options"),
             *_PARAMETERS,
             *ADHOC_FILTERS_API_PARAMS,
         ],
@@ -330,47 +258,7 @@ class PublicCalendarViewView(APIView):
     @allowed_includes("field_options")
     @validate_query_parameters(CalendarRowsQuerySerializer, return_validated=True)
     def get(self, request: Request, slug: str, field_options: bool, query_params):
-        adhoc_filters = AdHocFilters.from_request(request)
-        view = ViewHandler().get_public_view_by_slug(
-            request.user,
-            slug,
-            CalendarView,
-            authorization_token=get_public_view_authorization_token(request),
-        )
-        view_type = view_type_registry.get_by_model(view)
-        model = view.table.get_model()
-        (
-            queryset,
-            field_ids,
-            publicly_visible_field_options,
-        ) = ViewHandler().get_public_rows_queryset_and_field_ids(
-            view,
-            adhoc_filters=adhoc_filters,
-            table_model=model,
-            view_type=view_type,
-        )
-        grouped = CalendarHandler.get_rows_grouped_by_date_field(
-            view.date_field,
-            queryset,
-            query_params["from_timestamp"],
-            query_params["to_timestamp"],
-            query_params["limit"],
-            query_params["offset"],
-            query_params["user_timezone"],
-        )
-        response = {
-            "rows": serialize_grouped_rows(
-                request, model, grouped, field_ids=list(field_ids)
-            )
-        }
-        if field_options:
-            context = {"field_options": publicly_visible_field_options}
-            response.update(
-                serialize_view_field_options(
-                    view, model, create_if_missing=False, context=context
-                )
-            )
-        return Response(response)
+        return self.list_rows(request, slug, field_options, query_params)
 
 
 class CalendarViewICalFeedView(APIView):
