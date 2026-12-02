@@ -17,8 +17,10 @@ from baserow.core.mcp.actions import (
     UpdateMCPEndpointActionType,
     UpdateMCPEndpointToolsActionType,
 )
+from baserow.core.mcp.constants import SCOPE_ADMIN
 from baserow.core.mcp.exceptions import (
     MaximumUniqueEndpointTriesError,
+    MCPAdminScopeRequiresStaff,
     MCPEndpointDoesNotBelongToUser,
     MCPEndpointDoesNotExist,
     MCPToolsNotAvailable,
@@ -28,6 +30,7 @@ from baserow.core.mcp.models import MCPEndpoint
 
 from .errors import (
     ERROR_MAXIMUM_UNIQUE_ENDPOINT_TRIES,
+    ERROR_MCP_ADMIN_SCOPE_REQUIRES_STAFF,
     ERROR_MCP_ENDPOINT_DOES_NOT_BELONG_TO_USER,
     ERROR_MCP_ENDPOINT_DOES_NOT_EXIST,
     ERROR_MCP_TOOLS_NOT_AVAILABLE,
@@ -71,7 +74,9 @@ class MCPEndpointsView(APIView):
         operation_id="create_mcp_endpoint",
         description=(
             "Creates a new MCP endpoint for a given workspace. The endpoint can be "
-            "used for an MCP integration."
+            "used for an MCP integration. With `scope` set to `admin` a staff-scoped "
+            "endpoint without a workspace is created instead, which exposes the "
+            "instance administration tools. Only staff users can create those."
         ),
         request=CreateMCPEndpointSerializer,
         responses={
@@ -79,6 +84,7 @@ class MCPEndpointsView(APIView):
             400: get_error_schema(
                 ["ERROR_USER_NOT_IN_GROUP", "ERROR_MAXIMUM_UNIQUE_ENDPOINT_TRIES"]
             ),
+            403: get_error_schema(["ERROR_MCP_ADMIN_SCOPE_REQUIRES_STAFF"]),
         },
     )
     @validate_body(CreateMCPEndpointSerializer)
@@ -87,13 +93,18 @@ class MCPEndpointsView(APIView):
             UserNotInWorkspace: ERROR_USER_NOT_IN_GROUP,
             MaximumUniqueEndpointTriesError: ERROR_MAXIMUM_UNIQUE_ENDPOINT_TRIES,
             WorkspaceDoesNotExist: ERROR_GROUP_DOES_NOT_EXIST,
+            MCPAdminScopeRequiresStaff: ERROR_MCP_ADMIN_SCOPE_REQUIRES_STAFF,
         }
     )
     @transaction.atomic
     def post(self, request, data):
         """Creates a new MCP endpoint for the authenticated user."""
 
-        workspace = CoreHandler().get_workspace(data["workspace_id"])
+        workspace = (
+            None
+            if data["scope"] == SCOPE_ADMIN
+            else CoreHandler().get_workspace(data["workspace_id"])
+        )
         endpoint = action_type_registry.get(CreateMCPEndpointActionType.type).do(
             request.user, workspace, data["name"]
         )
@@ -148,6 +159,7 @@ class MCPEndpointView(APIView):
             MCPEndpointDoesNotBelongToUser: ERROR_MCP_ENDPOINT_DOES_NOT_BELONG_TO_USER,
             UserNotInWorkspace: ERROR_USER_NOT_IN_GROUP,
             MCPToolsNotAvailable: ERROR_MCP_TOOLS_NOT_AVAILABLE,
+            MCPAdminScopeRequiresStaff: ERROR_MCP_ADMIN_SCOPE_REQUIRES_STAFF,
         }
     )
     @transaction.atomic

@@ -547,4 +547,59 @@ describe('McpToolPicker', () => {
       wrapper.find('[data-test="mcp-tool-picker-area-extras"]').text()
     ).toContain('extras')
   })
+
+  test('lists the admin groups under their own area', async () => {
+    const { wrapper } = await mount({
+      tools: [
+        {
+          name: 'admin_list_users',
+          title: 'List users',
+          read_only: true,
+          destructive: false,
+          group: 'admin_read',
+          scope: 'admin',
+        },
+        {
+          name: 'admin_delete_user',
+          title: 'Delete user',
+          read_only: false,
+          destructive: true,
+          group: 'admin_delete',
+          scope: 'admin',
+        },
+      ],
+      groups: [
+        {
+          type: 'admin_read',
+          title: 'Read the instance',
+          area: 'admin',
+          read_only_preset: true,
+          scope: 'admin',
+        },
+        {
+          type: 'admin_delete',
+          title: 'Delete users',
+          area: 'admin',
+          read_only_preset: false,
+          scope: 'admin',
+        },
+      ],
+    })
+
+    const area = wrapper.find('[data-test="mcp-tool-picker-area-admin"]')
+    expect(area.text()).toContain('mcpToolPicker.areaAdmin')
+    expect(area.text()).toContain('List users')
+    expect(
+      wrapper
+        .find('[data-test="mcp-tool-picker-badge-admin_delete_user"]')
+        .text()
+    ).toBe('mcpToolPicker.deletes')
+    await wrapper
+      .find('[data-test="mcp-tool-picker-read-only"]')
+      .trigger('click')
+    expect(
+      wrapper.find('[data-test="mcp-tool-picker-tool-admin_list_users"] input')
+        .element.checked
+    ).toBe(true)
+  })
 })

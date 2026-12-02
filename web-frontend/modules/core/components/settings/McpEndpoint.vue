@@ -48,8 +48,8 @@
         </Context>
       </div>
       <div class="mcp-endpoint__meta">
-        <div class="mcp-endpoint__workspace">
-          {{ workspace.name }}
+        <div class="mcp-endpoint__workspace" data-test="mcp-endpoint-target">
+          {{ isAdmin ? $t('mcpEndpoint.adminWorkspace') : workspace?.name }}
         </div>
         <div class="mcp-endpoint__toggle">
           <a @click="toggle">
@@ -169,8 +169,14 @@ export default {
       const key = this.reveal ? this.endpoint.key : '•••••••'
       return this.getEndpointUrl(key)
     },
+    // Instance administration endpoints (staff only) have no workspace.
+    isAdmin() {
+      return this.endpoint.scope === 'admin' || !this.endpoint.workspace_id
+    },
     workspace() {
-      return this.$store.getters['workspace/get'](this.endpoint.workspace_id)
+      return this.isAdmin
+        ? null
+        : this.$store.getters['workspace/get'](this.endpoint.workspace_id)
     },
   },
   methods: {
