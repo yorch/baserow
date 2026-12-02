@@ -127,6 +127,7 @@ INSTALLED_APPS = [
     "baserow.contrib.agent",
     "baserow.contrib.export_types",
     "baserow.contrib.row_comments",
+    "baserow.contrib.ai_field",
     *BASEROW_BUILT_IN_PLUGINS,
 ]
 
@@ -2288,3 +2289,14 @@ if REALTIME_REPLAY_RETENTION_HOURS <= 0:
     raise ImproperlyConfigured(
         "BASEROW_REALTIME_REPLAY_RETENTION_HOURS must be a positive integer."
     )
+
+# The number of AI values a single generation job requests from the provider
+# concurrently.
+BASEROW_AI_FIELD_MAX_CONCURRENT_GENERATIONS = max(
+    int(os.getenv("BASEROW_AI_FIELD_MAX_CONCURRENT_GENERATIONS", 5)), 1
+)
+# The seconds to wait for more referenced values of an AI field to change before the
+# values of the rows are automatically regenerated.
+BASEROW_AI_FIELD_AUTO_UPDATE_DEBOUNCE_TIME = max(
+    int(os.getenv("BASEROW_AI_FIELD_AUTO_UPDATE_DEBOUNCE_TIME", 3)), 0
+)

@@ -313,6 +313,12 @@ until you make a model available to Kuma and select it under **AI features**; se
 | OLLAMA\_API\_KEY                           | If the BASEROW\_ENTERPRISE\_ASSISTANT\_LLM\_MODEL uses an ollama provider (e.g. `ollama:gpt-oss:120b`), then the Ollama API key can be provided here.                                                                                                                                                                                                 | "" (empty string) |
 | UDSPY\_LM\_OPENAI\_COMPATIBLE\_BASE\_URL   | If the BASEROW\_ENTERPRISE\_ASSISTANT\_LLM\_MODEL uses an openai provider (e.g. `openai:gpt-5-nano`), then the base URL can be changed here. This can be used to point to a different OpenAI compatible API like Azure, for example.                                                                                                                  | "" (empty string) |
 
+### AI prompt field configuration
+| Name | Description | Defaults |
+| ---- | ----------- | -------- |
+| BASEROW\_AI\_FIELD\_MAX\_CONCURRENT\_GENERATIONS | The maximum number of values of an AI prompt field that are generated at the same time by one job. | 5 |
+| BASEROW\_AI\_FIELD\_AUTO\_UPDATE\_DEBOUNCE\_TIME | The number of seconds to wait after a field referenced by an AI prompt field changed, before the new value is generated. A new change of the same row restarts the wait. | 3 |
+
 ### Embeddings configuration
 | Name | Description | Defaults |
 | ---- | ----------- | -------- |
