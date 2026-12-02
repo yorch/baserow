@@ -271,7 +271,9 @@ def parse_gitlab_user_info(oauth_session: OAuth2Session, base_url: str) -> UserI
     verified = True
     if "confirmed_at" in data:
         verified = data["confirmed_at"] is not None
-    return OAuth2FlowMixin.build_user_info(data.get("email"), data.get("name"), verified)
+    return OAuth2FlowMixin.build_user_info(
+        data.get("email"), data.get("name"), verified
+    )
 
 
 def parse_facebook_user_info(oauth_session: OAuth2Session) -> UserInfo:

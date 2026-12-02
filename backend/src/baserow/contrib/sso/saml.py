@@ -34,7 +34,10 @@ LEGACY_NAME_ATTRIBUTE = "user.name"
 @functools.lru_cache(maxsize=1)
 def _get_metadata_schema() -> xmlschema.XMLSchema:
     path = os.path.join(
-        os.path.dirname(saml2.__file__), "data", "schemas", "saml-schema-metadata-2.0.xsd"
+        os.path.dirname(saml2.__file__),
+        "data",
+        "schemas",
+        "saml-schema-metadata-2.0.xsd",
     )
     return xmlschema.XMLSchema(path)
 
@@ -207,7 +210,9 @@ class SamlAuthProviderHandler:
             root: Element = safe_et.fromstring(cls._decode_response(saml_response))
             issuer = root.find(f"{SAML_ASSERTION_NS}Issuer")
             if issuer is None:
-                issuer = root.find(f"{SAML_ASSERTION_NS}Assertion/{SAML_ASSERTION_NS}Issuer")
+                issuer = root.find(
+                    f"{SAML_ASSERTION_NS}Assertion/{SAML_ASSERTION_NS}Issuer"
+                )
             if issuer is None or not (issuer.text or "").strip():
                 raise InvalidSamlResponse()
             return issuer.text.strip()

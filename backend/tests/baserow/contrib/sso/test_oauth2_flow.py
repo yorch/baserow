@@ -10,6 +10,7 @@ import pytest
 import responses
 from rest_framework.status import HTTP_302_FOUND
 
+from baserow.contrib.sso.exceptions import AuthFlowError
 from baserow.contrib.sso.models import (
     FacebookAuthProviderModel,
     GitHubAuthProviderModel,
@@ -22,7 +23,6 @@ from baserow.contrib.sso.oauth2 import (
     get_provider_marker,
     store_oauth_state,
 )
-from baserow.contrib.sso.exceptions import AuthFlowError
 from baserow.core.auth_provider.exceptions import UnverifiedEmailFromProvider
 from baserow.core.registries import auth_provider_type_registry
 
@@ -143,7 +143,9 @@ def test_callback_creates_the_user_and_logs_in(api_client):
     provider = google_provider()
     mock_google()
 
-    state = state_of(login(api_client, provider, original="/workspace/3", language="nl"))
+    state = state_of(
+        login(api_client, provider, original="/workspace/3", language="nl")
+    )
     response = callback(api_client, provider, state)
 
     assert response.status_code == HTTP_302_FOUND
@@ -282,15 +284,21 @@ def test_name_falls_back_to_the_email(api_client):
 
 
 def test_oversized_original_is_dropped_from_the_session():
-    provider = type("P", (), {"id": 1, "_meta": type("M", (), {"label_lower": "a.b"})})()
+    provider = type(
+        "P", (), {"id": 1, "_meta": type("M", (), {"label_lower": "a.b"})}
+    )()
     session = {}
-    store_oauth_state(session, provider, "state", {"original": "/" + "a" * 5000, "language": "en"})
+    store_oauth_state(
+        session, provider, "state", {"original": "/" + "a" * 5000, "language": "en"}
+    )
 
     assert json.loads(session["oauth_request_data"]) == {"language": "en"}
 
 
 def test_consume_oauth_state_roundtrip():
-    provider = type("P", (), {"id": 1, "_meta": type("M", (), {"label_lower": "a.b"})})()
+    provider = type(
+        "P", (), {"id": 1, "_meta": type("M", (), {"label_lower": "a.b"})}
+    )()
     session = {}
     store_oauth_state(session, provider, "state", {"original": "/x"})
     assert session["oauth_state_provider"] == get_provider_marker(provider)
@@ -357,9 +365,7 @@ def test_github_unverified_and_failing_emails():
     assert info.email_verified is False
     assert info.name == "first@example.com"
 
-    responses.replace(
-        responses.GET, "https://api.github.com/user/emails", status=403
-    )
+    responses.replace(responses.GET, "https://api.github.com/user/emails", status=403)
     with pytest.raises(AuthFlowError):
         provider.get_type().get_user_info(provider, "code")
 
@@ -368,7 +374,11 @@ def test_github_unverified_and_failing_emails():
 @responses.activate
 @pytest.mark.parametrize(
     "extra,verified",
-    [({}, True), ({"confirmed_at": "2024-01-01T00:00:00Z"}, True), ({"confirmed_at": None}, False)],
+    [
+        ({}, True),
+        ({"confirmed_at": "2024-01-01T00:00:00Z"}, True),
+        ({"confirmed_at": None}, False),
+    ],
 )
 def test_gitlab_email_verification(extra, verified):
     provider = GitLabAuthProviderModel.objects.create(
@@ -400,7 +410,9 @@ def test_facebook_user_info():
         name="Facebook", client_id="c", secret="s"
     )
     responses.add(
-        responses.POST, "https://graph.facebook.com/oauth/access_token", json=TOKEN_RESPONSE
+        responses.POST,
+        "https://graph.facebook.com/oauth/access_token",
+        json=TOKEN_RESPONSE,
     )
     responses.add(
         responses.GET,
@@ -432,8 +444,12 @@ def test_login_options_of_oauth2_providers(api_client):
 
     second = google_provider()
     google_provider(enabled=False)
-    options = api_client.get(reverse("api:auth_provider:login_options")).json()["google"]
-    assert [item["redirect_url"].rstrip("/").split("/")[-1] for item in options["items"]] == [
+    options = api_client.get(reverse("api:auth_provider:login_options")).json()[
+        "google"
+    ]
+    assert [
+        item["redirect_url"].rstrip("/").split("/")[-1] for item in options["items"]
+    ] == [
         str(first.id),
         str(second.id),
     ]
@@ -651,7 +667,9 @@ def test_oidc_jwks_are_cached_and_refetched_for_unknown_keys(clear_jwks_cache):
     provider = oidc_provider(use_id_token=True)
     first_key, first_jwk = make_keys("key-1")
     second_key, second_jwk = make_keys("key-2")
-    jwks_mock = responses.add(responses.GET, provider.jwks_url, json={"keys": [first_jwk]})
+    jwks_mock = responses.add(
+        responses.GET, provider.jwks_url, json={"keys": [first_jwk]}
+    )
 
     def token_for(key, kid):
         responses.replace(
@@ -741,20 +759,27 @@ def test_discover_openid_configuration_failures():
 
 
 def test_private_addresses_are_refused_unless_allowed():
-    import advocate
     import requests
 
-    from baserow.contrib.sso.utils import enforce_sso_ssrf_protection, get_sso_request_function
+    import advocate
+    from baserow.contrib.sso.utils import (
+        enforce_sso_ssrf_protection,
+        get_sso_request_function,
+    )
 
     with override_settings(BASEROW_SSO_ALLOW_PRIVATE_ADDRESS=True):
         assert get_sso_request_function() is requests.request
         session = enforce_sso_ssrf_protection(requests.Session())
-        assert not isinstance(session.get_adapter("http://x"), advocate.ValidatingHTTPAdapter)
+        assert not isinstance(
+            session.get_adapter("http://x"), advocate.ValidatingHTTPAdapter
+        )
 
     with override_settings(BASEROW_SSO_ALLOW_PRIVATE_ADDRESS=False):
         assert get_sso_request_function() is advocate.request
         session = enforce_sso_ssrf_protection(requests.Session())
-        assert isinstance(session.get_adapter("http://x"), advocate.ValidatingHTTPAdapter)
+        assert isinstance(
+            session.get_adapter("http://x"), advocate.ValidatingHTTPAdapter
+        )
         with pytest.raises(advocate.UnacceptableAddressException):
             session.get("http://127.0.0.1:9/")
 

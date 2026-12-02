@@ -14,6 +14,7 @@ from rest_framework.exceptions import ValidationError as DRFValidationError
 from baserow.contrib.database.fields.exceptions import FieldDoesNotExist
 from baserow.contrib.database.fields.handler import FieldHandler
 from baserow.contrib.database.fields.registries import field_type_registry
+from baserow.contrib.sso.exceptions import InvalidProviderUrl
 from baserow.contrib.sso.models import (
     LocalBaserowPasswordAppAuthProvider,
     OpenIdConnectAppAuthProviderModel,
@@ -23,12 +24,11 @@ from baserow.contrib.sso.oauth2 import (
     OpenIdConnectFlowMixin,
     discover_openid_configuration,
 )
-from baserow.contrib.sso.exceptions import InvalidProviderUrl
 from baserow.contrib.sso.serializer_fields import saml_serializer_overrides
 from baserow.contrib.sso.utils import get_standardized_url
-from baserow.core.auth_provider.validators import validate_domain
 from baserow.core.app_auth_providers.auth_provider_types import AppAuthProviderType
 from baserow.core.app_auth_providers.types import AppAuthProviderTypeDict
+from baserow.core.auth_provider.validators import validate_domain
 from baserow.core.user_sources.exceptions import UserSourceImproperlyConfigured
 
 # Hashing takes time. Checking a password against this when the user doesn't exist
@@ -71,6 +71,13 @@ class LocalBaserowPasswordAppAuthProviderType(AppAuthProviderType):
         "is_configured": serializers.BooleanField(
             read_only=True,
             help_text="Whether the password field has been selected.",
+        ),
+    }
+    request_serializer_field_overrides = {
+        "password_field_id": serializers.IntegerField(
+            required=False,
+            allow_null=True,
+            help_text="The id of the password field of the user table.",
         ),
     }
 
@@ -154,7 +161,14 @@ class LocalBaserowPasswordAppAuthProviderType(AppAuthProviderType):
         }
 
     def deserialize_property(
-        self, prop_name, value, id_mapping, files_zip=None, storage=None, cache=None, **kwargs
+        self,
+        prop_name,
+        value,
+        id_mapping,
+        files_zip=None,
+        storage=None,
+        cache=None,
+        **kwargs,
     ):
         if (
             prop_name == "password_field_id"
@@ -184,7 +198,9 @@ class LocalBaserowPasswordAppAuthProviderType(AppAuthProviderType):
 
         return [instance.password_field_id] if instance.password_field_id else []
 
-    def authenticate(self, instance: LocalBaserowPasswordAppAuthProvider, email, password):
+    def authenticate(
+        self, instance: LocalBaserowPasswordAppAuthProvider, email, password
+    ):
         """
         :raises AuthenticationFailed: When the credentials aren't valid.
         :raises UserSourceImproperlyConfigured: When the users can't be read.
@@ -208,15 +224,21 @@ class LocalBaserowPasswordAppAuthProviderType(AppAuthProviderType):
             .first()
         )
 
-        stored = getattr(row, f"field_{instance.password_field_id}", None) if row else None
+        stored = (
+            getattr(row, f"field_{instance.password_field_id}", None) if row else None
+        )
         if not stored:
             if _DUMMY_HASH is None:
                 _DUMMY_HASH = make_password("baserow-dummy-password")
             check_password(password or "", _DUMMY_HASH)
-            raise AuthenticationFailed("Your credentials are invalid.", "invalid_credentials")
+            raise AuthenticationFailed(
+                "Your credentials are invalid.", "invalid_credentials"
+            )
 
         if not check_password(password or "", stored):
-            raise AuthenticationFailed("Your credentials are invalid.", "invalid_credentials")
+            raise AuthenticationFailed(
+                "Your credentials are invalid.", "invalid_credentials"
+            )
 
         return user_source_type._build_user(user_source, row)
 
@@ -309,7 +331,14 @@ class SamlAppAuthProviderType(AppAuthProviderType):
         return values
 
     def deserialize_property(
-        self, prop_name, value, id_mapping, files_zip=None, storage=None, cache=None, **kwargs
+        self,
+        prop_name,
+        value,
+        id_mapping,
+        files_zip=None,
+        storage=None,
+        cache=None,
+        **kwargs,
     ):
         if prop_name == "metadata" and value is None:
             return ""
@@ -454,7 +483,14 @@ class OpenIdConnectAppAuthProviderType(OpenIdConnectFlowMixin, AppAuthProviderTy
         return values
 
     def deserialize_property(
-        self, prop_name, value, id_mapping, files_zip=None, storage=None, cache=None, **kwargs
+        self,
+        prop_name,
+        value,
+        id_mapping,
+        files_zip=None,
+        storage=None,
+        cache=None,
+        **kwargs,
     ):
         if prop_name == "secret" and value is None:
             return ""

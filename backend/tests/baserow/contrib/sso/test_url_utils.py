@@ -188,9 +188,7 @@ def test_application_urls_reset_a_path_outside_the_application():
 
 def test_application_relative_urls_follow_the_default_application_url():
     assert (
-        get_valid_frontend_url(
-            "/shop/cart", None, APP_URLS, allow_any_path=False
-        )
+        get_valid_frontend_url("/shop/cart", None, APP_URLS, allow_any_path=False)
         == "https://app.example.com/shop/cart"
     )
     assert (
@@ -215,7 +213,9 @@ def test_get_standardized_url(url, expected):
 
 
 def test_sso_error_codes():
-    assert get_sso_error_code(DifferentAuthProvider()) == SsoErrorCode.DIFFERENT_PROVIDER
+    assert (
+        get_sso_error_code(DifferentAuthProvider()) == SsoErrorCode.DIFFERENT_PROVIDER
+    )
     assert (
         get_sso_error_code(InvalidSamlConfiguration())
         == SsoErrorCode.INVALID_SAML_REQUEST

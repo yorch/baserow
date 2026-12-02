@@ -86,9 +86,8 @@ class FakeIdentityProvider:
         """
 
         from saml2 import BINDING_HTTP_POST, BINDING_HTTP_REDIRECT
-        from saml2.config import IdPConfig
+        from saml2.config import IdPConfig, SPConfig
         from saml2.metadata import entity_descriptor
-        from saml2.config import SPConfig
         from saml2.server import Server
         from saml2.sigver import get_xmlsec_binary
 

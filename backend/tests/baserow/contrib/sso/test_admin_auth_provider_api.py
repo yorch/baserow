@@ -181,7 +181,9 @@ def test_get_update_delete_provider(api_client, data_fixture):
     assert response.status_code == HTTP_200_OK
     assert response.json()["name"] == "g"
 
-    response = api_client.patch(url, {"name": "new", "enabled": False}, format="json", **headers)
+    response = api_client.patch(
+        url, {"name": "new", "enabled": False}, format="json", **headers
+    )
     assert response.status_code == HTTP_200_OK
     assert response.json()["name"] == "new"
     assert response.json()["enabled"] is False
@@ -211,10 +213,14 @@ def test_last_enabled_provider_is_protected(api_client, data_fixture):
     )
 
     # Disabling the password provider is fine while google stays enabled.
-    response = api_client.patch(password_url, {"enabled": False}, format="json", **headers)
+    response = api_client.patch(
+        password_url, {"enabled": False}, format="json", **headers
+    )
     assert response.status_code == HTTP_200_OK
 
-    response = api_client.patch(google_url, {"enabled": False}, format="json", **headers)
+    response = api_client.patch(
+        google_url, {"enabled": False}, format="json", **headers
+    )
     assert response.status_code == HTTP_400_BAD_REQUEST
     assert response.json()["error"] == "ERROR_CANNOT_DISABLE_ALL_AUTH_PROVIDERS"
 
@@ -227,9 +233,7 @@ def test_last_enabled_provider_is_protected(api_client, data_fixture):
 @pytest.mark.django_db
 def test_next_provider_id(api_client, data_fixture):
     _, headers = admin_headers(data_fixture)
-    response = api_client.get(
-        reverse("api:admin_auth_provider:next_id"), **headers
-    )
+    response = api_client.get(reverse("api:admin_auth_provider:next_id"), **headers)
     assert response.status_code == HTTP_200_OK
     first = response.json()["next_provider_id"]
     assert isinstance(first, int)
@@ -297,7 +301,9 @@ def test_saml_domain_must_be_unique(api_client, data_fixture):
         url, saml_body(domain="other.com"), format="json", **headers
     ).json()
     response = api_client.patch(
-        reverse("api:admin_auth_provider:item", kwargs={"auth_provider_id": other["id"]}),
+        reverse(
+            "api:admin_auth_provider:item", kwargs={"auth_provider_id": other["id"]}
+        ),
         {"domain": "example.com"},
         format="json",
         **headers,
@@ -307,7 +313,9 @@ def test_saml_domain_must_be_unique(api_client, data_fixture):
 
     # Keeping its own domain is fine.
     response = api_client.patch(
-        reverse("api:admin_auth_provider:item", kwargs={"auth_provider_id": other["id"]}),
+        reverse(
+            "api:admin_auth_provider:item", kwargs={"auth_provider_id": other["id"]}
+        ),
         {"domain": "other.com"},
         format="json",
         **headers,
@@ -319,7 +327,9 @@ def test_saml_domain_must_be_unique(api_client, data_fixture):
 def test_changing_saml_metadata_resets_verification(api_client, data_fixture):
     _, headers = admin_headers(data_fixture)
     provider = SamlAuthProviderModel.objects.create(
-        domain="example.com", metadata=get_identity_provider().metadata, is_verified=True
+        domain="example.com",
+        metadata=get_identity_provider().metadata,
+        is_verified=True,
     )
     url = reverse(
         "api:admin_auth_provider:item", kwargs={"auth_provider_id": provider.id}
@@ -332,7 +342,10 @@ def test_changing_saml_metadata_resets_verification(api_client, data_fixture):
     assert response.json()["is_verified"] is True
 
     response = api_client.patch(
-        url, {"metadata": get_second_identity_provider().metadata}, format="json", **headers
+        url,
+        {"metadata": get_second_identity_provider().metadata},
+        format="json",
+        **headers,
     )
     assert response.status_code == HTTP_200_OK
     assert response.json()["is_verified"] is False

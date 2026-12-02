@@ -1,10 +1,10 @@
 from datetime import datetime, timezone
 from typing import Any, Dict, Iterable, List, Optional
 
+from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.core.cache import cache
 from django.core.exceptions import ImproperlyConfigured
-from django.conf import settings
 from django.db.models import QuerySet
 
 from loguru import logger
@@ -15,10 +15,10 @@ from baserow.contrib.database.fields.exceptions import FieldDoesNotExist
 from baserow.contrib.database.fields.handler import FieldHandler
 from baserow.contrib.database.fields.registries import field_type_registry
 from baserow.contrib.database.rows.actions import CreateRowsActionType
+from baserow.contrib.database.rows.operations import ReadDatabaseRowOperationType
 from baserow.contrib.database.search.handler import SearchHandler
 from baserow.contrib.database.table.exceptions import TableDoesNotExist
 from baserow.contrib.database.table.service import TableService
-from baserow.contrib.database.rows.operations import ReadDatabaseRowOperationType
 from baserow.contrib.sso.models import (
     LocalBaserowPasswordAppAuthProvider,
     LocalBaserowUserSource,
@@ -136,10 +136,15 @@ class LocalBaserowUserSourceType(UserSourceType):
         ):
             return False
 
+        integration = user_source.integration
+        table = user_source.table
+        if integration is None or table is None:
+            return False
+
         if (
-            user_source.integration.trashed
-            or user_source.table.trashed
-            or TrashHandler.item_has_a_trashed_parent(user_source.table)
+            integration.trashed
+            or table.trashed
+            or TrashHandler.item_has_a_trashed_parent(table, check_item_also=True)
         ):
             return False
 
@@ -152,7 +157,7 @@ class LocalBaserowUserSourceType(UserSourceType):
                 return False
 
         return IntegrationHandler().is_integration_usable(
-            user_source.integration, application_id=user_source.application_id
+            integration, application_id=user_source.application_id
         )
 
     def prepare_values(
@@ -259,7 +264,10 @@ class LocalBaserowUserSourceType(UserSourceType):
             provider.get_type().after_user_source_update(user, provider, user_source)
 
         super().after_update(
-            user, user_source, values, trigger_user_count_update=trigger_user_count_update
+            user,
+            user_source,
+            values,
+            trigger_user_count_update=trigger_user_count_update,
         )
 
     # -- Import / export -------------------------------------------------------
@@ -454,7 +462,9 @@ class LocalBaserowUserSourceType(UserSourceType):
             .values_list(self._field_name(user_source.role_field_id), flat=True)
             .distinct()
         )
-        return sorted({str(value).strip() for value in values if value is not None})
+        return sorted(
+            {str(value).strip() for value in values if value is not None} - {""}
+        )
 
     def create_user(
         self,
@@ -479,12 +489,14 @@ class LocalBaserowUserSourceType(UserSourceType):
         try:
             model = self.get_user_model(user_source)
             rows = action_type_registry.get_by_type(CreateRowsActionType).do(
-                subject, user_source.table, [values], model=model
+                subject, user_source.table, [values]
             )
             row = model.objects.get(id=rows[0].id)
         except Exception as exc:
             logger.warning("Could not create the user: {!r}", exc)
-            raise UserSourceImproperlyConfigured("Error while creating the user") from exc
+            raise UserSourceImproperlyConfigured(
+                "Error while creating the user"
+            ) from exc
 
         return self._build_user(user_source, row)
 
@@ -542,12 +554,15 @@ class LocalBaserowUserSourceType(UserSourceType):
         force_recount: bool = False,
         update_if_uncached: bool = True,
     ) -> UserSourceCount:
-        cached = None if force_recount else cache.get(self._count_cache_key(user_source))
+        cached = (
+            None if force_recount else cache.get(self._count_cache_key(user_source))
+        )
         if cached:
             try:
                 count, timestamp = str(cached).split("-", 1)
                 return UserSourceCount(
-                    int(count), datetime.fromtimestamp(float(timestamp), tz=timezone.utc)
+                    int(count),
+                    datetime.fromtimestamp(float(timestamp), tz=timezone.utc),
                 )
             except ValueError:
                 pass

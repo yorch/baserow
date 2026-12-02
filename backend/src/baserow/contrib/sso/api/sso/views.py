@@ -14,7 +14,6 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from baserow.api.decorators import map_exceptions
-from baserow.api.exceptions import RequestBodyValidationException
 from baserow.api.schemas import get_error_schema
 from baserow.api.user_sources.errors import ERROR_USER_SOURCE_DOES_NOT_EXIST
 from baserow.api.utils import validate_data
@@ -44,7 +43,6 @@ from baserow.contrib.sso.exceptions import (
 from baserow.contrib.sso.models import (
     OpenIdConnectAppAuthProviderModel,
     SamlAppAuthProviderModel,
-    SamlAuthProviderModel,
 )
 from baserow.contrib.sso.oauth2 import OAuth2FlowMixin, consume_oauth_state
 from baserow.contrib.sso.saml import SamlAuthProviderHandler
@@ -433,13 +431,6 @@ class UserSourceSamlAcsView(SsoView):
                     provider, user_info
                 )
                 SamlAuthProviderHandler.mark_verified(provider)
-        except RequestBodyValidationException as exc:
-            return application_error_redirect(
-                user_source,
-                "saml",
-                _error_code_or_raise(exc, SAML_ACS_EXCEPTION_MAP),
-                relay_state,
-            )
         except Exception as exc:
             return application_error_redirect(
                 user_source,

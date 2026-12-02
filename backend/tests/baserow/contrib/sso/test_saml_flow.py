@@ -7,7 +7,7 @@ from django.shortcuts import reverse
 from django.test.utils import override_settings
 
 import pytest
-from rest_framework.status import HTTP_200_OK, HTTP_400_BAD_REQUEST, HTTP_302_FOUND
+from rest_framework.status import HTTP_200_OK, HTTP_302_FOUND, HTTP_400_BAD_REQUEST
 
 from baserow.contrib.sso.models import SamlAuthProviderModel
 from baserow.core.handler import CoreHandler
@@ -93,7 +93,9 @@ def test_login_relay_state_carries_the_request_data(api_client):
         },
     )
 
-    relay_state = urlparse(parse_qs(urlparse(response["Location"]).query)["RelayState"][0])
+    relay_state = urlparse(
+        parse_qs(urlparse(response["Location"]).query)["RelayState"][0]
+    )
     assert relay_state.path == "/workspace/1"
     assert parse_qs(relay_state.query) == {
         "language": ["fr"],
@@ -257,7 +259,9 @@ def test_acs_existing_user_of_another_provider(api_client, data_fixture):
 
 @pytest.mark.django_db
 @override_settings(BASEROW_ALLOW_MULTIPLE_SSO_PROVIDERS_FOR_SAME_ACCOUNT=True)
-def test_acs_existing_user_when_multiple_providers_are_allowed(api_client, data_fixture):
+def test_acs_existing_user_when_multiple_providers_are_allowed(
+    api_client, data_fixture
+):
     provider = create_provider()
     user = data_fixture.create_user(email="user@example.com")
 
@@ -342,7 +346,9 @@ def test_acs_disabled_provider(api_client):
 def test_acs_invalid_responses(api_client):
     create_provider()
 
-    assert error_of(post_acs(api_client, "not-base64-xml")) == "errorInvalidSamlResponse"
+    assert (
+        error_of(post_acs(api_client, "not-base64-xml")) == "errorInvalidSamlResponse"
+    )
     assert error_of(post_acs(api_client, "")) == "errorInvalidSamlResponse"
 
     response = api_client.post(reverse("api:sso:saml:acs"), {}, format="multipart")
