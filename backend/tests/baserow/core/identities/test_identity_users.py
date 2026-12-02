@@ -25,7 +25,7 @@ def test_identity_is_a_single_user_with_an_owned_membership(data_fixture):
         "@identities.invalid"
     )
     assert IdentityHandler.get_workspace(identity) == workspace
-    assert IdentityHandler.get_role_uid(identity) == "MEMBER"
+    assert IdentityHandler.get_role_uid(identity) == "BUILDER"
     membership = WorkspaceUser.objects_and_identities.get(user=identity)
     assert membership.workspace == workspace
     # Every other way to reach memberships hides the identity.

@@ -12,14 +12,13 @@ from django.shortcuts import reverse
 
 import pytest
 from asgiref.sync import async_to_sync
-from httpx import ASGITransport, AsyncClient
 from mcp.shared.memory import (
     create_connected_server_and_client_session as client_session,
 )
 
 from baserow.core.mcp import BaserowMCPServer, current_key
 from baserow.core.mcp.auth import is_endpoint_usable, resolve_bearer
-from baserow.core.mcp.constants import SCOPE_ADMIN, SCOPE_WORKSPACE
+from baserow.core.mcp.constants import SCOPE_ADMIN
 from baserow.core.mcp.exceptions import MCPAdminScopeRequiresStaff, MCPToolsNotAvailable
 from baserow.core.mcp.groups import mcp_tool_group_registry
 from baserow.core.mcp.handler import MCPEndpointHandler

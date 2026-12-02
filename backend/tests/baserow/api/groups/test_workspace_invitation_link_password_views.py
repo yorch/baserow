@@ -94,8 +94,8 @@ def test_members_cant_set_invitation_link_password(api_client, data_fixture):
     )
 
     response = _set_password(api_client, member_token, invitation_link, LINK_PASSWORD)
-    assert response.status_code == HTTP_400_BAD_REQUEST
-    assert response.json()["error"] == "ERROR_USER_INVALID_GROUP_PERMISSIONS"
+    assert response.status_code == HTTP_401_UNAUTHORIZED
+    assert response.json()["error"] == "PERMISSION_DENIED"
     invitation_link.refresh_from_db()
     assert not invitation_link.has_password
 

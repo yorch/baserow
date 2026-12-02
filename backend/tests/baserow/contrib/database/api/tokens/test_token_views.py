@@ -464,8 +464,10 @@ def test_update_token(api_client, data_fixture):
         format="json",
         HTTP_AUTHORIZATION=f"JWT {token}",
     )
-    assert response.status_code == HTTP_400_BAD_REQUEST
-    assert response.json()["error"] == "ERROR_TABLE_DOES_NOT_BELONG_TO_GROUP"
+    # A table of another workspace is rejected by the permission check before the
+    # "does not belong" check is reached.
+    assert response.status_code == HTTP_401_UNAUTHORIZED
+    assert response.json()["error"] == "PERMISSION_DENIED"
 
     url = reverse("api:database:tokens:item", kwargs={"token_id": token_1.id})
     with patch(

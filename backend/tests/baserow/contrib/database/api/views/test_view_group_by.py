@@ -84,6 +84,9 @@ def test_create_view_group_by(api_client, data_fixture):
     link_row_field = data_fixture.create_link_row_field(table=table_1)
     view_1 = data_fixture.create_grid_view(table=table_1)
     view_2 = data_fixture.create_grid_view(table=table_2)
+    field_in_other_table = data_fixture.create_text_field(
+        table=data_fixture.create_database_table(database=table_1.database)
+    )
 
     response = api_client.post(
         reverse("api:database:views:list_group_bys", kwargs={"view_id": view_2.id}),
@@ -121,7 +124,7 @@ def test_create_view_group_by(api_client, data_fixture):
     response = api_client.post(
         reverse("api:database:views:list_group_bys", kwargs={"view_id": view_1.id}),
         {
-            "field": field_2.id,
+            "field": field_in_other_table.id,
             "order": "ASC",
         },
         format="json",
@@ -240,8 +243,10 @@ def test_create_view_group_by_with_type(api_client, data_fixture):
 @pytest.mark.django_db
 def test_cannot_created_group_by(api_client, data_fixture):
     user, token = data_fixture.create_user_and_token()
-    field_1 = data_fixture.create_long_text_field(long_text_enable_rich_text=True)
     view_1 = data_fixture.create_grid_view(user=user)
+    field_1 = data_fixture.create_long_text_field(
+        table=view_1.table, long_text_enable_rich_text=True
+    )
 
     response = api_client.post(
         reverse("api:database:views:list_group_bys", kwargs={"view_id": view_1.id}),
@@ -345,7 +350,9 @@ def test_update_view_group_by(api_client, data_fixture):
     table = group_by_1.view.table
     field_1 = data_fixture.create_text_field(table=table)
     password_field = data_fixture.create_password_field(table=table)
-    field_2 = data_fixture.create_text_field()
+    field_2 = data_fixture.create_text_field(
+        table=data_fixture.create_database_table(database=table.database)
+    )
 
     response = api_client.patch(
         reverse(
@@ -515,11 +522,12 @@ def test_update_view_group_by_with_type(api_client, data_fixture):
     table = data_fixture.create_database_table(user=user)
     field_1 = data_fixture.create_text_field(table=table)
     select_2 = data_fixture.create_single_select_field(table=table)
+    view = data_fixture.create_grid_view(table=table)
     group_by_1 = data_fixture.create_view_group_by(
-        user=user, order="DESC", field=field_1
+        view=view, order="DESC", field=field_1
     )
     group_by_2 = data_fixture.create_view_group_by(
-        user=user, order="DESC", field=select_2
+        view=view, order="DESC", field=select_2
     )
 
     response = api_client.patch(

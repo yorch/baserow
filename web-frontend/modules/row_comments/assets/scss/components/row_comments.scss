@@ -83,14 +83,6 @@
 
   &.row-comment--own {
     flex-direction: row-reverse;
-
-    .row-comment__content {
-      background: $palette-blue-50;
-    }
-
-    .row-comment__header {
-      flex-direction: row-reverse;
-    }
   }
 
   &.row-comment--pending {
@@ -129,6 +121,14 @@
   gap: 6px;
   margin-bottom: 4px;
   font-size: 12px;
+}
+
+.row-comment--own .row-comment__content {
+  background: $palette-blue-50;
+}
+
+.row-comment--own .row-comment__header {
+  flex-direction: row-reverse;
 }
 
 .row-comment__author {

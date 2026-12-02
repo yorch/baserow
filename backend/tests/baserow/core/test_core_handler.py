@@ -33,9 +33,9 @@ from baserow.core.exceptions import (
     DuplicateApplicationMaxLocksExceededException,
     IsNotAdminError,
     LastAdminOfWorkspace,
+    PermissionDenied,
     TemplateDoesNotExist,
     TemplateFileDoesNotExist,
-    UserInvalidWorkspacePermissionsError,
     UserNotInWorkspace,
     WorkspaceDoesNotExist,
     WorkspaceInvitationDoesNotExist,
@@ -172,7 +172,7 @@ def test_update_workspace_user(send_mock, data_fixture):
     with pytest.raises(UserNotInWorkspace):
         handler.update_workspace_user(user=user_3, workspace_user=workspace_user_2)
 
-    with pytest.raises(UserInvalidWorkspacePermissionsError):
+    with pytest.raises(PermissionDenied):
         handler.update_workspace_user(user=user_2, workspace_user=workspace_user_2)
 
     # Nobody can change their own role, not even an admin.
@@ -216,7 +216,7 @@ def test_delete_workspace_user(send_mock, data_fixture):
     with pytest.raises(UserNotInWorkspace):
         handler.delete_workspace_user(user=user_3, workspace_user=workspace_user_2)
 
-    with pytest.raises(UserInvalidWorkspacePermissionsError):
+    with pytest.raises(PermissionDenied):
         handler.delete_workspace_user(user=user_2, workspace_user=workspace_user_2)
 
     workspace_user_id = workspace_user_2.id
@@ -706,7 +706,7 @@ def test_create_workspace_invitation(mock_send_email, data_fixture):
             permissions="ADMIN",
         )
 
-    with pytest.raises(UserInvalidWorkspacePermissionsError):
+    with pytest.raises(PermissionDenied):
         handler.create_workspace_invitation(
             user=user_3,
             workspace=workspace,

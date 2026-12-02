@@ -137,7 +137,9 @@ def agent_with_tools(configured_agent, user, provider_type, model):
             workspace=agent.workspace, provider_type=provider_type, api_key="test-key"
         )
         AIProviderModel.objects.create(provider_config=provider, model_identifier=model)
-    identity = IdentityHandler().create_identity(workspace=agent.workspace, name="Ops")
+    identity = IdentityHandler().create_identity(
+        workspace=agent.workspace, name="Ops", role_uid="MEMBER"
+    )
     AgentHandler().update_configuration(
         agent,
         run_as_subject_type="auth.User",

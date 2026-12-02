@@ -73,6 +73,12 @@ describe('Management table row expansion', () => {
   })
 
   test('members rows expand as the first active members plugin says', async () => {
+    // Plugins of the installed modules would answer first, so only the one of
+    // this test takes part.
+    const installed = Object.values(app.$registry.getAll('membersPagePlugins'))
+    installed.forEach((other) =>
+      app.$registry.unregister('membersPagePlugins', other.getType())
+    )
     const plugin = new ExpandingMembersPlugin({ app: app.getApp() })
     app.$registry.register('membersPagePlugins', plugin)
     app.mock.onGet('/workspaces/users/workspace/1/').reply(200, [
@@ -82,6 +88,7 @@ describe('Management table row expansion', () => {
         name: 'Alex',
         email: 'alex@example.com',
         permissions: 'MEMBER',
+        teams: [],
         role_assignment_count: 2,
       },
       {
@@ -90,6 +97,7 @@ describe('Management table row expansion', () => {
         name: 'Sam',
         email: 'sam@example.com',
         permissions: 'MEMBER',
+        teams: [],
         role_assignment_count: 0,
       },
     ])
@@ -108,6 +116,9 @@ describe('Management table row expansion', () => {
       })
     } finally {
       app.$registry.unregister('membersPagePlugins', plugin.getType())
+      installed.forEach((other) =>
+        app.$registry.register('membersPagePlugins', other)
+      )
     }
   })
 
@@ -121,12 +132,14 @@ describe('Management table row expansion', () => {
           id: 5,
           name: 'Writer',
           role_uid: 'NO_ACCESS',
+          teams: [],
           role_assignment_count: 2,
         },
         {
           id: 6,
           name: 'Reader',
           role_uid: 'NO_ACCESS',
+          teams: [],
           role_assignment_count: 0,
         },
       ],

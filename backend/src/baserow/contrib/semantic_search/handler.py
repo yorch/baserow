@@ -55,6 +55,11 @@ class SemanticSearchHandler:
             the setting that was already fetched with the field.
         """
 
+        # Fields that aren't stored yet, like the ones of an import that still
+        # carry the identifier of the source, can't have a setting.
+        if field._state.adding or not isinstance(field.pk, int):
+            return None
+
         try:
             return field.semantic_search
         except (SemanticSearchField.DoesNotExist, AttributeError):

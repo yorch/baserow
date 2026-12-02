@@ -3,7 +3,6 @@ from unittest.mock import patch
 
 from django.conf import settings
 from django.db import connection
-from django.test import override_settings
 from django.urls import reverse
 
 import pytest
@@ -50,8 +49,6 @@ def test_delete_row_by_id(data_fixture):
 
 @pytest.mark.django_db
 @patch("baserow.core.trash.signals.permanently_deleted.send")
-# Plugins can delete more search data of the rows if vector search is available.
-@override_settings(BASEROW_EMBEDDINGS_API_URL="")
 def test_perm_deleting_many_rows_at_once_only_looks_up_the_model_once(
     mock, data_fixture, django_assert_num_queries
 ):
@@ -71,7 +68,9 @@ def test_perm_deleting_many_rows_at_once_only_looks_up_the_model_once(
     TrashEntry.objects.update(should_be_permanently_deleted=True)
 
     invalidate_table_in_model_cache(table.id)
-    with django_assert_num_queries(14):
+    # Includes the lookup of the fields with semantic search, whose vectors are marked
+    # for deletion.
+    with django_assert_num_queries(15):
         TrashHandler.permanently_delete_marked_trash()
 
     row_2 = handler.create_row(user=user, table=table)
@@ -94,10 +93,11 @@ def test_perm_deleting_many_rows_at_once_only_looks_up_the_model_once(
     # 4. A query to delete said row
     # 5. A query to delete it's trash entry.
     # 6. A query to delete any related row comments.
-    # 7. An extra query to close the second trash entries savepoint
+    # 7. A query to look up the semantic search fields of the extra row.
+    # 8. An extra query to close the second trash entries savepoint
     # If we weren't caching the table models an extra number of queries would be first
     # performed to lookup the table information which breaks this assertion.
-    with django_assert_num_queries(21):
+    with django_assert_num_queries(23):
         TrashHandler.permanently_delete_marked_trash()
 
 

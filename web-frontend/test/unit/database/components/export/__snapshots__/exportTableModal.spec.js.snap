@@ -220,6 +220,58 @@ exports[`Preview exportTableModal > Modal with no view 1`] = `
                           />
                         </a>
                       </li>
+                      <li>
+                        <a
+                          class="choice-items__link"
+                        >
+                          <i
+                            class="choice-items__icon baserow-icon-file-code"
+                          />
+                          <span>
+                            exporterType.json
+                          </span>
+                          <!--v-if-->
+                        </a>
+                      </li>
+                      <li>
+                        <a
+                          class="choice-items__link"
+                        >
+                          <i
+                            class="choice-items__icon baserow-icon-file-code"
+                          />
+                          <span>
+                            exporterType.xml
+                          </span>
+                          <!--v-if-->
+                        </a>
+                      </li>
+                      <li>
+                        <a
+                          class="choice-items__link"
+                        >
+                          <i
+                            class="choice-items__icon baserow-icon-file-excel"
+                          />
+                          <span>
+                            exporterType.excel
+                          </span>
+                          <!--v-if-->
+                        </a>
+                      </li>
+                      <li>
+                        <a
+                          class="choice-items__link"
+                        >
+                          <i
+                            class="choice-items__icon baserow-icon-file-code"
+                          />
+                          <span>
+                            exporterType.file
+                          </span>
+                          <!--v-if-->
+                        </a>
+                      </li>
                       
                     </ul>
                     
@@ -2119,6 +2171,58 @@ exports[`Preview exportTableModal > Modal with view 1`] = `
                           <i
                             class="choice-items__icon-active iconoir-check-circle"
                           />
+                        </a>
+                      </li>
+                      <li>
+                        <a
+                          class="choice-items__link"
+                        >
+                          <i
+                            class="choice-items__icon baserow-icon-file-code"
+                          />
+                          <span>
+                            exporterType.json
+                          </span>
+                          <!--v-if-->
+                        </a>
+                      </li>
+                      <li>
+                        <a
+                          class="choice-items__link"
+                        >
+                          <i
+                            class="choice-items__icon baserow-icon-file-code"
+                          />
+                          <span>
+                            exporterType.xml
+                          </span>
+                          <!--v-if-->
+                        </a>
+                      </li>
+                      <li>
+                        <a
+                          class="choice-items__link"
+                        >
+                          <i
+                            class="choice-items__icon baserow-icon-file-excel"
+                          />
+                          <span>
+                            exporterType.excel
+                          </span>
+                          <!--v-if-->
+                        </a>
+                      </li>
+                      <li>
+                        <a
+                          class="choice-items__link"
+                        >
+                          <i
+                            class="choice-items__icon baserow-icon-file-code"
+                          />
+                          <span>
+                            exporterType.file
+                          </span>
+                          <!--v-if-->
                         </a>
                       </li>
                       

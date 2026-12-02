@@ -5,6 +5,7 @@ from rest_framework.status import (
     HTTP_200_OK,
     HTTP_204_NO_CONTENT,
     HTTP_400_BAD_REQUEST,
+    HTTP_401_UNAUTHORIZED,
     HTTP_404_NOT_FOUND,
 )
 
@@ -47,9 +48,8 @@ def test_list_workspace_users(api_client, data_fixture):
         reverse("api:workspaces:users:list", kwargs={"workspace_id": workspace_1.id}),
         HTTP_AUTHORIZATION=f"JWT {token_2}",
     )
-    response_json = response.json()
-    assert response.status_code == HTTP_400_BAD_REQUEST
-    assert response_json["error"] == "ERROR_USER_INVALID_GROUP_PERMISSIONS"
+    # Every member with access to the workspace can see who else is in it.
+    assert response.status_code == HTTP_200_OK
 
     response = api_client.get(
         reverse("api:workspaces:users:list", kwargs={"workspace_id": workspace_1.id}),
@@ -156,8 +156,8 @@ def test_update_workspace_user(api_client, data_fixture):
         HTTP_AUTHORIZATION=f"JWT {token_2}",
     )
     response_json = response.json()
-    assert response.status_code == HTTP_400_BAD_REQUEST
-    assert response_json["error"] == "ERROR_USER_INVALID_GROUP_PERMISSIONS"
+    assert response.status_code == HTTP_401_UNAUTHORIZED
+    assert response_json["error"] == "PERMISSION_DENIED"
 
     response = api_client.patch(
         reverse(
@@ -212,8 +212,8 @@ def test_delete_workspace_user(api_client, data_fixture):
         HTTP_AUTHORIZATION=f"JWT {token_2}",
     )
     response_json = response.json()
-    assert response.status_code == HTTP_400_BAD_REQUEST
-    assert response_json["error"] == "ERROR_USER_INVALID_GROUP_PERMISSIONS"
+    assert response.status_code == HTTP_401_UNAUTHORIZED
+    assert response_json["error"] == "PERMISSION_DENIED"
 
     # It should not be possible to delete yourself. The leave endpoint must be used
     # for that.

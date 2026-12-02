@@ -3,7 +3,7 @@ import pytest
 from pytest_unordered import unordered
 
 from baserow.contrib.database.api.views.serializers import serialize_group_by_metadata
-from baserow.contrib.database.fields.models import Field
+from baserow.contrib.database.fields.models import Field, SelectOption
 from baserow.contrib.database.fields.registries import field_type_registry
 from baserow.contrib.database.views.handler import ViewHandler
 from baserow.contrib.database.views.models import DEFAULT_SORT_TYPE_KEY
@@ -340,6 +340,17 @@ def test_serialize_group_by_metadata_on_all_fields_in_interesting_table(data_fix
                 "field_multiple_collaborators": sorted([user2.id, user3.id]),
                 "count": 1,
             },
+        ],
+        "ai": [
+            {"count": 1, "field_ai": "I'm an AI."},
+            {"count": 1, "field_ai": None},
+        ],
+        "ai_choice": [
+            {
+                "count": 1,
+                "field_ai_choice": SelectOption.objects.get(value="Object").id,
+            },
+            {"count": 1, "field_ai_choice": None},
         ],
     }
     for key, actual_value in actual_result_per_field_name.items():

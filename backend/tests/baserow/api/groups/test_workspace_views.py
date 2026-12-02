@@ -3,7 +3,12 @@ from django.shortcuts import reverse
 from django.test.utils import CaptureQueriesContext
 
 import pytest
-from rest_framework.status import HTTP_200_OK, HTTP_400_BAD_REQUEST, HTTP_404_NOT_FOUND
+from rest_framework.status import (
+    HTTP_200_OK,
+    HTTP_400_BAD_REQUEST,
+    HTTP_401_UNAUTHORIZED,
+    HTTP_404_NOT_FOUND,
+)
 
 from baserow.core.ai_provider.constants import (
     AI_PROVIDER_FEATURE_AI_FIELDS,
@@ -129,7 +134,7 @@ def test_listing_workspaces_includes_effective_kuma_availability(
     assert response.status_code == HTTP_200_OK
     assert response.json()[0]["ai_features"]["kuma"] == {
         "is_enabled": True,
-        "state": "inherited",
+        "state": "database",
     }
 
     AIProviderHandler.update_feature_setting(
@@ -409,8 +414,8 @@ def test_update_workspace(api_client, data_fixture):
     response = api_client.patch(
         url, {"name": "New name"}, format="json", HTTP_AUTHORIZATION=f"JWT {token_2}"
     )
-    assert response.status_code == HTTP_400_BAD_REQUEST
-    assert response.json()["error"] == "ERROR_USER_INVALID_GROUP_PERMISSIONS"
+    assert response.status_code == HTTP_401_UNAUTHORIZED
+    assert response.json()["error"] == "PERMISSION_DENIED"
 
     url = reverse("api:workspaces:item", kwargs={"workspace_id": workspace.id})
     response = api_client.patch(
@@ -484,8 +489,8 @@ def test_delete_workspace(api_client, data_fixture):
 
     url = reverse("api:workspaces:item", kwargs={"workspace_id": workspace.id})
     response = api_client.delete(url, HTTP_AUTHORIZATION=f"JWT {token_2}")
-    assert response.status_code == HTTP_400_BAD_REQUEST
-    assert response.json()["error"] == "ERROR_USER_INVALID_GROUP_PERMISSIONS"
+    assert response.status_code == HTTP_401_UNAUTHORIZED
+    assert response.json()["error"] == "PERMISSION_DENIED"
 
     url = reverse("api:workspaces:item", kwargs={"workspace_id": workspace.id})
     response = api_client.delete(url, HTTP_AUTHORIZATION=f"JWT {token}")

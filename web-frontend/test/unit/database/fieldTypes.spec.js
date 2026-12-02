@@ -360,6 +360,16 @@ const mockedFields = {
     type: 'button',
     label: 'Open',
   },
+  ai: {
+    id: 29,
+    name: 'ai',
+    order: 29,
+    primary: false,
+    table_id: 42,
+    type: 'ai',
+    ai_output_type: 'text',
+    testing_row_data: ['test', ''],
+  },
 }
 
 const valuesToCall = [null, undefined]

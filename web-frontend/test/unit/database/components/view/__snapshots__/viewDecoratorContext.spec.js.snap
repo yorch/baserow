@@ -20,6 +20,58 @@ exports[`GridViewRows component with decoration > Default component 1`] = `
         >
           <img
             class="decorator-item__image"
+            src="data:image/svg+xml,%3csvg%20width='72'%20height='56'%20viewBox='0%200%2072%2056'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3crect%20x='0.5'%20y='0.5'%20width='71'%20height='55'%20rx='5.5'%20fill='%23FAFAFA'%20stroke='%23EDEDED'/%3e%3crect%20x='1'%20y='8'%20width='3'%20height='12'%20fill='%23E26AB0'/%3e%3crect%20x='10'%20y='12'%20width='50'%20height='4'%20rx='2'%20fill='%23E6E6E7'/%3e%3crect%20x='1'%20y='22'%20width='3'%20height='12'%20fill='%235CB0F2'/%3e%3crect%20x='10'%20y='26'%20width='38'%20height='4'%20rx='2'%20fill='%23E6E6E7'/%3e%3crect%20x='1'%20y='36'%20width='3'%20height='12'%20fill='%236CC587'/%3e%3crect%20x='10'%20y='40'%20width='44'%20height='4'%20rx='2'%20fill='%23E6E6E7'/%3e%3c/svg%3e"
+          />
+          <div
+            class="decorator-item__content"
+          >
+            <div
+              class="decorator-item__title"
+            >
+              viewDecoratorType.leftBorderColor
+            </div>
+            <div
+              class="decorator-item__description"
+            >
+              viewDecoratorType.leftBorderColorDescription
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        class="decorator-list__item"
+      >
+        <div
+          class="decorator-item"
+        >
+          <img
+            class="decorator-item__image"
+            src="data:image/svg+xml,%3csvg%20width='72'%20height='56'%20viewBox='0%200%2072%2056'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3crect%20x='0.5'%20y='0.5'%20width='71'%20height='55'%20rx='5.5'%20fill='%23FFFFFF'%20stroke='%23EDEDED'/%3e%3crect%20x='1'%20y='8'%20width='70'%20height='12'%20fill='%23F9E1EF'/%3e%3crect%20x='10'%20y='12'%20width='50'%20height='4'%20rx='2'%20fill='%23E6E6E7'/%3e%3crect%20x='1'%20y='22'%20width='70'%20height='12'%20fill='%23DDEFFC'/%3e%3crect%20x='10'%20y='26'%20width='38'%20height='4'%20rx='2'%20fill='%23E6E6E7'/%3e%3crect%20x='1'%20y='36'%20width='70'%20height='12'%20fill='%23DCF2E3'/%3e%3crect%20x='10'%20y='40'%20width='44'%20height='4'%20rx='2'%20fill='%23E6E6E7'/%3e%3c/svg%3e"
+          />
+          <div
+            class="decorator-item__content"
+          >
+            <div
+              class="decorator-item__title"
+            >
+              viewDecoratorType.backgroundColor
+            </div>
+            <div
+              class="decorator-item__description"
+            >
+              viewDecoratorType.backgroundColorDescription
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        class="decorator-list__item"
+      >
+        <div
+          class="decorator-item"
+        >
+          <img
+            class="decorator-item__image"
             src="fake/url.png"
           />
           <div
@@ -47,16 +99,6 @@ exports[`GridViewRows component with decoration > Default component 1`] = `
 
 exports[`GridViewRows component with decoration > Should show cant add decorator tooltip 1`] = `
 <body>
-  <div
-    class="tooltip tooltip--body tooltip--center"
-    style="top: 4px; left: 8px; --tooltip-cursor-position-left: 6px;"
-  >
-    <div
-      class="tooltip__content"
-    >
-      can't be added reason
-    </div>
-  </div>
   <div
     data-v-app=""
     id="__nuxt"
