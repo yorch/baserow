@@ -17,6 +17,7 @@ from .resolution import (
     get_role_with_fallback,
     get_scope_key,
     load_workspace_roles,
+    load_workspace_roles_for_actors,
 )
 from .roles import role_cache
 
@@ -38,11 +39,11 @@ class RolePermissionManagerType(PermissionManagerType):
         if workspace is None:
             return {}
 
-        roles_per_actor = {}
-        for actor in {check.actor for check in checks}:
-            roles_per_actor[actor] = load_workspace_roles(actor, [workspace.id])[
-                workspace.id
-            ]
+        actors = {check.actor for check in checks}
+        loaded = load_workspace_roles_for_actors(
+            [actor.id for actor in actors], [workspace.id]
+        )
+        roles_per_actor = {actor: loaded[actor.id][workspace.id] for actor in actors}
 
         chains = {}
         result: Dict = {}

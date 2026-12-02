@@ -272,51 +272,75 @@ def load_workspace_roles(actor, workspace_ids: List[int]) -> Dict[int, Workspace
     `clear_resolution_cache` is called.
     """
 
-    result: Dict[int, WorkspaceRoles] = {}
-    missing: List[int] = []
-    for workspace_id in workspace_ids:
-        cached = local_cache.get_if_cached(
-            f"{CACHE_KEY_PREFIX}{actor.id}_{workspace_id}"
-        )
-        if cached is not None:
-            result[workspace_id] = cached
-        else:
-            missing.append(workspace_id)
+    return load_workspace_roles_for_actors([actor.id], workspace_ids)[actor.id]
 
-    if missing:
-        computed = _compute_workspace_roles(actor, missing)
-        for workspace_id, workspace_roles in computed.items():
+
+def load_workspace_roles_for_actors(
+    actor_ids: Iterable[int], workspace_ids: List[int]
+) -> Dict[int, Dict[int, WorkspaceRoles]]:
+    """
+    Same as `load_workspace_roles`, but for many actors at once. The number of queries
+    doesn't depend on the number of actors.
+
+    :return: The roles per actor id and then per workspace id.
+    """
+
+    actor_ids = list(dict.fromkeys(actor_ids))
+    result: Dict[int, Dict[int, WorkspaceRoles]] = {a: {} for a in actor_ids}
+    missing_actors: Set[int] = set()
+    missing_workspaces: Set[int] = set()
+    for actor_id in actor_ids:
+        for workspace_id in workspace_ids:
+            cached = local_cache.get_if_cached(
+                f"{CACHE_KEY_PREFIX}{actor_id}_{workspace_id}"
+            )
+            if cached is not None:
+                result[actor_id][workspace_id] = cached
+            else:
+                missing_actors.add(actor_id)
+                missing_workspaces.add(workspace_id)
+
+    if missing_actors:
+        computed = _compute_workspace_roles(
+            sorted(missing_actors), sorted(missing_workspaces)
+        )
+        for (actor_id, workspace_id), workspace_roles in computed.items():
+            if workspace_id in result[actor_id]:
+                continue
             local_cache.get(
-                f"{CACHE_KEY_PREFIX}{actor.id}_{workspace_id}",
+                f"{CACHE_KEY_PREFIX}{actor_id}_{workspace_id}",
                 lambda wr=workspace_roles: wr,
             )
-            result[workspace_id] = workspace_roles
+            result[actor_id][workspace_id] = workspace_roles
     return result
 
 
 def _compute_workspace_roles(
-    actor, workspace_ids: List[int]
-) -> Dict[int, WorkspaceRoles]:
+    actor_ids: List[int], workspace_ids: List[int]
+) -> Dict[Tuple[int, int], WorkspaceRoles]:
     user_type = ContentType.objects.get_for_model(User)
     team_type = ContentType.objects.get_for_model(Team)
 
-    stored_roles = dict(
-        WorkspaceUser.objects_and_identities_and_trash.filter(
-            user_id=actor.id, workspace_id__in=workspace_ids
-        ).values_list("workspace_id", "permissions")
-    )
+    stored_roles = {
+        (user_id, workspace_id): permissions
+        for user_id, workspace_id, permissions in (
+            WorkspaceUser.objects_and_identities_and_trash.filter(
+                user_id__in=actor_ids, workspace_id__in=workspace_ids
+            ).values_list("user_id", "workspace_id", "permissions")
+        )
+    }
 
-    team_ids_per_workspace: Dict[int, Set[int]] = {}
-    for team_id, workspace_id in TeamSubject.objects.filter(
+    team_ids_per_actor: Dict[Tuple[int, int], Set[int]] = {}
+    for actor_id, team_id, workspace_id in TeamSubject.objects.filter(
         subject_type=user_type,
-        subject_id=actor.id,
+        subject_id__in=actor_ids,
         team__workspace_id__in=workspace_ids,
         team__trashed=False,
-    ).values_list("team_id", "team__workspace_id"):
-        team_ids_per_workspace.setdefault(workspace_id, set()).add(team_id)
-    all_team_ids = {t for ids in team_ids_per_workspace.values() for t in ids}
+    ).values_list("subject_id", "team_id", "team__workspace_id"):
+        team_ids_per_actor.setdefault((actor_id, workspace_id), set()).add(team_id)
+    all_team_ids = {t for ids in team_ids_per_actor.values() for t in ids}
 
-    subject_filter = Q(subject_type=user_type, subject_id=actor.id)
+    subject_filter = Q(subject_type=user_type, subject_id__in=actor_ids)
     if all_team_ids:
         subject_filter |= Q(subject_type=team_type, subject_id__in=all_team_ids)
     assignments = list(
@@ -327,101 +351,137 @@ def _compute_workspace_roles(
 
     # Collect the scopes of the assignments that can still be resolved.
     scope_ids_per_type: Dict[str, Set[int]] = {}
+    key_types: Dict[int, Optional[str]] = {}
     for assignment in assignments:
-        key_type = _content_type_key_type(assignment.scope_type)
+        content_type_id = assignment.scope_type_id
+        if content_type_id not in key_types:
+            key_types[content_type_id] = _content_type_key_type(assignment.scope_type)
+        key_type = key_types[content_type_id]
         if key_type is None or key_type == WORKSPACE_SCOPE:
             continue
         scope_ids_per_type.setdefault(key_type, set()).add(assignment.scope_id)
     scope_ancestors = _load_scope_ancestors(scope_ids_per_type, workspace_ids)
 
+    assignments_per_workspace: Dict[int, List[RoleAssignment]] = {}
+    for assignment in assignments:
+        assignments_per_workspace.setdefault(assignment.workspace_id, []).append(
+            assignment
+        )
+
     no_access = role_cache.by_uid(get_no_access_role_uid())
     fallback_uid = get_no_role_low_priority_role_uid()
-    result: Dict[int, WorkspaceRoles] = {}
+    result: Dict[Tuple[int, int], WorkspaceRoles] = {}
 
-    for workspace_id in workspace_ids:
-        workspace_key = (WORKSPACE_SCOPE, workspace_id)
-        own_role = get_role_with_fallback(stored_roles.get(workspace_id))
-        team_ids = team_ids_per_workspace.get(workspace_id, set())
-        workspace_assignments = [
-            a for a in assignments if a.workspace_id == workspace_id
-        ]
-
-        if own_role.uid == ADMIN_ROLE_UID:
-            result[workspace_id] = WorkspaceRoles(
+    for actor_id in actor_ids:
+        for workspace_id in workspace_ids:
+            result[(actor_id, workspace_id)] = _compute_actor_workspace_roles(
+                actor_id,
                 workspace_id,
-                {workspace_key: ScopeEntry(workspace_key, (), [own_role], True, True)},
+                stored_roles.get((actor_id, workspace_id)),
+                team_ids_per_actor.get((actor_id, workspace_id), set()),
+                assignments_per_workspace.get(workspace_id, []),
+                key_types,
+                scope_ancestors,
+                user_type.id,
+                team_type.id,
+                no_access,
+                fallback_uid,
             )
-            continue
-
-        own_by_scope: Dict[ScopeKey, CachedRole] = {}
-        team_by_scope: Dict[ScopeKey, List[Tuple[int, CachedRole]]] = {}
-        for assignment in workspace_assignments:
-            key_type = _content_type_key_type(assignment.scope_type)
-            if key_type is None:
-                continue
-            key = (key_type, assignment.scope_id)
-            role = role_cache.by_id(assignment.role_id)
-            if role is None:
-                continue
-            is_team = assignment.subject_type_id == team_type.id
-            if is_team and assignment.subject_id not in team_ids:
-                continue
-            if key_type == WORKSPACE_SCOPE:
-                # The workspace role of a person lives on their membership.
-                if is_team and key[1] == workspace_id and _is_scoped_role(role):
-                    team_by_scope.setdefault(key, []).append(
-                        (assignment.subject_id, role)
-                    )
-                continue
-            if key not in scope_ancestors or not _is_scoped_role(role):
-                continue
-            if is_team:
-                team_by_scope.setdefault(key, []).append((assignment.subject_id, role))
-            else:
-                own_by_scope[key] = role
-
-        entries: Dict[ScopeKey, ScopeEntry] = {}
-        if own_role.uid != fallback_uid:
-            entries[workspace_key] = ScopeEntry(workspace_key, (), [own_role], own=True)
-        else:
-            team_roles = team_by_scope.get(workspace_key, [])
-            entries[workspace_key] = ScopeEntry(
-                workspace_key,
-                (),
-                _unique([role for _, role in team_roles]) or [no_access],
-                team_roles=team_roles,
-            )
-
-        for key in {*own_by_scope, *(k for k in team_by_scope if k != workspace_key)}:
-            if key in own_by_scope:
-                role = own_by_scope[key]
-                entries[key] = ScopeEntry(
-                    key,
-                    scope_ancestors[key],
-                    [role],
-                    own_admin=role.uid == ADMIN_ROLE_UID,
-                    own=True,
-                    team_roles=team_by_scope.get(key, []),
-                )
-            else:
-                entries[key] = ScopeEntry(
-                    key,
-                    scope_ancestors[key],
-                    _unique([role for _, role in team_by_scope[key]]),
-                    team_roles=team_by_scope[key],
-                )
-
-        # An own administrator role can't be restricted from below.
-        admin_keys = [k for k, e in entries.items() if e.own_admin]
-        if admin_keys:
-            entries = {
-                k: e
-                for k, e in entries.items()
-                if not any(admin_key in e.ancestors for admin_key in admin_keys)
-            }
-        result[workspace_id] = WorkspaceRoles(workspace_id, entries)
-
     return result
+
+
+def _compute_actor_workspace_roles(
+    actor_id,
+    workspace_id,
+    stored_role,
+    team_ids,
+    workspace_assignments,
+    key_types,
+    scope_ancestors,
+    user_type_id,
+    team_type_id,
+    no_access,
+    fallback_uid,
+) -> WorkspaceRoles:
+    workspace_key = (WORKSPACE_SCOPE, workspace_id)
+    own_role = get_role_with_fallback(stored_role)
+
+    if own_role.uid == ADMIN_ROLE_UID:
+        return WorkspaceRoles(
+            workspace_id,
+            {workspace_key: ScopeEntry(workspace_key, (), [own_role], True, True)},
+        )
+
+    own_by_scope: Dict[ScopeKey, CachedRole] = {}
+    team_by_scope: Dict[ScopeKey, List[Tuple[int, CachedRole]]] = {}
+    for assignment in workspace_assignments:
+        is_team = assignment.subject_type_id == team_type_id
+        if is_team:
+            if assignment.subject_id not in team_ids:
+                continue
+        elif assignment.subject_type_id != user_type_id or (
+            assignment.subject_id != actor_id
+        ):
+            continue
+        key_type = key_types.get(assignment.scope_type_id)
+        if key_type is None:
+            continue
+        key = (key_type, assignment.scope_id)
+        role = role_cache.by_id(assignment.role_id)
+        if role is None:
+            continue
+        if key_type == WORKSPACE_SCOPE:
+            # The workspace role of a person lives on their membership.
+            if is_team and key[1] == workspace_id and _is_scoped_role(role):
+                team_by_scope.setdefault(key, []).append((assignment.subject_id, role))
+            continue
+        if key not in scope_ancestors or not _is_scoped_role(role):
+            continue
+        if is_team:
+            team_by_scope.setdefault(key, []).append((assignment.subject_id, role))
+        else:
+            own_by_scope[key] = role
+
+    entries: Dict[ScopeKey, ScopeEntry] = {}
+    if own_role.uid != fallback_uid:
+        entries[workspace_key] = ScopeEntry(workspace_key, (), [own_role], own=True)
+    else:
+        team_roles = team_by_scope.get(workspace_key, [])
+        entries[workspace_key] = ScopeEntry(
+            workspace_key,
+            (),
+            _unique([role for _, role in team_roles]) or [no_access],
+            team_roles=team_roles,
+        )
+
+    for key in {*own_by_scope, *(k for k in team_by_scope if k != workspace_key)}:
+        if key in own_by_scope:
+            role = own_by_scope[key]
+            entries[key] = ScopeEntry(
+                key,
+                scope_ancestors[key],
+                [role],
+                own_admin=role.uid == ADMIN_ROLE_UID,
+                own=True,
+                team_roles=team_by_scope.get(key, []),
+            )
+        else:
+            entries[key] = ScopeEntry(
+                key,
+                scope_ancestors[key],
+                _unique([role for _, role in team_by_scope[key]]),
+                team_roles=team_by_scope[key],
+            )
+
+    # An own administrator role can't be restricted from below.
+    admin_keys = [k for k, e in entries.items() if e.own_admin]
+    if admin_keys:
+        entries = {
+            k: e
+            for k, e in entries.items()
+            if not any(admin_key in e.ancestors for admin_key in admin_keys)
+        }
+    return WorkspaceRoles(workspace_id, entries)
 
 
 def _unique(roles: List[CachedRole]) -> List[CachedRole]:
