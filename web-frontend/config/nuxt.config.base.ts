@@ -6,8 +6,14 @@ import { viteDevelopmentCompatibility } from './viteDevelopmentCompatibility.js'
 import pkg from '../package.json'
 
 /**
- * The Baserow feature modules that are always loaded. Register a new feature
- * module by adding the path of its `module.js` here. Modules that live outside
+ * The Baserow feature modules that are always loaded.
+ *
+ * To register a new local feature module:
+ *   1. create `modules/<name>/module.js` (copy an existing module such as
+ *      `modules/dashboard/module.js` as a template; it should register its own
+ *      plugins, locales and SCSS),
+ *   2. add `./modules/<name>/module.js` to the list below.
+ * Keep the list ordered: modules are loaded top to bottom, and `core` must stay first. Modules that live outside
  * of this repository can be loaded without touching this file by listing them,
  * comma separated, in the `ADDITIONAL_MODULES` environment variable.
  */
