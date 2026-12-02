@@ -19,6 +19,7 @@ from rest_framework.exceptions import ValidationError as DRFValidationError
 from baserow.api.exceptions import RequestBodyValidationException
 from baserow.core.exceptions import (
     InstanceTypeDoesNotExist,
+    IsNotAdminError,
     PermissionException,
     UserNotInWorkspace,
 )
@@ -199,6 +200,11 @@ def classify_tool_error(exc: Exception) -> ToolError:
     # whether the object exists in another workspace.
     if isinstance(exc, UserNotInWorkspace):
         return ToolError(ToolErrorCode.NOT_FOUND, NOT_FOUND_MESSAGE)
+    if isinstance(exc, IsNotAdminError):
+        return ToolError(
+            ToolErrorCode.PERMISSION_DENIED,
+            "Only active staff users can do this.",
+        )
     if isinstance(exc, PermissionException):
         return ToolError(ToolErrorCode.PERMISSION_DENIED, PERMISSION_DENIED_MESSAGE)
     if isinstance(exc, DjangoValidationError):

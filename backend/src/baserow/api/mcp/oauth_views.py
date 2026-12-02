@@ -2,7 +2,7 @@ from urllib.parse import urlparse
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Count
+from django.db.models import Count, Q
 
 from oauth2_provider.exceptions import OAuthToolkitError
 from oauth2_provider.models import get_application_model
@@ -20,7 +20,12 @@ from baserow.core.mcp.actions import (
     DisconnectMCPOAuthClientActionType,
     UpdateMCPEndpointToolsActionType,
 )
-from baserow.core.mcp.exceptions import MCPEndpointDoesNotExist, MCPToolsNotAvailable
+from baserow.core.mcp.constants import SCOPE_ADMIN
+from baserow.core.mcp.exceptions import (
+    MCPAdminScopeRequiresStaff,
+    MCPEndpointDoesNotExist,
+    MCPToolsNotAvailable,
+)
 from baserow.core.mcp.groups import mcp_tool_group_registry
 from baserow.core.mcp.handler import MCPEndpointHandler
 from baserow.core.mcp.models import MCPEndpoint
@@ -41,7 +46,11 @@ from baserow.core.models import WorkspaceUser
 from baserow.core.registries import application_type_registry
 from baserow.core.service import CoreService
 
-from .errors import ERROR_MCP_ENDPOINT_DOES_NOT_EXIST, ERROR_MCP_TOOLS_NOT_AVAILABLE
+from .errors import (
+    ERROR_MCP_ADMIN_SCOPE_REQUIRES_STAFF,
+    ERROR_MCP_ENDPOINT_DOES_NOT_EXIST,
+    ERROR_MCP_TOOLS_NOT_AVAILABLE,
+)
 from .oauth_serializers import ConsentSerializer
 from .serializers import UpdateAllowedToolsSerializer
 
@@ -111,6 +120,7 @@ def _serialize_tool(tool) -> dict:
         "read_only": tool.read_only,
         "destructive": tool.destructive,
         "group": tool.group,
+        "scope": tool.scope,
     }
 
 
@@ -124,6 +134,7 @@ def _serialize_groups(tools) -> list[dict]:
             "title": group.title,
             "area": group.area,
             "read_only_preset": group.read_only_preset,
+            "scope": group.scope,
         }
         for group in mcp_tool_group_registry.get_ordered()
         if group.type in used
@@ -135,6 +146,20 @@ LEGACY_ENDPOINT_NOT_FOUND = "legacy_endpoint_not_found"
 
 class LegacyEndpointNotFound(Exception):
     """The old endpoint URL's key matches none of the user's own endpoints."""
+
+
+def _is_staff(user) -> bool:
+    return bool(user.is_active and user.is_staff)
+
+
+def _tools_for(user):
+    """The tools the user may connect an app with. Admin tools are staff only."""
+
+    return [
+        tool
+        for tool in mcp_tool_registry.get_enabled_tools()
+        if tool.scope != SCOPE_ADMIN or _is_staff(user)
+    ]
 
 
 def _legacy_endpoint(authorize_request, user) -> MCPEndpoint | None:
@@ -156,7 +181,14 @@ def _legacy_endpoint(authorize_request, user) -> MCPEndpoint | None:
         .filter(key=key, user=user, oauth_client_id__isnull=True)
         .first()
     )
-    if endpoint is None or not CoreHandler().check_permissions(
+    if endpoint is None:
+        raise LegacyEndpointNotFound()
+    if endpoint.workspace is None:
+        # A staff-scoped endpoint, which only works while the user is staff.
+        if not _is_staff(user):
+            raise LegacyEndpointNotFound()
+        return endpoint
+    if not CoreHandler().check_permissions(
         user,
         CreateMCPEndpointOperationType.type,
         workspace=endpoint.workspace,
@@ -225,10 +257,15 @@ class MCPOAuthConsentView(APIView):
                 workspace_id__in=[wu.workspace_id for wu in workspace_users],
             )
         }
+        admin_grant = MCPEndpoint.objects.filter(
+            user=request.user,
+            oauth_client_id=credentials["client_id"],
+            workspace__isnull=True,
+        ).first()
         tools = (
             mcp_tool_registry.get_allowed_tools(legacy)
             if legacy
-            else mcp_tool_registry.get_enabled_tools()
+            else _tools_for(request.user)
         )
         database_model = application_type_registry.get("database").model_class
         database_counts = dict(
@@ -255,12 +292,25 @@ class MCPOAuthConsentView(APIView):
                     for wu in workspace_users
                 ],
                 "grants": grants,
+                # Whether the user can connect the client with the staff-scoped
+                # admin tools, and the tools of an earlier staff-scoped grant.
+                "admin_available": _is_staff(request.user)
+                and (legacy is None or legacy.is_admin),
+                "admin_grant": (
+                    mcp_tool_registry.get_allowed_names(admin_grant)
+                    if admin_grant and _is_staff(request.user)
+                    else None
+                ),
                 "tools": [_serialize_tool(tool) for tool in tools],
                 "groups": _serialize_groups(tools),
                 # Set when the client was given an old endpoint URL. It connects
                 # with that endpoint's key, so only its workspace and tools apply.
                 "legacy_endpoint": (
-                    {"name": legacy.name, "workspace_id": legacy.workspace_id}
+                    {
+                        "name": legacy.name,
+                        "workspace_id": legacy.workspace_id,
+                        "scope": legacy.scope,
+                    }
                     if legacy
                     else None
                 ),
@@ -272,6 +322,7 @@ class MCPOAuthConsentView(APIView):
             WorkspaceDoesNotExist: ERROR_GROUP_DOES_NOT_EXIST,
             UserNotInWorkspace: ERROR_USER_NOT_IN_GROUP,
             MCPToolsNotAvailable: ERROR_MCP_TOOLS_NOT_AVAILABLE,
+            MCPAdminScopeRequiresStaff: ERROR_MCP_ADMIN_SCOPE_REQUIRES_STAFF,
         }
     )
     @validate_body(ConsentSerializer)
@@ -316,6 +367,11 @@ class MCPOAuthConsentView(APIView):
                 raise MCPToolsNotAvailable(
                     mcp_tool_registry.get_allowed_names(existing or legacy)
                 )
+        elif data["scope"] == SCOPE_ADMIN:
+            # Checked again by the handler, which locks nothing: the staff flag is
+            # also re-read on every MCP request.
+            workspace = None
+            tools = data["tools"]
         else:
             workspace = CoreHandler().get_workspace(data["workspace_id"])
             tools = data["tools"]
@@ -345,7 +401,8 @@ def _serialize_connection(endpoint, application, expired: bool) -> dict:
         "client_name": (application and application.name) or endpoint.name,
         **_verification(application),
         "workspace_id": endpoint.workspace_id,
-        "workspace_name": endpoint.workspace.name,
+        "workspace_name": endpoint.workspace.name if endpoint.workspace_id else None,
+        "scope": endpoint.scope,
         "allowed_tools": mcp_tool_registry.get_allowed_names(endpoint),
         "tool_count": len(mcp_tool_registry.get_allowed_tools(endpoint)),
         "created": endpoint.created,
@@ -364,12 +421,16 @@ class MCPOAuthConnectionsView(APIView):
         """
 
         endpoints = list(
-            # A grant in a workspace the user left can't be used.
+            # A grant in a workspace the user left can't be used, and neither can
+            # a staff-scoped grant once the user isn't staff anymore.
             MCPEndpoint.objects.filter(
+                Q(workspace__workspaceuser__user=request.user)
+                | Q(workspace__isnull=True, user__is_staff=True, user__is_active=True),
                 user=request.user,
                 oauth_client_id__isnull=False,
-                workspace__workspaceuser__user=request.user,
-            ).select_related("workspace", "user")
+            )
+            .select_related("workspace", "user")
+            .distinct()
         )
         Application = get_application_model()
         applications = Application.objects.in_bulk(
@@ -377,7 +438,7 @@ class MCPOAuthConnectionsView(APIView):
             field_name="client_id",
         )
         live = endpoint_ids_with_live_refresh_token(request.user)
-        tools = mcp_tool_registry.get_enabled_tools()
+        tools = _tools_for(request.user)
         return Response(
             {
                 "mcp_url": settings.MCP_RESOURCE_URL,
@@ -403,6 +464,7 @@ class MCPOAuthConnectionView(APIView):
         {
             MCPEndpointDoesNotExist: ERROR_MCP_ENDPOINT_DOES_NOT_EXIST,
             MCPToolsNotAvailable: ERROR_MCP_TOOLS_NOT_AVAILABLE,
+            MCPAdminScopeRequiresStaff: ERROR_MCP_ADMIN_SCOPE_REQUIRES_STAFF,
         }
     )
     @validate_body(UpdateAllowedToolsSerializer)

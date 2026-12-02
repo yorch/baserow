@@ -504,6 +504,10 @@ class CoreConfig(AppConfig):
         mcp_tool_registry.register(ListTrashMcpTool())
         mcp_tool_registry.register(RestoreFromTrashMcpTool())
 
+        from baserow.core.mcp.management.tools import register_management_tools
+
+        register_management_tools()
+
         action_type_registry.register(CreateMCPEndpointActionType())
         action_type_registry.register(UpdateMCPEndpointActionType())
         action_type_registry.register(UpdateMCPEndpointToolsActionType())

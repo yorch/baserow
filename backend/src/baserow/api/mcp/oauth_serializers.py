@@ -1,11 +1,15 @@
 from rest_framework import serializers
 
+from baserow.core.mcp.constants import SCOPE_ADMIN, SCOPE_WORKSPACE
 from baserow.core.mcp.registries import mcp_tool_registry
 
 
 class ConsentSerializer(serializers.Serializer):
     query = serializers.CharField()
     allow = serializers.BooleanField()
+    scope = serializers.ChoiceField(
+        choices=[SCOPE_WORKSPACE, SCOPE_ADMIN], default=SCOPE_WORKSPACE
+    )
     workspace_id = serializers.IntegerField(required=False)
     tools = serializers.ListField(child=serializers.CharField(), required=False)
 
@@ -13,7 +17,12 @@ class ConsentSerializer(serializers.Serializer):
         if not data["allow"]:
             return data
 
-        if "workspace_id" not in data:
+        if data["scope"] == SCOPE_ADMIN:
+            if data.get("workspace_id") is not None:
+                raise serializers.ValidationError(
+                    {"workspace_id": "A staff-scoped grant has no workspace."}
+                )
+        elif "workspace_id" not in data:
             raise serializers.ValidationError(
                 {"workspace_id": "This field is required when allowing."}
             )
@@ -26,7 +35,9 @@ class ConsentSerializer(serializers.Serializer):
         if len(set(tools)) != len(tools):
             raise serializers.ValidationError({"tools": "Tools must be unique."})
 
-        enabled = [tool.name for tool in mcp_tool_registry.get_enabled_tools()]
+        enabled = [
+            tool.name for tool in mcp_tool_registry.get_enabled_tools(data["scope"])
+        ]
         unknown = sorted(set(tools) - set(enabled))
         if unknown:
             raise serializers.ValidationError(

@@ -112,7 +112,7 @@ def test_create_endpoint_stores_read_only_and_legacy_tools(data_fixture):
 
     expected = [
         tool.name
-        for tool in mcp_tool_registry.get_enabled_tools()
+        for tool in mcp_tool_registry.get_enabled_tools("workspace")
         if (tool.read_only and not tool.off_by_default)
         or tool.name in LEGACY_DEFAULT_TOOLS
     ]

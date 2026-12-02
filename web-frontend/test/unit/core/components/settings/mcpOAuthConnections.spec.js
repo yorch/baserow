@@ -399,4 +399,86 @@ describe('McpOAuthConnections', () => {
     expect(saveButton()).not.toBeNull()
     expect(saveButton().disabled).toBe(false)
   })
+
+  describe('instance administration connections', () => {
+    const adminConnection = {
+      id: 21,
+      client_name: 'Admin agent',
+      verified: false,
+      verified_host: null,
+      scope: 'admin',
+      workspace_id: null,
+      workspace_name: null,
+      allowed_tools: ['admin_list_users'],
+      tool_count: 1,
+      created: '2026-10-06T10:00:00Z',
+    }
+    const adminTools = [
+      {
+        name: 'admin_list_users',
+        title: 'List users',
+        read_only: true,
+        destructive: false,
+        group: 'admin_read',
+        scope: 'admin',
+      },
+      {
+        name: 'admin_delete_user',
+        title: 'Delete user',
+        read_only: false,
+        destructive: true,
+        group: 'admin_delete',
+        scope: 'admin',
+      },
+    ]
+    const adminGroups = [
+      {
+        type: 'admin_read',
+        title: 'Read the instance',
+        area: 'admin',
+        read_only_preset: true,
+        scope: 'admin',
+      },
+      {
+        type: 'admin_delete',
+        title: 'Delete users',
+        area: 'admin',
+        read_only_preset: false,
+        scope: 'admin',
+      },
+    ]
+    const withAdmin = {
+      mcp_url: mcpUrl,
+      tools: [...tools, ...adminTools],
+      groups: [...groups, ...adminGroups],
+      connections: [adminConnection, connections[0]],
+    }
+
+    test('names the instance instead of a workspace', async () => {
+      const wrapper = await mount(withAdmin)
+      const metas = wrapper
+        .findAll('.mcp-oauth-connections__meta')
+        .map((meta) => meta.text())
+      expect(metas[0]).toContain('mcpOAuthConnections.adminScope')
+      expect(metas[0]).not.toContain('null')
+      expect(metas[1]).toContain('Sales')
+    })
+
+    test('the tool editor only lists the admin tools', async () => {
+      const wrapper = await mount(withAdmin)
+      await wrapper
+        .findAll('[data-test="mcp-oauth-edit-tools"]')[0]
+        .trigger('click')
+      await flushPromises()
+      const modal = document.querySelector('.modal__wrapper')
+      expect(
+        modal.querySelector(
+          '[data-test="mcp-tool-picker-tool-admin_list_users"]'
+        )
+      ).not.toBeNull()
+      expect(
+        modal.querySelector('[data-test="mcp-tool-picker-tool-list_tables"]')
+      ).toBeNull()
+    })
+  })
 })
