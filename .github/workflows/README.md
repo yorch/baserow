@@ -5,7 +5,8 @@ the built-in `GITHUB_TOKEN` (no Docker Hub, no extra secrets). Images are pushed
 the GitHub Container Registry (GHCR) as `ghcr.io/<owner>/<repo>/<image>` (lowercase),
 for example `ghcr.io/yorch/baserow/backend`.
 
-Published images: `backend`, `web-frontend`, `baserow` (all-in-one) and `cloudron`.
+Published images: `backend`, `web-frontend`, `baserow` (all-in-one), `cloudron` and
+`embeddings` (see `publish-embeddings-image.yml`, versioned separately).
 Intermediate CI images (`backend_dev`, `web-frontend_dev`) are pushed under the same
 path.
 
@@ -25,6 +26,12 @@ Runs on pushes to `develop` and `master`, on pull requests and on manual dispatc
 
 Optional (non blocking) checks can be configured with the `OPTIONAL_CHECKS` repository
 variable (comma separated job names).
+
+## `publish-embeddings-image.yml` - Publish Embeddings Image
+
+Builds `embeddings/Dockerfile` and pushes `embeddings:<version>` and `embeddings:latest` to
+GHCR on pushes to `develop`/`master` that touch `embeddings/`, or manually. The version in
+the workflow must match `baserow-embeddings.image.tag` in the Helm chart values.
 
 ## `publish-release-images.yml` - Publish Release Images
 

@@ -234,3 +234,85 @@ def test_search_row_comments_too_many_tables(data_fixture, monkeypatch):
     with pytest.raises(ToolInputError) as error:
         tools.search_row_comments(context(author, workspace), table.database_id)
     assert "table_ids" in error.value.hint
+
+
+@pytest.mark.django_db
+def test_update_and_delete_row_comment_tools_are_registered():
+    update_tool = mcp_tool_registry.get("update_row_comment")
+    assert update_tool.read_only is False and update_tool.destructive is True
+    assert update_tool.group == "database_edit"
+    delete_tool = mcp_tool_registry.get("delete_row_comment")
+    assert delete_tool.read_only is False and delete_tool.destructive is True
+    assert delete_tool.group == "database_delete"
+    for name in ("update_row_comment", "delete_row_comment"):
+        assert mcp_tool_registry.get(name).input_schema
+        assert mcp_tool_registry.get(name).title
+
+
+@pytest.mark.django_db
+def test_update_row_comment(data_fixture):
+    author, member, _, workspace, table, row = setup(data_fixture)
+    comment = RowCommentHandler.create_comment(
+        author, table.id, row.id, doc("before", [member.id])
+    )
+
+    result = tools.update_row_comment(
+        context(author, workspace), table.id, comment.id, "after\nsecond line"
+    )
+    assert result["id"] == comment.id and result["row_id"] == row.id
+    assert result["text"] == "after\nsecond line"
+    comment.refresh_from_db()
+    assert comment.updated_on > comment.created_on
+
+    listed = tools.list_row_comments(context(author, workspace), table.id, row.id)
+    assert listed["comments"][0]["text"] == "after\nsecond line"
+    assert listed["comments"][0]["edited"] is True
+
+
+@pytest.mark.django_db
+def test_update_row_comment_only_by_its_author(data_fixture):
+    from baserow.contrib.row_comments.exceptions import (
+        UserNotRowCommentAuthorException,
+    )
+
+    author, member, _, workspace, table, row = setup(data_fixture)
+    comment = RowCommentHandler.create_comment(author, table.id, row.id, doc("mine"))
+
+    with pytest.raises(UserNotRowCommentAuthorException):
+        tools.update_row_comment(context(member, workspace), table.id, comment.id, "x")
+    with pytest.raises(UserNotRowCommentAuthorException):
+        tools.delete_row_comment(context(member, workspace), table.id, comment.id)
+    assert RowComment.objects.filter(id=comment.id).exists()
+
+
+@pytest.mark.django_db
+def test_delete_row_comment_goes_to_the_trash(data_fixture):
+    author, _, _, workspace, table, row = setup(data_fixture)
+    comment = RowCommentHandler.create_comment(author, table.id, row.id, doc("bye"))
+
+    result = tools.delete_row_comment(context(author, workspace), table.id, comment.id)
+    assert result == {"deleted": True, "id": comment.id, "row_id": row.id}
+    assert RowComment.objects.filter(id=comment.id).count() == 0
+    assert RowComment.objects_and_trash.get(id=comment.id).trashed is True
+    assert (
+        tools.list_row_comments(context(author, workspace), table.id, row.id)["count"]
+        == 0
+    )
+
+
+@pytest.mark.django_db
+def test_update_and_delete_row_comment_in_another_workspace(data_fixture):
+    author, _, _, workspace, table, row = setup(data_fixture)
+    comment = RowCommentHandler.create_comment(author, table.id, row.id, doc("a"))
+    outsider = data_fixture.create_user()
+    other_workspace = data_fixture.create_workspace(user=outsider)
+
+    with pytest.raises(Exception):
+        tools.update_row_comment(
+            context(outsider, other_workspace), table.id, comment.id, "x"
+        )
+    with pytest.raises(Exception):
+        tools.delete_row_comment(
+            context(outsider, other_workspace), table.id, comment.id
+        )
+    assert RowComment.objects.filter(id=comment.id).exists()

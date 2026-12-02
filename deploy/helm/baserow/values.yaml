@@ -685,6 +685,8 @@ baserow-celery-flower:
 baserow-embeddings:
   enabled: false
   image:
+    # Published to GHCR by .github/workflows/publish-embeddings-image.yml; joined with
+    # global.baserow.imageRegistry.
     repository: embeddings
     tag: "1.1.1"
   workingDir: ""

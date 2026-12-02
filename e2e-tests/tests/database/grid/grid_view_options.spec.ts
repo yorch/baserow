@@ -24,12 +24,6 @@ import {
   createViewDecoration,
   patchView,
 } from "../../../fixtures/database/view";
-import {
-  createLicense,
-  deleteLicense,
-  ENTERPRISE_LICENSE,
-  License,
-} from "../../../fixtures/licence";
 import { baserowConfig } from "../../../playwright.config";
 
 type Setup = GridSetupResult;
@@ -676,7 +670,6 @@ test.describe("9.1 Row coloring", () => {
   test.describe.configure({ mode: "serial" });
   let g: Setup;
   let gGrouped: Setup;
-  let license: License;
 
   const statusField: FieldSpec = {
     name: "Status",
@@ -694,7 +687,6 @@ test.describe("9.1 Row coloring", () => {
     });
 
   test.beforeAll(async () => {
-    license = await createLicense(ENTERPRISE_LICENSE);
     g = await setupGrid({
       dbName: "RowColoringDb",
       fields: [statusField, { name: "Notes", type: "text" }],
@@ -717,9 +709,6 @@ test.describe("9.1 Row coloring", () => {
   });
 
   test.afterAll(async () => {
-    if (license) {
-      await deleteLicense(license);
-    }
   });
 
   test("9.1.1 background row coloring uses the selected single-select option color on both grid sections", async ({

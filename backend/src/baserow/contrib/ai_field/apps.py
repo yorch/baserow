@@ -15,12 +15,14 @@ class AIFieldConfig(AppConfig):
             ai_provider_model_feature_type_registry,
         )
         from baserow.core.jobs.registries import job_type_registry
+        from baserow.core.mcp.registries import mcp_tool_registry
         from baserow.core.registries import plugin_registry
 
         from .actions import GenerateFormulaWithAIActionType
         from .ai_provider_feature_types import AIFieldsAIProviderModelFeatureType
         from .field_types import AIFieldConverter, AIFieldType
         from .job_types import GenerateAIValuesJobType
+        from .mcp import MCP_TOOL_TYPES
         from .plugins import AIFieldPlugin
         from .registries import (
             ChoiceAIFieldOutputType,
@@ -40,6 +42,9 @@ class AIFieldConfig(AppConfig):
             AIFieldsAIProviderModelFeatureType()
         )
         plugin_registry.register(AIFieldPlugin())
+
+        for mcp_tool_type in MCP_TOOL_TYPES:
+            mcp_tool_registry.register(mcp_tool_type())
 
         from . import (
             receivers,  # noqa: F401

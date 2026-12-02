@@ -21,8 +21,10 @@ class RowCommentsConfig(AppConfig):
         )
         from .mcp import (
             CreateRowCommentsMcpTool,
+            DeleteRowCommentMcpTool,
             ListRowCommentsMcpTool,
             SearchRowCommentsMcpTool,
+            UpdateRowCommentMcpTool,
         )
         from .notification_types import (
             RowCommentMentionNotificationType,
@@ -68,3 +70,5 @@ class RowCommentsConfig(AppConfig):
         mcp_tool_registry.register(ListRowCommentsMcpTool())
         mcp_tool_registry.register(SearchRowCommentsMcpTool())
         mcp_tool_registry.register(CreateRowCommentsMcpTool())
+        mcp_tool_registry.register(UpdateRowCommentMcpTool())
+        mcp_tool_registry.register(DeleteRowCommentMcpTool())

@@ -99,7 +99,6 @@ dependencies = [
     "pydantic-ai-slim[anthropic,bedrock,google,groq,mistral,openai,web-fetch]==2.55.0",
     "opentelemetry-sdk>=1.20.0",
     "netifaces==0.11.0",
-    "requests-futures>=1.1.0",
     "httpx>=0.28.1,<1",
     "xlrd==2.0.2",
     "django-oauth-toolkit==3.4.1",
