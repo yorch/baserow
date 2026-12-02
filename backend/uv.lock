@@ -12,13 +12,6 @@ supported-markers = [
     "sys_platform == 'darwin'",
 ]
 
-[manifest]
-members = [
-    "baserow",
-    "baserow-enterprise",
-    "baserow-premium",
-]
-
 [[package]]
 name = "amqp"
 version = "5.4.2"
@@ -503,16 +496,6 @@ dev = [
     { name = "syrupy", specifier = "==5.1.0" },
     { name = "watchdog", specifier = "==6.0.0" },
 ]
-
-[[package]]
-name = "baserow-enterprise"
-version = "3.0.0"
-source = { editable = "../enterprise/backend" }
-
-[[package]]
-name = "baserow-premium"
-version = "3.0.0"
-source = { editable = "../premium/backend" }
 
 [[package]]
 name = "beautifulsoup4"

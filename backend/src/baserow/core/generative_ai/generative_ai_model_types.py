@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     from pydantic_ai import WebSearchTool
     from pydantic_ai.models import Model
 
-    from baserow_premium.fields.ai_file import AIFile
+    from baserow.core.generative_ai.ai_file import AIFile
 
 
 _IMAGE_EXTENSIONS = {".gif", ".jpg", ".jpeg", ".png", ".webp"}

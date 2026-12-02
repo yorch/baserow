@@ -373,9 +373,8 @@ class BuilderWorkflowActionService:
                 f"WorkflowAction {workflow_action.id} is not meant to be dispatched."
             )
 
-        # A published builder has no workspace of its own; the licence that
-        # decides whether the action type may run is the one of the workspace
-        # it was published from.
+        # A published builder has no workspace of its own; whether the action
+        # type may run is decided by the workspace it was published from.
         workflow_action.get_type().raise_if_deactivated(
             workflow_action.page.builder.get_workspace()
         )

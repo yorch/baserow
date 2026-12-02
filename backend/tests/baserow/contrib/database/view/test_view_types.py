@@ -24,7 +24,6 @@ from baserow.contrib.database.views.registries import (
 from baserow.contrib.database.views.view_ownership_types import (
     CollaborativeViewOwnershipType,
 )
-from baserow.core.models import WorkspaceUser
 from baserow.core.registries import ImportExportConfig, application_type_registry
 from baserow.core.storage import ExportZipFile
 from baserow.core.user_files.handler import UserFileHandler
@@ -939,82 +938,6 @@ def test_import_export_form_view_with_allowed_select_options(data_fixture, api_c
         select_options[0].id,
         select_options[1].id,
     ]
-
-
-@pytest.mark.django_db
-def test_import_export_view_ownership_type(data_fixture):
-    workspace = data_fixture.create_workspace()
-    user = data_fixture.create_user(workspace=workspace)
-    user2 = data_fixture.create_user(workspace=workspace)
-    database = data_fixture.create_database_application(workspace=workspace)
-    table = data_fixture.create_database_table(user=user, database=database)
-    grid_view = data_fixture.create_grid_view(
-        table=table,
-        name="Test",
-        order=1,
-        filter_type="AND",
-        filters_disabled=False,
-        row_identifier_type="count",
-    )
-    grid_view.ownership_type = "personal"
-    grid_view.owned_by = user2
-    grid_view.save()
-    grid_view_type = view_type_registry.get("grid")
-
-    serialized = grid_view_type.export_serialized(
-        grid_view, ImportExportConfig(include_permission_data=False), None, None
-    )
-    imported_grid_view = grid_view_type.import_serialized(
-        grid_view.table,
-        serialized,
-        ImportExportConfig(include_permission_data=False),
-        {},
-        {},
-        None,
-        None,
-    )
-
-    assert grid_view.id != imported_grid_view.id
-    assert grid_view.ownership_type == imported_grid_view.ownership_type
-    assert grid_view.owned_by == imported_grid_view.owned_by
-
-    # view should not be imported if the user is gone
-
-    WorkspaceUser.objects.filter(user=user2).delete()
-
-    imported_grid_view = grid_view_type.import_serialized(
-        grid_view.table,
-        serialized,
-        ImportExportConfig(include_permission_data=False),
-        {},
-        {},
-        None,
-        None,
-    )
-
-    assert imported_grid_view is None
-
-    # created by is not set
-    grid_view.owned_by = None
-    grid_view.ownership_type = "collaborative"
-    grid_view.save()
-
-    serialized = grid_view_type.export_serialized(
-        grid_view, ImportExportConfig(include_permission_data=False), None, None
-    )
-    imported_grid_view = grid_view_type.import_serialized(
-        grid_view.table,
-        serialized,
-        ImportExportConfig(include_permission_data=False),
-        {},
-        {},
-        None,
-        None,
-    )
-
-    assert grid_view.id != imported_grid_view.id
-    assert imported_grid_view.ownership_type == "collaborative"
-    assert imported_grid_view.owned_by is None
 
 
 @pytest.mark.django_db

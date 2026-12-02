@@ -9,8 +9,6 @@ from baserow.contrib.builder.workflow_actions.registries import (
 from baserow.contrib.dashboard.data_sources.service import DashboardDataSourceService
 from baserow.core.integrations.service import IntegrationService
 from baserow.core.services.registries import service_type_registry
-from baserow.core.user_sources.registries import user_source_type_registry
-from baserow.core.user_sources.service import UserSourceService
 
 
 @pytest.mark.django_db
@@ -62,7 +60,6 @@ def test_default_integration_requires_an_unambiguous_choice(
         "agent_action",
         "agent_trigger",
         "dashboard",
-        "user_source",
     ],
 )
 @pytest.mark.parametrize("shared_only", [False, True])
@@ -127,9 +124,6 @@ def test_consumers_preselect_through_the_common_rule(data_fixture, kind, shared_
             )
             .service
         )
-    else:
-        source_type = next(iter(user_source_type_registry.get_all()))
-        service = UserSourceService().create_user_source(user, source_type, application)
 
     expected = own or workspace_integration
     if kind == "agent_trigger" or (kind == "dashboard" and shared_only):

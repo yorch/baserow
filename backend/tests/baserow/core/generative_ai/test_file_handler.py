@@ -1,5 +1,5 @@
+from baserow.core.generative_ai.ai_file import AIFile
 from baserow.core.generative_ai.registries import EmbedKindLimit, FileHandler
-from baserow_premium.fields.ai_file import AIFile
 
 
 def _make_ai_file(name: str, size: int, mime_type: str) -> AIFile:

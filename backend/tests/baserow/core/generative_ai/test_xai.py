@@ -5,10 +5,10 @@ from unittest.mock import patch
 import httpx2
 import pytest
 
+from baserow.core.generative_ai.ai_file import AIFile
 from baserow.core.generative_ai.generative_ai_model_types import (
     XaiGenerativeAIModelType,
 )
-from baserow_premium.fields.ai_file import AIFile
 
 PNG_BYTES = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
 

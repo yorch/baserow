@@ -4,7 +4,6 @@ import pytest
 from rest_framework.status import (
     HTTP_200_OK,
     HTTP_400_BAD_REQUEST,
-    HTTP_401_UNAUTHORIZED,
     HTTP_404_NOT_FOUND,
 )
 
@@ -143,40 +142,6 @@ def test_copy_view_configuration_errors(api_client, data_fixture):
     )
     assert response.status_code == HTTP_400_BAD_REQUEST
     assert response.json()["error"] == "ERROR_USER_NOT_IN_GROUP"
-
-
-@pytest.mark.django_db
-def test_cannot_copy_configuration_from_another_users_personal_view(
-    api_client, data_fixture
-):
-    user, token = data_fixture.create_user_and_token()
-    other_user = data_fixture.create_user()
-    table = data_fixture.create_database_table(user=user)
-    data_fixture.create_user_workspace(
-        workspace=table.database.workspace, user=other_user
-    )
-    field = data_fixture.create_text_field(table=table)
-    personal_view = data_fixture.create_grid_view(
-        table=table, ownership_type="personal", owned_by=other_user
-    )
-    data_fixture.create_view_filter(
-        view=personal_view, field=field, type="equal", value="secret"
-    )
-    dest_view = data_fixture.create_grid_view(table=table)
-
-    response = api_client.post(
-        reverse(
-            "api:database:views:copy_configuration",
-            kwargs={"view_id": dest_view.id},
-        ),
-        {"source_view_id": personal_view.id, "categories": ["filters"]},
-        format="json",
-        HTTP_AUTHORIZATION=f"JWT {token}",
-    )
-
-    assert response.status_code == HTTP_401_UNAUTHORIZED
-    assert response.json()["error"] == "PERMISSION_DENIED"
-    assert dest_view.viewfilter_set.count() == 0
 
 
 @pytest.mark.django_db

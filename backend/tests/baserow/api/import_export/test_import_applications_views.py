@@ -83,54 +83,6 @@ def test_import_applications_with_non_existing_file(
 
 @pytest.mark.import_export_workspace
 @pytest.mark.django_db(transaction=True)
-def test_import_applications(data_fixture, api_client, tmpdir, use_tmp_media_root):
-    user, token = data_fixture.create_user_and_token()
-    workspace = data_fixture.create_workspace(user=user)
-
-    sources_path = os.path.join(
-        settings.BASE_DIR, "../../../tests/baserow/api/import_export/sources"
-    )
-
-    data_fixture.create_import_export_trusted_source()
-
-    resource = data_fixture.create_import_export_resource(
-        created_by=user, original_name="interesting_database.zip", is_valid=True
-    )
-
-    with open(f"{sources_path}/interesting_database_export.zip", "rb") as export_file:
-        content = export_file.read()
-        data_fixture.create_import_export_resource_file(
-            resource=resource, content=content
-        )
-
-    response = api_client.post(
-        reverse(
-            "api:workspaces:import_workspace_async",
-            kwargs={"workspace_id": workspace.id},
-        ),
-        data={"resource_id": resource.id},
-        format="json",
-        HTTP_AUTHORIZATION=f"JWT {token}",
-    )
-    assert response.status_code == HTTP_202_ACCEPTED
-    job_id = response.json()["id"]
-
-    token = data_fixture.generate_token(user)
-    response = api_client.get(
-        reverse("api:jobs:item", kwargs={"job_id": job_id}),
-        format="json",
-        HTTP_AUTHORIZATION=f"JWT {token}",
-    )
-
-    response_json = response.json()
-    assert response.status_code == HTTP_200_OK
-    assert response_json["state"] == "finished"
-    assert response_json["progress_percentage"] == 100
-    assert len(response_json["installed_applications"]) > 0
-
-
-@pytest.mark.import_export_workspace
-@pytest.mark.django_db(transaction=True)
 def test_import_specific_application_ids(
     data_fixture, api_client, tmpdir, use_tmp_media_root
 ):

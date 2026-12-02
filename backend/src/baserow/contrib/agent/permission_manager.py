@@ -44,8 +44,7 @@ class AllowIfTemplatePermissionManagerType(CoreAllowIfTemplatePermissionManagerT
 
 class AgentParticipationPermissionManagerType(PermissionManagerType):
     """
-    Nobody continues a conversation a trigger started. The enterprise version
-    replaces this one to apply each agent's participation rules. It runs before
+    Nobody continues a conversation a trigger started. It runs before
     `basic`, which would otherwise allow it to every workspace member.
     """
 

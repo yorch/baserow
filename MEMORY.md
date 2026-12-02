@@ -38,3 +38,17 @@ Historical context and design decisions for this fork. Keep this updated.
 ## Progress log
 
 (see git history; one commit per logical group)
+
+### Backend detach (2026-12-02)
+
+- Core backend no longer references `baserow_premium`/`baserow_enterprise`; no licensing code remains.
+  `BASEROW_BUILT_IN_PLUGINS` defaults to `[]`; `PERMISSION_MANAGERS` keeps the names of the managers future
+  apps register (`view_ownership`, `write_field_values`, `role`) and `permission_manager_type_registry.get_enabled_names()`
+  skips names without a registered manager.
+- `AIFile` now lives in `baserow.core.generative_ai.ai_file`. View import skips unregistered view types
+  (templates still contain kanban/calendar/timeline views). Row metadata example serializer tolerates an empty registry.
+- Service permission checks of published (workspace-less) apps fall back to the target table's workspace.
+- Tests: `tests/conftest.py` registers stub `kuma`/`ai_fields` AI provider features when the real ones are absent.
+  Tests needing a user source type, personal views, AI field, charts or kuma-only handler behaviour were deleted;
+  restore them from the parent of the detach commit (they are core tests) when the matching feature is re-implemented.
+- `makemigrations --check` reports `FormView.mode` choices drift (survey mode not registered) until survey mode returns.

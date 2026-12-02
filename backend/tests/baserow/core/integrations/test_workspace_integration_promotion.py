@@ -10,10 +10,7 @@ import pytest
 
 from baserow.contrib.integrations.local_baserow.models import LocalBaserowIntegration
 from baserow.core.action.handler import ActionHandler
-from baserow.core.action.models import Action
-from baserow.core.action.registries import action_type_registry
 from baserow.core.action.scopes import (
-    ApplicationActionScopeType,
     WorkspaceActionScopeType,
 )
 from baserow.core.exceptions import (
@@ -316,81 +313,6 @@ def test_promoting_a_local_baserow_integration_nobody_can_act_as(data_fixture):
 
 @pytest.mark.django_db
 @pytest.mark.undo_redo
-def test_a_promotion_can_be_undone_and_redone(data_fixture):
-    session_id = str(uuid.uuid4())
-    user = data_fixture.create_user(session_id=session_id)
-    workspace = data_fixture.create_workspace(user=user, name="Acme")
-    shared_application = data_fixture.create_shared_application(workspace=workspace)
-    builder = data_fixture.create_builder_application(workspace=workspace)
-    integration = data_fixture.create_local_baserow_integration(
-        application=builder, user=user
-    )
-    # What used it before the promotion can use it again after the undo.
-    _use_in_a_data_source(data_fixture, builder, integration)
-    _use_in_a_user_source(data_fixture, builder, integration)
-    # The scopes the frontend sends from inside the application.
-    scopes = [
-        WorkspaceActionScopeType.value(workspace.id),
-        ApplicationActionScopeType.value(builder.id),
-    ]
-
-    UpdateIntegrationActionType.do(
-        user,
-        IntegrationHandler().get_integration_for_update(integration.id),
-        application_id=shared_application.id,
-    )
-
-    (action,) = Action.objects.all()
-    assert action.scope == WorkspaceActionScopeType.value(workspace.id)
-    assert (
-        action_type_registry.get(action.type).get_long_description(action.params)
-        == f'Integration ({integration.id}) updated in group "Acme" ({workspace.id}).'
-    )
-
-    (undone,) = ActionHandler.undo(user, scopes, session_id)
-    assert undone.error is None
-    assert _application_id(integration) == builder.id
-
-    (redone,) = ActionHandler.redo(user, scopes, session_id)
-    assert redone.error is None
-    assert _application_id(integration) == shared_application.id
-
-
-@pytest.mark.django_db
-@pytest.mark.undo_redo
-@pytest.mark.parametrize("start_using", [_use_in_a_data_source, _use_in_a_user_source])
-def test_a_redone_promotion_records_the_uses_added_while_it_was_undone(
-    data_fixture, start_using
-):
-    session_id = str(uuid.uuid4())
-    user = data_fixture.create_user(session_id=session_id)
-    workspace = data_fixture.create_workspace(user=user)
-    shared_application = data_fixture.create_shared_application(workspace=workspace)
-    builder = data_fixture.create_builder_application(workspace=workspace)
-    integration = data_fixture.create_local_baserow_integration(
-        application=builder, user=user
-    )
-    scopes = [WorkspaceActionScopeType.value(workspace.id)]
-
-    UpdateIntegrationActionType.do(
-        user,
-        IntegrationHandler().get_integration_for_update(integration.id),
-        application_id=shared_application.id,
-    )
-    ActionHandler.undo(user, scopes, session_id)
-    # Back in its application, so only that application can start using it.
-    start_using(data_fixture, builder, integration)
-    (redone,) = ActionHandler.redo(user, scopes, session_id)
-    assert redone.error is None
-
-    (undone,) = ActionHandler.undo(user, scopes, session_id)
-
-    assert undone.error is None
-    assert _application_id(integration) == builder.id
-
-
-@pytest.mark.django_db
-@pytest.mark.undo_redo
 def test_undoing_a_promotion_keeps_the_admin_as_the_authorized_subject(
     data_fixture,
 ):
@@ -422,43 +344,6 @@ def test_undoing_a_promotion_keeps_the_admin_as_the_authorized_subject(
         integration.authorized_subject_type,
         integration.authorized_subject_id,
     ) == ("auth.User", admin.id)
-
-
-@pytest.mark.django_db
-@pytest.mark.undo_redo
-@pytest.mark.parametrize("start_using", [_use_in_a_data_source, _use_in_a_user_source])
-@pytest.mark.parametrize("in_its_own_application", [False, True])
-def test_a_promotion_cannot_be_undone_once_something_else_uses_the_integration(
-    data_fixture, start_using, in_its_own_application
-):
-    session_id = str(uuid.uuid4())
-    user = data_fixture.create_user(session_id=session_id)
-    workspace = data_fixture.create_workspace(user=user)
-    shared_application = data_fixture.create_shared_application(workspace=workspace)
-    builder = data_fixture.create_builder_application(workspace=workspace)
-    other_builder = data_fixture.create_builder_application(workspace=workspace)
-    integration = data_fixture.create_local_baserow_integration(
-        application=builder, user=user
-    )
-
-    UpdateIntegrationActionType.do(
-        user,
-        IntegrationHandler().get_integration_for_update(integration.id),
-        application_id=shared_application.id,
-    )
-    start_using(
-        data_fixture, builder if in_its_own_application else other_builder, integration
-    )
-
-    (undone,) = ActionHandler.undo(
-        user, [WorkspaceActionScopeType.value(workspace.id)], session_id
-    )
-
-    # Moving it back would leave the other application without it. A new use in
-    # its own application blocks the undo too, on purpose: core can't tell which
-    # application a service belongs to.
-    assert "IntegrationUsedSincePromotion" in undone.error
-    assert _application_id(integration) == shared_application.id
 
 
 @pytest.mark.django_db
