@@ -326,6 +326,7 @@ class DataSyncHandler:
                     "re-supplied."
                 )
 
+        kwargs = data_sync_type.prepare_values(user, dict(kwargs))
         data_sync = set_allowed_attrs(kwargs, allowed_fields, data_sync)
         data_sync.save()
 
