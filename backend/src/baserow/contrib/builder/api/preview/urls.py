@@ -1,4 +1,5 @@
 from django.urls import re_path
+from django.utils.module_loading import import_string
 
 from baserow.api.user_sources.authentication import UserSourceJSONWebTokenAuthentication
 from baserow.api.user_sources.views import (
@@ -14,6 +15,7 @@ from baserow.contrib.builder.api.domains.public_views import (
     PublicDispatchDataSourceView,
     PublicElementsView,
 )
+from baserow.contrib.builder.api.preview.extra_urls import EXTRA_PREVIEW_URLPATTERNS
 from baserow.contrib.builder.api.preview.views import (
     BuilderPreviewExchangeView,
     BuilderPreviewGrantView,
@@ -27,6 +29,7 @@ from baserow.contrib.builder.preview.authentication import (
 )
 
 app_name = "baserow.contrib.builder.api.preview"
+
 
 PREVIEW_AUTHENTICATION_CLASSES = (
     BuilderPreviewAuthentication,
@@ -134,4 +137,10 @@ urlpatterns = [
         ),
         name="user_source_token_refresh",
     ),
+]
+
+urlpatterns += [
+    pattern
+    for dotted_path in EXTRA_PREVIEW_URLPATTERNS
+    for pattern in import_string(dotted_path)
 ]
