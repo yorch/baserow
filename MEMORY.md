@@ -127,3 +127,22 @@ Historical context and design decisions for this fork. Keep this updated.
   `inject('getRowPosition')`.
 - Kanban/calendar views are Options API (they reuse the `viewDecoration` and `viewHelpers` mixins); every other new
   component uses `<script setup>`. The timeline bars are positioned in UTC (forced timezones are not applied yet).
+### MCP admin scope and workspace management tools (2026-12-02)
+
+- `MCPEndpoint.workspace` is nullable (migration `core/0147`). A NULL workspace is a staff-scoped "admin" endpoint
+  (`scope` property, `SCOPE_WORKSPACE`/`SCOPE_ADMIN` in `core/mcp/constants.py`). Only `is_staff` users can create or
+  grant one; a partial unique constraint keeps one OAuth grant per user and client. `MCPEndpointManager` keeps NULL
+  workspace endpoints visible, and a `pre_delete` receiver on `Workspace` deletes its endpoints first.
+- The tool registry never mixes scopes: `get_enabled_tools(scope)` and `get_allowed_tool(s)` filter by it, and the
+  consent API only offers admin tools to staff. Admin tools live in the `admin_*` groups and are `open_world`.
+- `is_staff`, `is_active` and `to_be_deleted` are re-checked on every call at two layers: `is_endpoint_usable`
+  (auth, also for OAuth tokens) and `admin_tool_execution` (reloads the user from the DB on each tool call).
+- Skipped on purpose: impersonation (the REST view returns long-lived JWTs, not a short-lived token), auth provider
+  management and admin notifications (not in core), application import (needs an uploaded file), and integration
+  credentials (`create_integration` only takes a name and a type).
+- Secrets are never returned: AI provider keys (credential-like settings are masked), webhook header values (names
+  only) and API token keys (a `key_hint` only).
+- Workspace management tools act on the endpoint's workspace and mirror the REST RBAC through the handlers. Tool
+  names that could collide with data-plane tools are prefixed (`delete_workspace_application`, ...).
+- Frontend: a staff-only "Admin MCP" checkbox in the endpoint form (`scope: "admin"` and no workspace), an admin
+  option on the consent page (`admin_available`, `admin_grant`) and scope-filtered tool pickers (`mcpTools.js`).

@@ -685,4 +685,154 @@ describe('MCP authorize page', () => {
       { query: '' },
     ])
   })
+
+  describe('instance administration', () => {
+    const adminTools = [
+      {
+        name: 'admin_list_users',
+        title: 'List users',
+        read_only: true,
+        destructive: false,
+        group: 'admin_read',
+        scope: 'admin',
+      },
+      {
+        name: 'admin_delete_user',
+        title: 'Delete user',
+        read_only: false,
+        destructive: true,
+        group: 'admin_delete',
+        scope: 'admin',
+      },
+    ]
+    const adminGroups = [
+      {
+        type: 'admin_read',
+        title: 'Read the instance',
+        area: 'admin',
+        read_only_preset: true,
+        scope: 'admin',
+      },
+      {
+        type: 'admin_delete',
+        title: 'Delete users',
+        area: 'admin',
+        read_only_preset: false,
+        scope: 'admin',
+      },
+    ]
+    const staffConsent = {
+      ...consent,
+      tools: [
+        ...consent.tools.map((tool) => ({ ...tool, scope: 'workspace' })),
+        ...adminTools,
+      ],
+      groups: [
+        ...consent.groups.map((group) => ({ ...group, scope: 'workspace' })),
+        ...adminGroups,
+      ],
+      admin_available: true,
+      admin_grant: null,
+    }
+
+    async function mountStaff(data) {
+      testApp.mock
+        .onGet('/mcp/oauth/consent/', { params: { query } })
+        .reply(200, data)
+      const assign = stubLocation()
+      const wrapper = await testApp.mount(MCPAuthorize, { route })
+      await flushPromises()
+      return { wrapper, assign }
+    }
+
+    const adminToggle = (wrapper) =>
+      wrapper.find('[data-test="mcp-authorize-admin"] input')
+
+    test('the admin option is only offered to staff', async () => {
+      const { wrapper } = await mountStaff({
+        ...staffConsent,
+        admin_available: false,
+        tools: staffConsent.tools.filter((t) => t.scope !== 'admin'),
+      })
+      expect(adminToggle(wrapper).exists()).toBe(false)
+      expect(toolCheckbox(wrapper, 'admin_list_users').exists()).toBe(false)
+    })
+
+    test('workspace tools never show admin tools', async () => {
+      const { wrapper } = await mountStaff(staffConsent)
+      expect(adminToggle(wrapper).exists()).toBe(true)
+      expect(adminToggle(wrapper).element.checked).toBe(false)
+      expect(toolCheckbox(wrapper, 'list_tables').exists()).toBe(true)
+      expect(toolCheckbox(wrapper, 'admin_list_users').exists()).toBe(false)
+    })
+
+    test('choosing admin swaps the tools and ticks only the read ones', async () => {
+      const { wrapper } = await mountStaff(staffConsent)
+      await adminToggle(wrapper).setValue(true)
+
+      expect(toolCheckbox(wrapper, 'list_tables').exists()).toBe(false)
+      expect(toolCheckbox(wrapper, 'admin_list_users').element.checked).toBe(
+        true
+      )
+      expect(toolCheckbox(wrapper, 'admin_delete_user').element.checked).toBe(
+        false
+      )
+    })
+
+    test('allow posts the admin scope without a workspace', async () => {
+      testApp.mock
+        .onPost('/mcp/oauth/consent/', {
+          query,
+          allow: true,
+          scope: 'admin',
+          tools: ['admin_list_users'],
+        })
+        .reply(200, { redirect_url: 'https://claude.ai/cb?code=x' })
+      const { wrapper, assign } = await mountStaff(staffConsent)
+      await adminToggle(wrapper).setValue(true)
+      await wrapper.find('[data-test="mcp-authorize-allow"]').trigger('click')
+      await flushPromises()
+      expect(assign).toHaveBeenCalledWith('https://claude.ai/cb?code=x')
+    })
+
+    test('an earlier admin grant is preselected', async () => {
+      const { wrapper } = await mountStaff({
+        ...staffConsent,
+        admin_grant: ['admin_delete_user'],
+      })
+      await adminToggle(wrapper).setValue(true)
+
+      expect(toolCheckbox(wrapper, 'admin_list_users').element.checked).toBe(
+        false
+      )
+      expect(toolCheckbox(wrapper, 'admin_delete_user').element.checked).toBe(
+        true
+      )
+    })
+
+    test('an old admin endpoint URL connects as admin and posts the scope', async () => {
+      testApp.mock
+        .onPost('/mcp/oauth/consent/', {
+          query,
+          allow: true,
+          scope: 'admin',
+          tools: ['admin_list_users'],
+        })
+        .reply(200, { redirect_url: 'https://claude.ai/cb?code=y' })
+      const { wrapper, assign } = await mountStaff({
+        ...staffConsent,
+        workspaces: [],
+        tools: [adminTools[0]],
+        groups: adminGroups,
+        legacy_endpoint: { name: 'Admin', workspace_id: null, scope: 'admin' },
+      })
+      expect(adminToggle(wrapper).exists()).toBe(false)
+      expect(
+        wrapper.find('[data-test="mcp-authorize-no-workspaces"]').exists()
+      ).toBe(false)
+      await wrapper.find('[data-test="mcp-authorize-allow"]').trigger('click')
+      await flushPromises()
+      expect(assign).toHaveBeenCalledWith('https://claude.ai/cb?code=y')
+    })
+  })
 })

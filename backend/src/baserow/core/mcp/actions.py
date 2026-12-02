@@ -6,6 +6,7 @@ from django.utils.translation import gettext_lazy as _
 from baserow.core.action.registries import ActionType, ActionTypeDescription
 from baserow.core.action.scopes import (
     WORKSPACE_ACTION_CONTEXT,
+    RootActionScopeType,
     WorkspaceActionScopeType,
 )
 from baserow.core.models import Workspace
@@ -13,6 +14,21 @@ from baserow.core.models import Workspace
 from .handler import MCPEndpointHandler
 from .models import MCPEndpoint
 from .registries import mcp_tool_registry
+
+
+def _workspace_id(workspace: Workspace | None) -> int | None:
+    return workspace.id if workspace else None
+
+
+def _workspace_name(workspace: Workspace | None) -> str:
+    return workspace.name if workspace else ""
+
+
+def _scope(workspace_id: int | None):
+    # Staff-scoped endpoints have no workspace, so their actions are in the root scope.
+    if workspace_id is None:
+        return RootActionScopeType.value()
+    return WorkspaceActionScopeType.value(workspace_id)
 
 
 class CreateMCPEndpointActionType(ActionType):
@@ -30,25 +46,38 @@ class CreateMCPEndpointActionType(ActionType):
         endpoint_id: int
         endpoint_name: str
         endpoint_key: str
-        workspace_id: int
+        workspace_id: int | None
         workspace_name: str
 
     @classmethod
-    def do(cls, user: AbstractUser, workspace: Workspace, name: str):
-        endpoint = MCPEndpointHandler().create_endpoint(user, workspace, name)
+    def do(cls, user: AbstractUser, workspace: Workspace | None, name: str):
+        """
+        :param workspace: The workspace of the endpoint, None creates a
+            staff-scoped endpoint.
+        """
+
+        handler = MCPEndpointHandler()
+        if workspace is None:
+            endpoint = handler.create_admin_endpoint(user, name)
+        else:
+            endpoint = handler.create_endpoint(user, workspace, name)
         cls.register_action(
             user,
             cls.Params(
-                endpoint.id, endpoint.name, endpoint.key, workspace.id, workspace.name
+                endpoint.id,
+                endpoint.name,
+                endpoint.key,
+                _workspace_id(workspace),
+                _workspace_name(workspace),
             ),
-            cls.scope(workspace.id),
+            cls.scope(_workspace_id(workspace)),
             workspace,
         )
         return endpoint
 
     @classmethod
-    def scope(cls, workspace_id: int):
-        return WorkspaceActionScopeType.value(workspace_id)
+    def scope(cls, workspace_id: int | None):
+        return _scope(workspace_id)
 
 
 class UpdateMCPEndpointActionType(ActionType):
@@ -65,7 +94,7 @@ class UpdateMCPEndpointActionType(ActionType):
     class Params:
         endpoint_id: int
         endpoint_name: str
-        workspace_id: int
+        workspace_id: int | None
         workspace_name: str
         original_endpoint_name: str
 
@@ -81,18 +110,18 @@ class UpdateMCPEndpointActionType(ActionType):
             cls.Params(
                 endpoint.id,
                 endpoint.name,
-                workspace.id,
-                workspace.name,
+                _workspace_id(workspace),
+                _workspace_name(workspace),
                 original_endpoint_name,
             ),
-            cls.scope(workspace.id),
+            cls.scope(_workspace_id(workspace)),
             workspace,
         )
         return endpoint
 
     @classmethod
-    def scope(cls, workspace_id: int):
-        return WorkspaceActionScopeType.value(workspace_id)
+    def scope(cls, workspace_id: int | None):
+        return _scope(workspace_id)
 
 
 class UpdateMCPEndpointToolsActionType(ActionType):
@@ -107,7 +136,7 @@ class UpdateMCPEndpointToolsActionType(ActionType):
     class Params:
         endpoint_id: int
         endpoint_name: str
-        workspace_id: int
+        workspace_id: int | None
         workspace_name: str
         original_allowed_tools: list[str]
         allowed_tools: list[str]
@@ -125,20 +154,20 @@ class UpdateMCPEndpointToolsActionType(ActionType):
             cls.Params(
                 endpoint.id,
                 endpoint.name,
-                workspace.id,
-                workspace.name,
+                _workspace_id(workspace),
+                _workspace_name(workspace),
                 original,
                 endpoint.allowed_tools,
                 len(mcp_tool_registry.get_allowed_tools(endpoint)),
             ),
-            cls.scope(workspace.id),
+            cls.scope(_workspace_id(workspace)),
             workspace,
         )
         return endpoint
 
     @classmethod
-    def scope(cls, workspace_id: int):
-        return WorkspaceActionScopeType.value(workspace_id)
+    def scope(cls, workspace_id: int | None):
+        return _scope(workspace_id)
 
 
 class DeleteMCPEndpointActionType(ActionType):
@@ -154,7 +183,7 @@ class DeleteMCPEndpointActionType(ActionType):
         endpoint_id: int
         endpoint_name: str
         endpoint_key: str
-        workspace_id: int
+        workspace_id: int | None
         workspace_name: str
 
     @classmethod
@@ -173,15 +202,19 @@ class DeleteMCPEndpointActionType(ActionType):
         cls.register_action(
             user,
             cls.Params(
-                endpoint_id, endpoint_name, endpoint_key, workspace.id, workspace.name
+                endpoint_id,
+                endpoint_name,
+                endpoint_key,
+                _workspace_id(workspace),
+                _workspace_name(workspace),
             ),
-            cls.scope(workspace.id),
+            cls.scope(_workspace_id(workspace)),
             workspace,
         )
 
     @classmethod
-    def scope(cls, workspace_id: int):
-        return WorkspaceActionScopeType.value(workspace_id)
+    def scope(cls, workspace_id: int | None):
+        return _scope(workspace_id)
 
 
 class ConnectMCPOAuthClientActionType(ActionType):
@@ -199,7 +232,7 @@ class ConnectMCPOAuthClientActionType(ActionType):
         endpoint_id: int
         client_id: str
         client_name: str
-        workspace_id: int
+        workspace_id: int | None
         workspace_name: str
         allowed_tools: list[str]
         tool_count: int
@@ -209,7 +242,7 @@ class ConnectMCPOAuthClientActionType(ActionType):
     def do(
         cls,
         user: AbstractUser,
-        workspace: Workspace,
+        workspace: Workspace | None,
         client_id: str,
         name: str,
         allowed_tools: list[str],
@@ -221,18 +254,20 @@ class ConnectMCPOAuthClientActionType(ActionType):
             endpoint.id,
             client_id,
             name,
-            workspace.id,
-            workspace.name,
+            _workspace_id(workspace),
+            _workspace_name(workspace),
             endpoint.allowed_tools,
             len(mcp_tool_registry.get_allowed_tools(endpoint)),
             not created,
         )
-        cls.register_action(user, params, cls.scope(workspace.id), workspace)
+        cls.register_action(
+            user, params, cls.scope(_workspace_id(workspace)), workspace
+        )
         return endpoint
 
     @classmethod
-    def scope(cls, workspace_id: int):
-        return WorkspaceActionScopeType.value(workspace_id)
+    def scope(cls, workspace_id: int | None):
+        return _scope(workspace_id)
 
 
 class DisconnectMCPOAuthClientActionType(ActionType):
@@ -248,7 +283,7 @@ class DisconnectMCPOAuthClientActionType(ActionType):
         endpoint_id: int
         client_id: str
         client_name: str
-        workspace_id: int
+        workspace_id: int | None
         workspace_name: str
 
     @classmethod
@@ -258,14 +293,16 @@ class DisconnectMCPOAuthClientActionType(ActionType):
             endpoint.id,
             endpoint.oauth_client_id,
             endpoint.name,
-            workspace.id,
-            workspace.name,
+            _workspace_id(workspace),
+            _workspace_name(workspace),
         )
 
         MCPEndpointHandler().disconnect_oauth_grant(endpoint)
 
-        cls.register_action(user, params, cls.scope(workspace.id), workspace)
+        cls.register_action(
+            user, params, cls.scope(_workspace_id(workspace)), workspace
+        )
 
     @classmethod
-    def scope(cls, workspace_id: int):
-        return WorkspaceActionScopeType.value(workspace_id)
+    def scope(cls, workspace_id: int | None):
+        return _scope(workspace_id)

@@ -1,5 +1,6 @@
 from typing import List
 
+from baserow.core.mcp.constants import SCOPE_ADMIN, SCOPE_WORKSPACE
 from baserow.core.registry import Instance, Registry
 
 GROUP_WORKSPACE_READ = "workspace_read"
@@ -22,6 +23,15 @@ GROUP_BUILDER_READ = "builder_read"
 GROUP_BUILDER_EDIT = "builder_edit"
 GROUP_BUILDER_DELETE = "builder_delete"
 
+GROUP_WORKSPACE_MANAGEMENT_READ = "workspace_management_read"
+GROUP_WORKSPACE_MANAGEMENT_EDIT = "workspace_management_edit"
+GROUP_WORKSPACE_MANAGEMENT_DELETE = "workspace_management_delete"
+GROUP_ADMIN_READ = "admin_read"
+GROUP_ADMIN_EDIT = "admin_edit"
+GROUP_ADMIN_DELETE = "admin_delete"
+
+AREA_ADMIN = "admin"
+AREA_WORKSPACE_MANAGEMENT = "workspace_management"
 AREA_WORKSPACE = "workspace"
 AREA_DATABASE = "database"
 AREA_AUTOMATION = "automation"
@@ -49,6 +59,10 @@ class MCPToolGroup(Instance):
 
     order: int
     """Position of the group in the consent page and Settings."""
+
+    scope: str = SCOPE_WORKSPACE
+    """``admin`` for the groups of the staff-scoped endpoint, which are only offered
+    to staff users and never mixed with the workspace groups."""
 
 
 class MCPToolGroupRegistry(Registry[MCPToolGroup]):
@@ -195,6 +209,53 @@ class DataSourcesEditMCPToolGroup(MCPToolGroup):
     title = "Edit data source filters"
     area = AREA_DATA_SOURCES
     order = 150
+
+
+class WorkspaceManagementReadMCPToolGroup(MCPToolGroup):
+    type = GROUP_WORKSPACE_MANAGEMENT_READ
+    title = "Read workspace settings, members and invitations"
+    area = AREA_WORKSPACE_MANAGEMENT
+    read_only_preset = True
+    order = 160
+
+
+class WorkspaceManagementEditMCPToolGroup(MCPToolGroup):
+    type = GROUP_WORKSPACE_MANAGEMENT_EDIT
+    title = "Manage the workspace, its members, webhooks and API tokens"
+    area = AREA_WORKSPACE_MANAGEMENT
+    order = 170
+
+
+class WorkspaceManagementDeleteMCPToolGroup(MCPToolGroup):
+    type = GROUP_WORKSPACE_MANAGEMENT_DELETE
+    title = "Delete or leave workspaces, remove members and delete workspace items"
+    area = AREA_WORKSPACE_MANAGEMENT
+    order = 180
+
+
+class AdminReadMCPToolGroup(MCPToolGroup):
+    type = GROUP_ADMIN_READ
+    title = "Read the instance: users, workspaces, settings and statistics"
+    area = AREA_ADMIN
+    read_only_preset = True
+    order = 200
+    scope = SCOPE_ADMIN
+
+
+class AdminEditMCPToolGroup(MCPToolGroup):
+    type = GROUP_ADMIN_EDIT
+    title = "Administer the instance: edit users, settings and templates"
+    area = AREA_ADMIN
+    order = 210
+    scope = SCOPE_ADMIN
+
+
+class AdminDeleteMCPToolGroup(MCPToolGroup):
+    type = GROUP_ADMIN_DELETE
+    title = "Delete users and workspaces on the instance"
+    area = AREA_ADMIN
+    order = 220
+    scope = SCOPE_ADMIN
 
 
 mcp_tool_group_registry = MCPToolGroupRegistry()

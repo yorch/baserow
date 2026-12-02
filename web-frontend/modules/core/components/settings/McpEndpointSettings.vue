@@ -138,7 +138,11 @@ export default {
       this.hideError()
 
       try {
-        const { data } = await McpEndpointService(this.$client).create(values)
+        // An admin endpoint has no workspace, and only staff can create one.
+        const body = values.admin
+          ? { name: values.name, scope: 'admin' }
+          : { name: values.name, workspace_id: values.workspace_id }
+        const { data } = await McpEndpointService(this.$client).create(body)
         this.endpoints.push(data)
         this.createLoading = false
         this.page = 'list'

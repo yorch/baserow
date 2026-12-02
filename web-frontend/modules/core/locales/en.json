@@ -61,7 +61,10 @@
     "loadFailed": "Couldn't load this sign-in request.",
     "loadFailedMessage": "Check your connection and reload the page to try again.",
     "failed": "Could not complete the connection.",
-    "framed": "For your security, this page can't be shown inside another site. Open it in its own browser window to continue."
+    "framed": "For your security, this page can't be shown inside another site. Open it in its own browser window to continue.",
+    "adminAccess": "Administer this Baserow instance",
+    "adminAccessDescription": "Act as an instance administrator instead of in a workspace. Only staff users can do this, and the app is signed out as soon as you stop being staff.",
+    "adminSubtitle": "It will act as you, an instance administrator, on this whole Baserow instance."
   },
   "mcpToolPicker": {
     "tools": "What it can do",
@@ -94,7 +97,15 @@
     "areaBuilder": "Application builder",
     "builderRead": "Read application builders",
     "builderEdit": "Create and change",
-    "builderDelete": "Delete"
+    "builderDelete": "Delete",
+    "areaWorkspaceManagement": "Workspace management",
+    "workspaceManagementRead": "Read members, invitations and settings",
+    "workspaceManagementEdit": "Manage members, webhooks and API tokens",
+    "workspaceManagementDelete": "Delete or leave",
+    "areaAdmin": "Instance administration",
+    "adminRead": "Read users, workspaces and settings",
+    "adminEdit": "Edit users, settings and templates",
+    "adminDelete": "Delete users and workspaces"
   },
   "paginator": {
     "page": "Page",
@@ -1973,13 +1984,18 @@
     "editToolsDescription": "Choose what it can do in {workspace}. The app gets the change on its next request, without signing in again.",
     "saveTools": "Save",
     "disconnect": "Disconnect",
-    "confirmDisconnect": "Click again to disconnect"
+    "confirmDisconnect": "Click again to disconnect",
+    "adminScope": "Instance administration",
+    "editAdminToolsDescription": "Choose what it can do on this Baserow instance. The app gets the change on its next request, without signing in again."
   },
   "mcpEndpointForm": {
     "nameLabel": "Name",
-    "workspaceLabel": "Workspace"
+    "workspaceLabel": "Workspace",
+    "adminLabel": "Admin MCP",
+    "adminDescription": "Instance administration instead of a workspace. Only for staff users, who are checked on every request."
   },
   "mcpEndpoint": {
+    "adminWorkspace": "Instance administration",
     "detailLabel": "More details",
     "endpointURLIntro": "The MCP (Model Context Protocol) server URL can be added to any client that supports MCP servers. It's a unique endpoint that gives the LLM direct access to perform actions in the workspace on your behalf.",
     "reveal": "Reveal full URL",

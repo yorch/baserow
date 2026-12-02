@@ -52,13 +52,7 @@
             }}
           </h1>
           <p class="mcp-authorize__subtitle">
-            {{
-              $t(
-                consent.legacy_endpoint
-                  ? 'mcpAuthorize.legacySubtitle'
-                  : 'mcpAuthorize.subtitle'
-              )
-            }}
+            {{ subtitle }}
           </p>
           <Badge
             v-if="!consent.verified"
@@ -87,7 +81,20 @@
         >
           {{ $t('mcpAuthorize.legacyWarning') }}
         </div>
-        <FormGroup :label="$t('mcpAuthorize.workspace')" required>
+        <FormGroup
+          v-if="consent.admin_available && !consent.legacy_endpoint"
+          :label="$t('mcpAuthorize.adminAccess')"
+          class="mcp-authorize__admin"
+        >
+          <Checkbox v-model="adminChosen" data-test="mcp-authorize-admin">
+            {{ $t('mcpAuthorize.adminAccessDescription') }}
+          </Checkbox>
+        </FormGroup>
+        <FormGroup
+          v-if="!isAdmin"
+          :label="$t('mcpAuthorize.workspace')"
+          required
+        >
           <p
             v-if="!consent.workspaces.length"
             class="mcp-authorize__empty"
@@ -136,8 +143,8 @@
         <McpToolPicker
           v-else
           v-model="selectedTools"
-          :tools="consent.tools"
-          :groups="consent.groups || []"
+          :tools="scopedTools"
+          :groups="scopedGroups"
         />
         <div class="mcp-authorize__actions">
           <Button
@@ -171,8 +178,12 @@ import MCPOAuthService from '@baserow/modules/core/services/mcpOAuth'
 import { notifyIf } from '@baserow/modules/core/utils/error'
 import { authenticatedUnlessError } from '@baserow/modules/core/utils/mcpAuthorize'
 import {
+  SCOPE_ADMIN,
+  SCOPE_WORKSPACE,
   grantedToolNames,
+  groupsForScope,
   readOnlyToolNames,
+  toolsForScope,
 } from '@baserow/modules/core/utils/mcpTools'
 
 definePageMeta({
@@ -218,6 +229,9 @@ const encodedRequest = route.params.request || route.query.request
 const query = decodeRequest(encodedRequest)
 
 const workspaceId = ref(null)
+// Staff can connect with the instance administration tools instead of a
+// workspace.
+const adminChosen = ref(false)
 // The tool names the user leaves ticked.
 const selectedTools = ref([])
 const loading = ref(false)
@@ -297,6 +311,8 @@ function applyDefaults(value) {
     workspaces.find((workspace) => workspace.database_count > 0) ||
     workspaces[0]
   workspaceId.value = preferred?.id ?? null
+  // An old admin endpoint URL can only connect with the admin tools.
+  adminChosen.value = value?.legacy_endpoint?.scope === SCOPE_ADMIN
   tickFor(workspaceId.value, value)
 }
 
@@ -313,13 +329,41 @@ function tickFor(id, value = consent.value) {
     selectedTools.value = value.tools.map((tool) => tool.name)
     return
   }
-  const existing = value.grants?.[id]
+  const scope = adminChosen.value ? SCOPE_ADMIN : SCOPE_WORKSPACE
+  const tools = toolsForScope(value.tools, scope)
+  const groups = groupsForScope(value.groups || [], scope)
+  const existing = adminChosen.value ? value.admin_grant : value.grants?.[id]
   selectedTools.value = existing
-    ? grantedToolNames(value.tools, existing)
-    : readOnlyToolNames(value.tools, value.groups || [])
+    ? grantedToolNames(tools, existing)
+    : readOnlyToolNames(tools, groups)
 }
 
 watch(workspaceId, (id) => tickFor(id))
+watch(adminChosen, () => tickFor(workspaceId.value))
+
+const isAdmin = computed(() => adminChosen.value)
+const scopedTools = computed(() =>
+  toolsForScope(
+    consent.value?.tools || [],
+    isAdmin.value ? SCOPE_ADMIN : SCOPE_WORKSPACE
+  )
+)
+const scopedGroups = computed(() =>
+  groupsForScope(
+    consent.value?.groups || [],
+    isAdmin.value ? SCOPE_ADMIN : SCOPE_WORKSPACE
+  )
+)
+const subtitle = computed(() => {
+  if (isAdmin.value) {
+    return t('mcpAuthorize.adminSubtitle')
+  }
+  return t(
+    consent.value?.legacy_endpoint
+      ? 'mcpAuthorize.legacySubtitle'
+      : 'mcpAuthorize.subtitle'
+  )
+})
 
 const username = computed(() => store.getters['auth/getUsername'])
 // Named like in Settings.
@@ -333,7 +377,9 @@ function databasesLabel(count) {
 }
 
 const canAllow = computed(
-  () => workspaceId.value !== null && selectedTools.value.length > 0
+  () =>
+    (isAdmin.value || workspaceId.value !== null) &&
+    selectedTools.value.length > 0
 )
 
 async function submit(allow) {
@@ -341,7 +387,11 @@ async function submit(allow) {
   error.value = { visible: false, title: '', message: '' }
   const values = { query, allow }
   if (allow) {
-    values.workspace_id = workspaceId.value
+    if (isAdmin.value) {
+      values.scope = SCOPE_ADMIN
+    } else {
+      values.workspace_id = workspaceId.value
+    }
     values.tools = selectedTools.value
   }
   try {

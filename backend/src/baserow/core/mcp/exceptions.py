@@ -26,6 +26,10 @@ class MaximumUniqueEndpointTriesError(Exception):
     """
 
 
+class MCPAdminScopeRequiresStaff(Exception):
+    """Raised when a user who isn't staff asks for a staff-scoped MCP endpoint."""
+
+
 class MCPToolsNotAvailable(Exception):
     """Raised when an endpoint is given tools it can't use."""
 

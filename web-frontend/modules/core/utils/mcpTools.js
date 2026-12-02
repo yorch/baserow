@@ -1,3 +1,29 @@
+export const SCOPE_WORKSPACE = 'workspace'
+export const SCOPE_ADMIN = 'admin'
+
+/**
+ * The scope of a tool or group. Older backends don't send one, and everything
+ * they list belongs to a workspace.
+ */
+export function scopeOf(item) {
+  return item?.scope || SCOPE_WORKSPACE
+}
+
+/**
+ * The tools of one scope. Workspace endpoints and instance administration
+ * (staff only) never mix, so a picker only ever shows one of them.
+ */
+export function toolsForScope(tools, scope) {
+  return tools.filter((tool) => scopeOf(tool) === scope)
+}
+
+/**
+ * The tool groups of one scope.
+ */
+export function groupsForScope(groups, scope) {
+  return groups.filter((group) => scopeOf(group) === scope)
+}
+
 /**
  * The tools listed under one of the groups, the only ones the user can pick.
  */

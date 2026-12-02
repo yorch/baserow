@@ -222,6 +222,7 @@ def test_consent_for_the_old_url_offers_only_its_workspace_and_tools(
     assert data["legacy_endpoint"] == {
         "name": legacy.name,
         "workspace_id": workspace.id,
+        "scope": "workspace",
     }
     assert [w["id"] for w in data["workspaces"]] == [workspace.id]
     assert [t["name"] for t in data["tools"]] == ["list_databases", "list_tables"]
