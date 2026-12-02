@@ -111,6 +111,7 @@ def test_admin_can_see_admin_users_endpoint(api_client, data_fixture):
                 "is_active": True,
                 "last_login": None,
                 "two_factor_auth": None,
+                "highest_role_uid": "ADMIN",
             }
         ],
     }
@@ -249,6 +250,7 @@ def test_admin_can_search_users(api_client, data_fixture):
                 "is_active": True,
                 "last_login": None,
                 "two_factor_auth": None,
+                "highest_role_uid": None,
             }
         ],
     }
@@ -291,6 +293,7 @@ def test_admin_can_sort_users(api_client, data_fixture):
                 "is_active": True,
                 "last_login": None,
                 "two_factor_auth": None,
+                "highest_role_uid": None,
             }
         ],
     }
@@ -934,7 +937,7 @@ def test_admin_getting_view_users_only_runs_two_queries_instead_of_n(
         first_name="Test1",
         is_staff=True,
     )
-    fixed_num_of_queries_unrelated_to_number_of_rows = 5
+    fixed_num_of_queries_unrelated_to_number_of_rows = 6
 
     for i in range(10):
         data_fixture.create_user_workspace()

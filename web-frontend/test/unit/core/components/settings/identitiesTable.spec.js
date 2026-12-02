@@ -50,6 +50,7 @@ describe('IdentitiesTable', () => {
             name: 'Restored identity',
             last_active: null,
             role_uid: 'NO_ACCESS',
+            teams: [],
           },
         ],
       })
@@ -80,6 +81,7 @@ describe('IdentitiesTable', () => {
           name: 'First page identity',
           last_active: null,
           role_uid: 'NO_ACCESS',
+          teams: [],
         },
       ],
     })
@@ -155,10 +157,10 @@ describe('IdentitiesTable', () => {
   })
 
   test.each([
-    [['identity.create'], 1, 3, false, false],
-    [['identity.update'], 0, 4, true, false],
-    [['identity.delete'], 0, 4, false, true],
-    [[], 0, 3, false, false],
+    [['identity.create'], 1, 4, false, false],
+    [['identity.update'], 0, 5, true, false],
+    [['identity.delete'], 0, 5, false, true],
+    [[], 0, 4, false, false],
   ])(
     'shows controls for independent Identity permissions: %s',
     async (

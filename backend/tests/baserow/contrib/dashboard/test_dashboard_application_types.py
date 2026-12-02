@@ -40,6 +40,7 @@ def test_dashboard_export_serialized(data_fixture):
         "name": dashboard.name,
         "description": "Description 1",
         "order": dashboard.order,
+        "role_assignments": [],
         "type": "dashboard",
         "integrations": [],
         "data_sources": [],
@@ -138,6 +139,7 @@ def test_dashboard_export_serialized_with_widgets(data_fixture):
         "name": dashboard.name,
         "description": "Dashboard description",
         "order": dashboard.order,
+        "role_assignments": [],
         "type": "dashboard",
         "integrations": [
             {

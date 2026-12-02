@@ -323,7 +323,7 @@ def test_duplicate_identity_names_and_model_defaults(data_fixture):
     first = data_fixture.create_identity(workspace=workspace, name="Same")
     second = data_fixture.create_identity(workspace=workspace, name="Same")
 
-    assert IdentityHandler.get_role_uid(first) == "MEMBER"
+    assert IdentityHandler.get_role_uid(first) == "BUILDER"
     assert first.profile.last_active is None
     assert first.id != second.id
 

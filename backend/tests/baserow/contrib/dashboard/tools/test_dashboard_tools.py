@@ -43,7 +43,7 @@ def test_list_dashboards_counts_widgets_in_one_query(
         data_fixture.create_summary_widget(dashboard=other)
     list_dashboards(ctx)
 
-    with django_assert_max_num_queries(5) as captured:
+    with django_assert_max_num_queries(6) as captured:
         list_dashboards(ctx)
     baseline = len(captured)
     data_fixture.create_dashboard_application(workspace=ctx.workspace)

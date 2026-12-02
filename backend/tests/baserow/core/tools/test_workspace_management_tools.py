@@ -125,7 +125,7 @@ def test_leave_workspace_and_the_last_admin(data_fixture, setup):
 
 
 @pytest.mark.django_db
-def test_members_are_listed_for_admins_only_and_roles_can_change(data_fixture, setup):
+def test_members_are_listed_and_only_admins_change_roles(data_fixture, setup):
     admin, member, workspace = setup
 
     members = wm.list_workspace_members(_ctx(admin, workspace))
@@ -133,8 +133,8 @@ def test_members_are_listed_for_admins_only_and_roles_can_change(data_fixture, s
         admin.email: "ADMIN",
         member.email: "MEMBER",
     }
-    with pytest.raises(PermissionException):
-        wm.list_workspace_members(_ctx(member, workspace))
+    # Everybody with access to the workspace sees who else is in it.
+    assert len(wm.list_workspace_members(_ctx(member, workspace))) == 2
 
     membership = next(m for m in members if m["email"] == member.email)
     with pytest.raises(PermissionException):

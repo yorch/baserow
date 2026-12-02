@@ -12,7 +12,7 @@ from baserow.contrib.database.exceptions import (
 )
 from baserow.contrib.database.table.models import Table
 from baserow.core.exceptions import (
-    UserInvalidWorkspacePermissionsError,
+    PermissionDenied,
     UserNotInWorkspace,
 )
 from baserow.core.handler import CoreHandler
@@ -837,7 +837,7 @@ def test_update_workspace_default_max_snapshots_needs_a_workspace_admin(
     member = data_fixture.create_user()
     workspace = data_fixture.create_workspace(user=admin, members=[member])
 
-    with pytest.raises(UserInvalidWorkspacePermissionsError):
+    with pytest.raises(PermissionDenied):
         SnapshotQuotaHandler().update_workspace_default_max_snapshots(
             workspace.id, member, 1
         )
@@ -918,7 +918,7 @@ def test_update_application_max_snapshots_needs_a_workspace_admin(
     workspace = data_fixture.create_workspace(user=admin, members=[member])
     application = data_fixture.create_database_application(workspace=workspace)
 
-    with pytest.raises(UserInvalidWorkspacePermissionsError):
+    with pytest.raises(PermissionDenied):
         SnapshotQuotaHandler().update_application_max_snapshots(
             application.id, member, 1
         )
@@ -1087,7 +1087,7 @@ def test_get_workspace_settings_needs_a_workspace_admin(data_fixture: Fixtures):
     member = data_fixture.create_user()
     workspace = data_fixture.create_workspace(user=admin, members=[member])
 
-    with pytest.raises(UserInvalidWorkspacePermissionsError):
+    with pytest.raises(PermissionDenied):
         SnapshotQuotaHandler().get_workspace_settings(workspace.id, member)
 
 

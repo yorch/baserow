@@ -10,7 +10,7 @@ from baserow.contrib.database.rows.handler import RowHandler
 from baserow.contrib.database.table.models import Table
 from baserow.core.exceptions import (
     ApplicationDoesNotExist,
-    UserInvalidWorkspacePermissionsError,
+    PermissionDenied,
     WorkspaceDoesNotExist,
 )
 from baserow.core.handler import CoreHandler
@@ -366,8 +366,10 @@ def test_trashing_two_rows_in_different_tables_works_as_expected(
 ):
     user = data_fixture.create_user()
     table_1 = data_fixture.create_database_table(name="Car", user=user)
-    table_2 = data_fixture.create_database_table(name="Other Cars", user=user)
-    workspace = data_fixture.create_workspace(user=user)
+    table_2 = data_fixture.create_database_table(
+        name="Other Cars", database=table_1.database
+    )
+    workspace = table_1.database.workspace
     name_field = data_fixture.create_text_field(
         table=table_1, name="Name", text_default="Test"
     )
@@ -535,9 +537,9 @@ def test_workspace_member_cannot_restore_or_empty_a_trashed_workspace(data_fixtu
     )
     TrashHandler.trash(admin, workspace, None, workspace)
 
-    with pytest.raises(UserInvalidWorkspacePermissionsError):
+    with pytest.raises(PermissionDenied):
         TrashHandler.restore_item(member, "workspace", workspace.id)
-    with pytest.raises(UserInvalidWorkspacePermissionsError):
+    with pytest.raises(PermissionDenied):
         TrashHandler.empty(member, workspace.id, None)
 
     workspace.refresh_from_db()
@@ -568,7 +570,7 @@ def test_workspace_member_cannot_empty_workspace_trash(data_fixture):
     application = data_fixture.create_database_application(workspace=workspace)
     TrashHandler.trash(admin, workspace, application, application)
 
-    with pytest.raises(UserInvalidWorkspacePermissionsError):
+    with pytest.raises(PermissionDenied):
         TrashHandler.empty(member, workspace.id, None)
     assert not TrashEntry.objects.get().should_be_permanently_deleted
 
@@ -597,7 +599,10 @@ def test_workspace_member_can_still_use_application_trash(data_fixture):
     application.refresh_from_db()
     assert not application.trashed
 
-    TrashHandler.empty(member, workspace.id, other_application.id)
+    # Emptying the trash is for the admins when roles are enabled.
+    with pytest.raises(PermissionDenied):
+        TrashHandler.empty(member, workspace.id, other_application.id)
+    TrashHandler.empty(admin, workspace.id, other_application.id)
     assert TrashEntry.objects.get().should_be_permanently_deleted
 
 
