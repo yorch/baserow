@@ -72,6 +72,12 @@ export default defineNuxtPlugin({
     }
     if (import.meta.server) {
       nuxtApp.hook('builder:render', async ({ builder, mode }) => {
+        // The head HTML can hold scripts, which must not run where they could act
+        // as the logged-in user.
+        const isRestricted = nuxtApp.$isAuthorCodeRestricted
+        if (typeof isRestricted !== 'function' || isRestricted()) {
+          return
+        }
         const config = useRuntimeConfig()
         const headers = nuxtApp.runWithContext(() =>
           useRequestHeaders(['cookie'])

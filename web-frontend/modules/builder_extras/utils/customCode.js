@@ -38,8 +38,17 @@ export const hasCustomCode = (builder) => {
 /**
  * Returns the head entries (`link`, `script`) of the custom CSS, the custom JS
  * and the external scripts of the application, in the format of `useHead`.
+ *
+ * When `restrictAuthorCode` is true (see `$isAuthorCodeRestricted`), the page is
+ * served from a web frontend hostname where scripts could act as the logged-in
+ * user, so only the stylesheets are added.
  */
-export const getCustomCodeHeadEntries = ({ backendUrl, builder, mode }) => {
+export const getCustomCodeHeadEntries = ({
+  backendUrl,
+  builder,
+  mode,
+  restrictAuthorCode = false,
+}) => {
   if (!builder || builder.untrusted_content) {
     return {}
   }
@@ -62,7 +71,7 @@ export const getCustomCodeHeadEntries = ({ backendUrl, builder, mode }) => {
     const crossorigin = entry.crossorigin || undefined
     if (entry.type === SCRIPT_TYPES.STYLESHEET) {
       link.push({ rel: 'stylesheet', href: entry.url, crossorigin })
-    } else {
+    } else if (!restrictAuthorCode) {
       script.push({
         src: entry.url,
         crossorigin,
@@ -72,7 +81,7 @@ export const getCustomCodeHeadEntries = ({ backendUrl, builder, mode }) => {
     }
   }
 
-  if (builder.custom_code?.js) {
+  if (builder.custom_code?.js && !restrictAuthorCode) {
     script.push({
       src: getCustomCodeUrl({ backendUrl, builder, mode, kind: 'js' }),
       defer: true,

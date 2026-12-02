@@ -225,3 +225,15 @@ def test_real_bridges_are_not_reachable(real_runner):
         "console: typeof console}; }",
     )
     assert result == {"std": "undefined", "os": "undefined", "console": "undefined"}
+
+
+@requires_real_sandbox
+def test_real_wrapper_bindings_are_not_reachable(real_runner):
+    # Top level bindings of the wrapper script would be in the global lexical scope
+    # that functions built with `new Function` see.
+    result = real_runner.run(
+        {},
+        "function main() { return {std: typeof __std, emit: typeof __emit, "
+        "payload: typeof __payload}; }",
+    )
+    assert result == {"std": "undefined", "emit": "undefined", "payload": "undefined"}

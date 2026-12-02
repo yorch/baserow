@@ -1,7 +1,6 @@
 from typing import Any, Type
 from uuid import UUID
 
-from django.contrib.contenttypes.models import ContentType
 from django.db import DEFAULT_DB_ALIAS
 
 import jwt
@@ -33,8 +32,9 @@ class PublicChatHandler:
     ) -> PublicChatAgentChannel:
         """
         :param slug: The secret in the address of the chat.
-        :param model_class: The kind of channel the address must lead to. A plain
-            public chat never answers for a widget's slug, nor the other way around.
+        :param model_class: The kind of channel the address must lead to. The chat
+            endpoints answer for plain public chats and for widgets, whose embedded
+            iframe is the same chat page; only the widget script requires a widget.
         :raises AgentChannelDoesNotExist: When no channel of the kind can be used
             now, whatever the reason: it never tells which.
         :return: The channel, with its agent and workspace, read from the primary
@@ -42,14 +42,11 @@ class PublicChatHandler:
         """
 
         set_db_alias(DEFAULT_DB_ALIAS)
-        queryset = model_class.objects.select_related("agent__workspace").filter(
-            slug=slug
+        chat = (
+            model_class.objects.select_related("agent__workspace")
+            .filter(slug=slug)
+            .first()
         )
-        if model_class is PublicChatAgentChannel:
-            queryset = queryset.filter(
-                content_type=ContentType.objects.get_for_model(PublicChatAgentChannel)
-            )
-        chat = queryset.first()
         if chat is None:
             raise AgentChannelDoesNotExist
         AgentVisitorService().require_available(chat)

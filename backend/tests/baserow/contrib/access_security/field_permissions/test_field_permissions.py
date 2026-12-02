@@ -475,3 +475,39 @@ def test_changes_are_recorded_in_the_audit_log(setup):
     entry = AuditLogEntry.objects.get(action_type="update_field_permissions")
     assert entry.workspace_id == setup["workspace"].id
     assert entry.action_params["role"] == "ADMIN"
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "workspace_role,builder_field,custom_field",
+    [
+        ("ADMIN", True, True),
+        ("MEMBER", True, True),
+        # The roles the rbac permission manager stores on the membership.
+        ("BUILDER", True, True),
+        ("EDITOR", False, True),
+        ("COMMENTER", False, False),
+        ("VIEWER", False, False),
+        ("NO_ACCESS", False, False),
+    ],
+)
+def test_role_levels_follow_the_stored_workspace_role(
+    setup, data_fixture, workspace_role, builder_field, custom_field
+):
+    user = data_fixture.create_user()
+    data_fixture.create_user_workspace(
+        workspace=setup["workspace"], user=user, permissions=workspace_role
+    )
+
+    FieldPermissionsHandler.update_field_permissions(
+        setup["admin"], setup["field"], "BUILDER"
+    )
+    assert bool(can_write(user, setup["field"])) is builder_field
+
+    FieldPermissionsHandler.update_field_permissions(
+        setup["admin"],
+        setup["field"],
+        "CUSTOM",
+        subjects=[{"subject_type": "auth.User", "subject_id": user.id}],
+    )
+    assert bool(can_write(user, setup["field"])) is custom_field
