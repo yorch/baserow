@@ -116,7 +116,7 @@ Historical context and design decisions for this fork. Keep this updated.
 ### extra_views: kanban, calendar, timeline (2026-12-02)
 
 - App `baserow.contrib.extra_views` (registered in `INSTALLED_APPS`) and Nuxt module `web-frontend/modules/extra_views`.
-  Models keep the legacy `database_*` table names, so an existing install needs `migrate extra_views --fake-initial`.
+  Tables use the default `extra_views_*` names (no collision with the old premium tables).
 - Core gives no saved sorts to public querysets, so kanban/timeline public endpoints apply them via
   `apply_default_public_sorts`. Type-change hooks (`after_fields_type_change`) were dropped: they broke the core
   query-count test; incompatible types are reported by `ERROR_INCOMPATIBLE_FIELD` when the timeline is listed.
@@ -159,3 +159,12 @@ Historical context and design decisions for this fork. Keep this updated.
 - Frontend: shared `DataSyncFieldsForm` (secret fields are `undefined` while updating until protected edit is enabled), icons reuse
   the core `baserow-icon-jira/gitlab/hubspot` and `iconoir-github`. The periodic page converts local time to UTC for `when`.
 - Env vars: `BASEROW_ENTERPRISE_PERIODIC_DATA_SYNC_CHECK_INTERVAL_MINUTES`, `BASEROW_ENTERPRISE_MAX_PERIODIC_DATA_SYNC_CONSECUTIVE_ERRORS`.
+
+### Fresh installs only (2026-12-02, owner decision)
+
+- No adopt/upgrade migrations. `baserow/core/migration_guard.py` is connected to `pre_migrate` of the core app and raises a
+  `CommandError` when `django_migrations` has rows for `baserow_premium` or `baserow_enterprise`. Docs:
+  `docs/installation/fresh-installs-only.md`. Test: `tests/baserow/core/test_migration_guard.py`.
+- `database/0231_alter_formview_mode` (generated while survey was unregistered) was deleted; new apps depend on `database/0230_...`.
+  `FormView.mode` choices come from a registry (core migration `0086` bakes `form`+`survey`), so `makemigrations --check` is clean as long
+  as `view_features` is in `BASEROW_BUILT_IN_PLUGINS` (the default). Never run `makemigrations` with that plugin removed.

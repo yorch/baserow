@@ -740,6 +740,14 @@ class CoreConfig(AppConfig):
             dispatch_uid="baserow_core_user_template_archive_stamp",
         )
 
+        from baserow.core.migration_guard import refuse_legacy_database
+
+        pre_migrate.connect(
+            refuse_legacy_database,
+            sender=self,
+            dispatch_uid="baserow_core_refuse_legacy_database",
+        )
+
         if settings.CACHALOT_ENABLED:
             pre_migrate.connect(lambda *a, **kw: clear_cachalot_cache(), sender=self)
 
