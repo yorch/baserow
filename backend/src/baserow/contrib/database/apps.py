@@ -1298,10 +1298,12 @@ class DatabaseConfig(AppConfig):
         mcp_tool_registry.register(DeleteViewsMcpTool())
         mcp_tool_registry.register(DeleteViewFiltersMcpTool())
         mcp_tool_registry.register(DeleteRowColoursMcpTool())
-        # Disabled (enabled=False) until users can control tool
-        # availability through the UI.
         mcp_tool_registry.register(UpdateTableMcpTool())
         mcp_tool_registry.register(DeleteTableMcpTool())
+
+        from baserow.contrib.database.mcp.extra_tools import register_extra_tools
+
+        register_extra_tools()
 
         from baserow.contrib.database.rows.history_providers import (
             CreateRowHistoryProvider,

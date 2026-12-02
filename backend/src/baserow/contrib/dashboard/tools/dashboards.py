@@ -14,6 +14,7 @@ from baserow.core.tools import ToolContext, tool_execution
 from baserow.core.tools.applications import (
     ApplicationName,
     create_application,
+    delete_application,
     get_application_in_workspace,
     rename_application,
     visible_applications,
@@ -99,3 +100,19 @@ def update_dashboard(
 
     dashboard = get_dashboard_in_workspace(ctx, dashboard_id)
     return rename_application(ctx, dashboard, name, "updated_dashboard")
+
+
+@tool_execution
+def delete_dashboard(
+    ctx: ToolContext,
+    dashboard_id: Annotated[
+        int, Field(description="The ID of the dashboard, from list_dashboards.")
+    ],
+) -> dict[str, Any]:
+    """
+    Move a dashboard with its widgets to the trash. It can be restored with
+    restore_from_trash until the trash is emptied.
+    """
+
+    dashboard = get_dashboard_in_workspace(ctx, dashboard_id)
+    return delete_application(ctx, dashboard, "deleted_dashboard")

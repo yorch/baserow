@@ -722,7 +722,7 @@ def _create_empty_table(
 
 # Created once every table has its other fields, so a lookup can target a field
 # of a table later in the request, and a formula can use the lookup.
-_DEFERRED_FIELD_TYPES = {"lookup", "formula"}
+_DEFERRED_FIELD_TYPES = {"lookup", "formula", "count", "rollup"}
 
 
 def _add_table_fields(

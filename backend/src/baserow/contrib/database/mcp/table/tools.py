@@ -2,20 +2,15 @@ from typing import Annotated, Any
 
 from pydantic import Field
 
-from baserow.contrib.database.mcp import services
-from baserow.contrib.database.mcp.table.schemas import (
-    DeleteTableInput,
-    ListDatabasesInput,
-    UpdateTableInput,
-)
-from baserow.contrib.database.tools import databases, tables
+from baserow.contrib.database.mcp.table.schemas import ListDatabasesInput
+from baserow.contrib.database.tools import databases, table_ops, tables
 from baserow.core.mcp.groups import (
     GROUP_DATABASE_DELETE,
     GROUP_DATABASE_EDIT,
     GROUP_DATABASE_READ,
 )
 from baserow.core.mcp.models import MCPEndpoint
-from baserow.core.mcp.registries import FunctionMCPTool, MCPTool
+from baserow.core.mcp.registries import DomainFunctionMCPTool, FunctionMCPTool, MCPTool
 from baserow.core.tools import ToolContext, applications, tool_execution
 
 
@@ -111,41 +106,20 @@ class CreateTablesMcpTool(FunctionMCPTool):
     function = tables.create_tables
 
 
-class UpdateTableMcpTool(MCPTool):
-    """
-    Rename an existing table.
-    Call list_tables first to get the table ID.
-    """
-
+class UpdateTableMcpTool(DomainFunctionMCPTool):
     type = "update_table"
     group = GROUP_DATABASE_EDIT
-    title = "Update table"
+    title = "Rename a table"
     destructive = True
-    enabled = False
-    input_schema = UpdateTableInput
-
-    def _sync_call(self, endpoint: MCPEndpoint, args: UpdateTableInput) -> dict:
-        return services.update_table(
-            endpoint.user, endpoint.workspace, args.table_id, args.name
-        )
+    function = table_ops.update_table
 
 
-class DeleteTableMcpTool(MCPTool):
-    """
-    Delete (trash) a table and all its rows.
-    The table can be restored from trash afterwards.
-    """
-
+class DeleteTableMcpTool(DomainFunctionMCPTool):
     type = "delete_table"
     group = GROUP_DATABASE_DELETE
-    title = "Delete table"
+    title = "Delete a table"
     destructive = True
-    enabled = False
-    input_schema = DeleteTableInput
-
-    def _sync_call(self, endpoint: MCPEndpoint, args: DeleteTableInput) -> str:
-        services.delete_table(endpoint.user, endpoint.workspace, args.table_id)
-        return "Table successfully deleted."
+    function = table_ops.delete_table
 
 
 class GetTableSchemaMcpTool(FunctionMCPTool):

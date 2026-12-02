@@ -27,9 +27,9 @@ def test_only_the_builder_read_group_is_in_the_read_only_preset(
     assert group.read_only_preset is read_only_preset
 
 
-def test_the_builder_delete_group_holds_only_the_tool_that_deletes_items():
+def test_the_builder_delete_group_holds_the_delete_tools():
     assert [
         tool.type
         for tool in mcp_tool_registry.get_all()
         if tool.group == GROUP_BUILDER_DELETE
-    ] == ["delete_element_items"]
+    ] == ["delete_element_items", "delete_builder", "delete_page", "delete_data_source"]

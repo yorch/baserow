@@ -490,6 +490,20 @@ class CoreConfig(AppConfig):
         mcp_tool_registry.register(UndoMcpTool())
         mcp_tool_registry.register(RedoMcpTool())
 
+        from baserow.core.mcp.groups import (
+            TrashEditMCPToolGroup,
+            TrashReadMCPToolGroup,
+        )
+        from baserow.core.mcp.trash.tools import (
+            ListTrashMcpTool,
+            RestoreFromTrashMcpTool,
+        )
+
+        mcp_tool_group_registry.register(TrashReadMCPToolGroup())
+        mcp_tool_group_registry.register(TrashEditMCPToolGroup())
+        mcp_tool_registry.register(ListTrashMcpTool())
+        mcp_tool_registry.register(RestoreFromTrashMcpTool())
+
         action_type_registry.register(CreateMCPEndpointActionType())
         action_type_registry.register(UpdateMCPEndpointActionType())
         action_type_registry.register(UpdateMCPEndpointToolsActionType())

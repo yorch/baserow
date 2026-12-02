@@ -6,19 +6,25 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import Annotated, Any
 
+from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
+from django.db.models import Count, Q
 from django.utils.translation import gettext as _
 
 from pydantic import Field
 
 from baserow.api.errors import ERROR_UNTRUSTED_CONTENT_CANNOT_BE_PUBLISHED
+from baserow.contrib.automation.history.constants import HistoryStatusChoices
+from baserow.contrib.automation.history.service import AutomationHistoryService
 from baserow.contrib.automation.models import Automation
 from baserow.contrib.automation.nodes.handler import AutomationNodeHandler
 from baserow.contrib.automation.tools.types import WorkflowCreate
 from baserow.contrib.automation.workflows.actions import (
     CreateAutomationWorkflowActionType,
+    DeleteAutomationWorkflowActionType,
+    DuplicateAutomationWorkflowActionType,
     UpdateAutomationWorkflowActionType,
 )
 from baserow.contrib.automation.workflows.constants import WorkflowState
@@ -44,6 +50,7 @@ from baserow.core.tools.applications import (
     visible_applications,
 )
 from baserow.core.tools.errors import ToolInputError, item_error_message
+from baserow.core.tools.results import fit_result
 
 
 def get_automation_in_workspace(ctx: ToolContext, automation_id: int) -> Automation:
@@ -554,3 +561,114 @@ def pause_workflow(
                 ctx.user, workflow.id, {"state": WorkflowState.PAUSED}
             )
     return {"paused_workflow": describe_workflow(workflow), "changed": changed}
+
+
+@tool_execution
+def delete_workflow(
+    ctx: ToolContext,
+    workflow_id: Annotated[
+        int, Field(description="The ID of the workflow, from list_workflows.")
+    ],
+) -> dict[str, Any]:
+    """
+    Move a workflow with its nodes to the trash. A published version stops running.
+    It can be restored with restore_from_trash until the trash is emptied.
+    """
+
+    workflow = get_workflow_in_workspace(ctx, workflow_id)
+    ctx.update_status(_("Deleting workflow %(name)s...") % {"name": workflow.name})
+    details = {"id": workflow.id, "name": workflow.name}
+    with transaction.atomic():
+        DeleteAutomationWorkflowActionType.do(ctx.user, workflow.id)
+    return {"deleted_workflow": details}
+
+
+@tool_execution
+def duplicate_workflow(
+    ctx: ToolContext,
+    workflow_id: Annotated[
+        int, Field(description="The ID of the workflow, from list_workflows.")
+    ],
+) -> dict[str, Any]:
+    """
+    Copy a workflow with its nodes into the same automation, as a draft. Returns the
+    copy's id and name.
+    """
+
+    workflow = get_workflow_in_workspace(ctx, workflow_id)
+    ctx.update_status(_("Duplicating workflow %(name)s...") % {"name": workflow.name})
+    with transaction.atomic():
+        clone = DuplicateAutomationWorkflowActionType.do(ctx.user, workflow)
+    return {"duplicated_workflow": {"id": clone.id, "name": clone.name}}
+
+
+@tool_execution
+def test_workflow(
+    ctx: ToolContext,
+    workflow_id: Annotated[
+        int, Field(description="The ID of the workflow, from list_workflows.")
+    ],
+) -> dict[str, Any]:
+    """
+    Start a test run of a draft workflow, as the Test run button does. When its
+    trigger needs an event, like an incoming webhook, the workflow waits for it
+    (status waiting). Calling it again while the run waits cancels it. The run is
+    asynchronous: read the result with list_workflow_history.
+    """
+
+    workflow = get_workflow_in_workspace(ctx, workflow_id)
+    waiting = workflow.simulate_until_node_id is not None or bool(
+        workflow.allow_test_run_until
+    )
+    ctx.update_status(_("Testing workflow %(name)s...") % {"name": workflow.name})
+    AutomationWorkflowService().toggle_test_run(ctx.user, workflow_id=workflow.id)
+    return {"workflow_id": workflow.id, "status": "cancelled" if waiting else "started"}
+
+
+@tool_execution
+def list_workflow_history(
+    ctx: ToolContext,
+    workflow_id: Annotated[
+        int, Field(description="The ID of the workflow, from list_workflows.")
+    ],
+    page: Annotated[int, Field(ge=1, description="The page to return.")] = 1,
+    size: Annotated[int, Field(ge=1, le=50, description="Runs a page.")] = 20,
+) -> dict[str, Any]:
+    """
+    List the runs of a workflow, newest first: status (started, success, error,
+    disabled, cancelled), start and end time, whether it was a test run, who started
+    it and the message. Also returns the number of successful and failed runs.
+    """
+
+    workflow = get_workflow_in_workspace(ctx, workflow_id)
+    queryset = AutomationHistoryService().get_workflow_histories(ctx.user, workflow.id)
+    counts = queryset.aggregate(
+        success=Count("id", filter=Q(status=HistoryStatusChoices.SUCCESS)),
+        failed=Count("id", filter=Q(status=HistoryStatusChoices.ERROR)),
+        total=Count("id"),
+    )
+    runs = list(queryset[(page - 1) * size : page * size])
+    return fit_result(
+        {
+            "count": counts["total"],
+            "success_count": counts["success"],
+            "fail_count": counts["failed"],
+            "results": [
+                {
+                    "id": run.id,
+                    "status": run.status,
+                    "started_on": run.started_on.isoformat(),
+                    "completed_on": run.completed_on.isoformat()
+                    if run.completed_on
+                    else None,
+                    "is_test_run": run.is_test_run,
+                    "triggered_by": run.triggered_by_name or None,
+                    "message": run.message[:500],
+                }
+                for run in runs
+            ],
+            "page": page,
+            "has_more": page * size < counts["total"],
+        },
+        settings.BASEROW_MCP_MAX_RESPONSE_CHARS,
+    )

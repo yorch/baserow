@@ -88,3 +88,12 @@ Historical context and design decisions for this fork. Keep this updated.
 - The formula form hook is `FormulaFieldType.getAdditionalFormInputComponents`, extended from the ai_field plugin (no core change).
 - The stub `ai_fields` feature type was removed from `tests/conftest.py`; the `kuma` stub stays.
 - Known gaps: no MCP tools, no multiple-choice output, distribution aggregation not delegated.
+- MCP data plane (P0 gaps): list_table_rows takes view_id/filters/order_by/include+exclude fields; added get_row, count_rows,
+  aggregate_rows, list_row_history, move_row, update/delete_table (migrated off the legacy services), delete_database/automation/
+  workflow/builder/page/data_source/dashboard, trash list/restore (groups `trash_read`/`trash_edit`), more field types + `settings`,
+  change_primary_field, duplicate_field, update_view (sharing), duplicate_view, filter/filter-group/group-by/field-options tools,
+  duplicate/test workflow and workflow history. `DomainFunctionMCPTool` turns Baserow domain exceptions into input errors.
+- MCP quotas: `/mcp` has a fixed-window Redis counter (`BASEROW_MCP_RATE_LIMITS`, default 300/m,6000/h, per endpoint, 429 +
+  Retry-After; SSE transport not limited) and results are capped by `BASEROW_MCP_MAX_RESPONSE_CHARS` (`fit_result`).
+- MCP gaps left: duplicate_table, import/export, file upload, outputSchema/structuredContent, dedicated decoration tool (row colours
+  tools cover it). Legacy `list_databases` kept (LEGACY_DEFAULT_TOOLS and migration 0130 use it).

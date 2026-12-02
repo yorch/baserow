@@ -17,6 +17,7 @@ from baserow.core.tools import ToolContext, tool_execution
 from baserow.core.tools.applications import (
     ApplicationName,
     create_application,
+    delete_application,
     rename_application,
 )
 
@@ -63,3 +64,19 @@ def update_automation(
 
     automation = get_automation_in_workspace(ctx, automation_id)
     return rename_application(ctx, automation, name, "updated_automation")
+
+
+@tool_execution
+def delete_automation(
+    ctx: ToolContext,
+    automation_id: Annotated[
+        int, Field(description="The ID of the automation, from list_workflows.")
+    ],
+) -> dict[str, Any]:
+    """
+    Move an automation with its workflows to the trash. It can be restored with
+    restore_from_trash until the trash is emptied.
+    """
+
+    automation = get_automation_in_workspace(ctx, automation_id)
+    return delete_application(ctx, automation, "deleted_automation")

@@ -45,11 +45,12 @@ def _json(result):
     return json.loads(result.content[0].text)
 
 
-def test_there_are_no_application_delete_tools():
+def test_the_application_delete_tools_take_one_id_and_are_in_a_delete_group():
     names = {tool.name for tool in mcp_tool_registry.get_all()}
 
     for application_type in ("database", "automation", "dashboard", "builder"):
-        assert f"delete_{application_type}" not in names
+        tool = mcp_tool_registry.get(f"delete_{application_type}")
+        assert tool.group.endswith("_delete")
         assert f"delete_{application_type}s" not in names
 
 
