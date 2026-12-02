@@ -1,3 +1,4 @@
+from contextlib import ExitStack
 from unittest.mock import patch
 
 from django.db import transaction
@@ -8,18 +9,25 @@ from rest_framework.status import (
     HTTP_200_OK,
     HTTP_202_ACCEPTED,
     HTTP_400_BAD_REQUEST,
+    HTTP_401_UNAUTHORIZED,
     HTTP_404_NOT_FOUND,
 )
 
 from baserow.contrib.ai_field.handler import AIFieldHandler
-from baserow.contrib.ai_field.models import AIFieldScheduledUpdate
+from baserow.contrib.ai_field.models import AIFieldScheduledUpdate, GenerateAIValuesJob
 from baserow.contrib.ai_field.tasks import (
-    run_queued_ai_field_generation,
     requeue_stale_ai_field_generations,
+    run_queued_ai_field_generation,
     schedule_ai_field_generation,
 )
 from baserow.contrib.database.fields.handler import FieldHandler
+from baserow.contrib.database.rows.operations import UpdateDatabaseRowOperationType
+from baserow.contrib.database.views.operations import UpdateViewRowOperationType
+from baserow.core.exceptions import PermissionDenied
+from baserow.core.handler import CoreHandler
 from baserow.core.jobs.handler import JobHandler
+from baserow.core.jobs.registries import job_type_registry
+from baserow.core.utils import Progress
 
 
 def _create_ai_field(data_fixture, user, table, source, **kwargs):
@@ -248,3 +256,94 @@ def test_dependency_change_schedules_rows(data_fixture, ai_setup):
     assert AIFieldScheduledUpdate.objects.filter(
         field_id=field.id, row_id=rows[0].id
     ).exists()
+
+
+def _deny_row_updates():
+    """Denies only the update of rows, the user can still see the fields."""
+
+    denied = (UpdateDatabaseRowOperationType.type, UpdateViewRowOperationType.type)
+    original_single = CoreHandler.check_permissions
+    original_multiple = CoreHandler.check_multiple_permissions
+
+    def check_permissions(self, actor, operation_name, *args, **kwargs):
+        if operation_name in denied:
+            raise PermissionDenied()
+        return original_single(self, actor, operation_name, *args, **kwargs)
+
+    def check_multiple_permissions(self, checks, *args, **kwargs):
+        results = original_multiple(self, checks, *args, **kwargs)
+        return {
+            check: PermissionDenied() if check.operation_name in denied else result
+            for check, result in results.items()
+        }
+
+    stack = ExitStack()
+    stack.enter_context(
+        patch.object(CoreHandler, "check_permissions", check_permissions)
+    )
+    stack.enter_context(
+        patch.object(
+            CoreHandler, "check_multiple_permissions", check_multiple_permissions
+        )
+    )
+    return stack
+
+
+@pytest.mark.django_db(transaction=True)
+def test_generate_values_api_requires_row_update_permission(
+    data_fixture, api_client, ai_setup
+):
+    user, table, source, field, rows = ai_setup
+    token = data_fixture.generate_token(user)
+    url = reverse(
+        "api:ai_field:async_generate_ai_field_values", kwargs={"field_id": field.id}
+    )
+
+    with _deny_row_updates():
+        response = api_client.post(
+            url,
+            {"row_ids": [rows[0].id]},
+            format="json",
+            HTTP_AUTHORIZATION=f"JWT {token}",
+        )
+    assert response.status_code == HTTP_401_UNAUTHORIZED
+    assert response.json()["error"] == "PERMISSION_DENIED"
+    assert not GenerateAIValuesJob.objects.exists()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_generate_job_requires_row_update_permission(data_fixture, ai_setup):
+    user, table, source, field, rows = ai_setup
+    view = data_fixture.create_grid_view(user=user, table=table)
+
+    with _deny_row_updates():
+        with pytest.raises(PermissionDenied):
+            JobHandler().create_and_start_job(
+                user, "generate_ai_values", sync=True, field_id=field.id
+            )
+        with pytest.raises(PermissionDenied):
+            JobHandler().create_and_start_job(
+                user,
+                "generate_ai_values",
+                sync=True,
+                field_id=field.id,
+                view_id=view.id,
+            )
+
+    # Without the restriction the same request works.
+    job = JobHandler().create_and_start_job(
+        user, "generate_ai_values", sync=True, field_id=field.id, view_id=view.id
+    )
+    assert job.state == "finished"
+
+
+@pytest.mark.django_db(transaction=True)
+def test_running_generate_job_requires_row_update_permission(data_fixture, ai_setup):
+    user, table, source, field, rows = ai_setup
+    job = JobHandler().create_and_start_job(
+        user, "generate_ai_values", sync=True, field_id=field.id, row_ids=[rows[0].id]
+    )
+
+    with _deny_row_updates():
+        with pytest.raises(PermissionDenied):
+            job_type_registry.get("generate_ai_values").run(job, Progress(100))

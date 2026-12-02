@@ -17,7 +17,6 @@ from baserow.contrib.database.api.fields.errors import ERROR_FIELD_DOES_NOT_EXIS
 from baserow.contrib.database.api.rows.errors import ERROR_ROW_DOES_NOT_EXIST
 from baserow.contrib.database.api.views.errors import ERROR_VIEW_DOES_NOT_EXIST
 from baserow.contrib.database.fields.exceptions import FieldDoesNotExist
-from baserow.contrib.database.fields.operations import ListFieldsOperationType
 from baserow.contrib.database.fields.registries import field_type_registry
 from baserow.contrib.database.rows.exceptions import RowDoesNotExist
 from baserow.contrib.database.rows.signals import rows_ai_values_generation_error
@@ -38,7 +37,6 @@ from baserow.core.generative_ai.usage import (
     get_ai_usage_plugin_data,
     notify_ai_usage_preparing,
 )
-from baserow.core.handler import CoreHandler
 from baserow.core.job_types import _empty_transaction_context
 from baserow.core.jobs.exceptions import MaxJobCountExceeded
 from baserow.core.jobs.models import JobQuerySet
@@ -55,6 +53,7 @@ from .exceptions import AIFieldPromptInvalidError, AIFieldProviderError
 from .generator import AIValueGenerator
 from .handler import AIFieldHandler
 from .models import AIField, AIFieldScheduledUpdate, GenerateAIValuesJob
+from .permissions import check_can_generate_ai_values
 from .validation import get_ai_prompt_error
 
 # How many rows are read from the database at once.
@@ -190,9 +189,14 @@ class GenerateAIValuesJobType(JobType):
 
         table = field.table
         workspace = table.database.workspace
-        CoreHandler().check_permissions(
-            user, ListFieldsOperationType.type, workspace=workspace, context=table
-        )
+
+        # A view selects the rows, and then the permissions on the view apply.
+        view = None
+        if values.get("view_id") is not None:
+            view = ViewHandler().get_view_as_user(
+                user, values["view_id"], table_id=table.id
+            )
+        check_can_generate_ai_values(user, table, view)
 
         # The model check comes before the prompt check, because an unavailable model
         # is something the user can't fix in the prompt.
@@ -218,10 +222,7 @@ class GenerateAIValuesJobType(JobType):
             if missing:
                 raise RowDoesNotExist(missing)
             prepared["row_ids"] = row_ids
-        elif values.get("view_id") is not None:
-            view = ViewHandler().get_view_as_user(
-                user, values["view_id"], table_id=table.id
-            )
+        elif view is not None:
             prepared["view_id"] = view.id
 
         prepared["only_empty"] = bool(values.get("only_empty", False))
@@ -271,9 +272,10 @@ class GenerateAIValuesJobType(JobType):
         table = field.table
         workspace = table.database.workspace
 
-        CoreHandler().check_permissions(
-            user, ListFieldsOperationType.type, workspace=workspace, context=table
-        )
+        view = None
+        if job.mode == GenerateAIValuesJob.MODE_VIEW:
+            view = ViewHandler().get_view_as_user(user, job.view_id, table_id=table.id)
+        check_can_generate_ai_values(user, table, view)
 
         try:
             AIFieldHandler.get_supported_generative_model(
