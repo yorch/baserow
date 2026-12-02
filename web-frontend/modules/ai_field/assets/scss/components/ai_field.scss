@@ -1,0 +1,32 @@
+.field-ai-sub-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.generate-ai-values-modal__description {
+  margin-bottom: 16px;
+  color: $palette-neutral-1000;
+}
+
+.row-edit-field-ai__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.row-edit-field-ai__error {
+  color: $palette-neutral-1000;
+  font-size: 12px;
+}
+
+.formula-field-ai {
+  margin-top: 8px;
+}
+
+.formula-field-ai__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}

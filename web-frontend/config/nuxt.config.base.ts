@@ -20,6 +20,7 @@ import pkg from '../package.json'
 const baserowModules = [
   `./modules/core/module.js`,
   `./modules/export_types/module.js`,
+  `./modules/ai_field/module.js`,
   `./modules/database/module.js`,
   `./modules/row_comments/module.js`,
   `./modules/dashboard/module.js`,

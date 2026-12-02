@@ -71,3 +71,20 @@ Historical context and design decisions for this fork. Keep this updated.
   Tests needing a user source type, personal views, AI field, charts or kuma-only handler behaviour were deleted;
   restore them from the parent of the detach commit (they are core tests) when the matching feature is re-implemented.
 - `makemigrations --check` reports `FormView.mode` choices drift (survey mode not registered) until survey mode returns.
+
+### ai_field (2026-12-02)
+
+- New app `baserow.contrib.ai_field` (backend) and `web-frontend/modules/ai_field`. The prompt is stored in a core
+  `FormulaField` (JSON formula object); other fields are referenced as `get('fields.field_<id>')`.
+- `AIFieldType` delegates every cell behaviour to the output's Baserow field type (text -> long_text, choice ->
+  single_select) through `_delegating(...)`; the frontend does the same with `DELEGATED_METHODS` in `fieldTypes.js`.
+- Converting to AI, or switching output type, recreates the column (values dropped). Non-duplicate imports disable
+  auto update. The `user_websocket_id` legacy job column was not recreated.
+- Jobs run without a surrounding transaction: only the main thread touches the DB, row values are committed one by one.
+- Auto update: `AIFieldScheduledUpdate` rows (debounce queue) + singleton celery task per field + periodic cleanup (5 min).
+  Env vars `BASEROW_AI_FIELD_MAX_CONCURRENT_GENERATIONS` (5) and `BASEROW_AI_FIELD_AUTO_UPDATE_DEBOUNCE_TIME` (3).
+- API is mounted through a `Plugin` (namespace `ai_field`): `/api/database/fields/<id>/generate-ai-field-values/` (rows)
+  and `/api/database/fields/table/<id>/generate-ai-formula/`. View/table generation uses the generic `POST /api/jobs/`.
+- The formula form hook is `FormulaFieldType.getAdditionalFormInputComponents`, extended from the ai_field plugin (no core change).
+- The stub `ai_fields` feature type was removed from `tests/conftest.py`; the `kuma` stub stays.
+- Known gaps: no MCP tools, no multiple-choice output, distribution aggregation not delegated.
