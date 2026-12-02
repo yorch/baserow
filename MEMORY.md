@@ -35,6 +35,25 @@ Historical context and design decisions for this fork. Keep this updated.
 - **Images**: publish to `ghcr.io/yorch/baserow/<image>` (backend, web-frontend, baserow
   all-in-one, cloudron). Remove Docker Hub / SaaS publishing, project-board and helm-upload workflows.
 
+- **Rebuild strategy: BIG BANG** (owner's choice, 2026-12-02). `premium/` and `enterprise/` were
+  deleted in commit 62b51ea6; the tree is MIT-only from there. Implementers rebuild each feature
+  from `docs/reimplementation/specs/*.md` ONLY and must never read the deleted code from git
+  history (`git show`, `git log -p`, old checkouts of premium/ or enterprise/ paths).
+- **Layout of rebuilt features**: one new Django app per feature group under
+  `backend/src/baserow/contrib/<name>/` and one Nuxt module per group under
+  `web-frontend/modules/<name>/`, each with its own migrations, tests and `locales/en.json`, so
+  agents do not collide on shared files. No license gating anywhere: every feature always on.
+- Specs were authored by reading the proprietary code (behaviour only); committed under
+  `docs/reimplementation/specs/` so later sessions survive container restarts.
+
 ## Progress log
+
+- Telemetry removed (backend, frontend); adversarial review done and findings fixed.
+- advocate + circular_reference_checker rewritten as MIT code.
+- CI publishes to ghcr.io/yorch/baserow/<image>; upstream-only workflows deleted.
+- 15 clean-room behavioural specs written.
+- premium/ + enterprise/ deleted; core detachment in progress.
+- TODO: rebuild features (waves), MCP expansion (incl. staff-scoped admin endpoints), README/docs,
+  regenerate e2e fixture dump, decide on built-in templates loading third-party CDNs.
 
 (see git history; one commit per logical group)
