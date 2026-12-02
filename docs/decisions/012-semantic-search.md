@@ -4,7 +4,7 @@
 | ------------ | -------------------------------------------- |
 | Status       | Proposed                                     |
 | Date         | 2026-10-27                                   |
-| Issue        | https://github.com/baserow/baserow/pull/6470 |
+| Issue        | https://github.com/yorch/baserow/pull/6470 |
 | Author       | Bram Wiepjes (@bram2w)                       |
 | Contributors | Davide Silvestri (@silvestrid)               |
 

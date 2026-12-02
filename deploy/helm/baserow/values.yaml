@@ -44,7 +44,7 @@
 ##
 global:
   baserow:
-    imageRegistry: baserow
+    imageRegistry: ghcr.io/yorch/baserow
     image:
       tag: 3.0.0
     imagePullSecrets: []

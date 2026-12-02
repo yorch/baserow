@@ -20,7 +20,7 @@ self-hosted install:
 * **Routing.** Besides `/api/` and `/ws/`, the reverse proxy must send `/mcp`,
   `/oauth/`, `/.well-known/oauth-authorization-server` and
   `/.well-known/oauth-protected-resource` to the backend. `/mcp` must reach the ASGI
-  backend. The [Caddyfile](https://github.com/baserow/baserow/blob/master/Caddyfile),
+  backend. The [Caddyfile](https://github.com/yorch/baserow/blob/develop/Caddyfile),
   the [Nginx](install-behind-nginx.md), [Apache](install-behind-apache.md) and
   [K8S](install-with-k8s.md) guides already do this. To submit your own ChatGPT app
   to OpenAI, also send `/.well-known/openai-apps-challenge` to the backend and set

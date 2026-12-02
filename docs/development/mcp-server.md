@@ -20,7 +20,7 @@ ActionTypes → Django ORM
 ```
 
 - **MCPTool** (`registries.py`) — Base class for all tools. Subclasses define a `type`, a Pydantic `input_schema`, and implement `_sync_call()`. Tools with `enabled = False` are registered but hidden from MCP clients.
-- **Services layer** (`services.py`) — Workspace-scoped database operations. Shared by both MCP tools and the enterprise AI assistant.
+- **Services layer** (`services.py`) — Workspace-scoped database operations. Shared by both MCP tools and the AI assistant (Kuma).
 - **Shared tools** (`baserow/core/tools/`, `baserow/contrib/database/tools/`) — Tool functions that MCP, Kuma and the Agent Builder all call. A shared tool takes a `ToolContext` (user, workspace, status callback) plus arguments annotated with `Annotated[..., Field(description=...)]`, and knows nothing about the client. `FunctionMCPTool` builds its MCP input schema from the signature and its description from the docstring; MCP-only metadata (title, group, read-only) is set where it is registered, for example `contrib/database/mcp/views/tools.py`. Kuma wraps the same function in its own tool, which adds Kuma's argument (`thought`) and guidance.
 - **Action types** — All mutations go through Baserow's action-type layer, so operations are audit-logged. Kuma's writes can be undone, and so can writes over MCP with the `undo` tool, see the note on undo below.
 - **Workspace isolation** — Every service function enforces workspace-scoped access. Tools cannot touch data outside the endpoint's workspace.
@@ -96,6 +96,8 @@ OpenAI verifies the domain of a submitted ChatGPT app by fetching `/.well-known/
 
 ## Tools
 
+The complete list of groups and tools, including the workspace management, team and role, agent channel and staff-scoped `admin_*` tools, is in the [MCP user documentation](../mcp/index.md). The table below describes the original database, automation, dashboard and builder tools in detail.
+
 "On for a new key" is what a new endpoint key starts with: every read-only tool that isn't `off_by_default`, plus the `LEGACY_DEFAULT_TOOLS`. OAuth clients choose their tools on the consent page. "Destructive" is the `destructiveHint` that clients use to ask for confirmation. Tools with `enabled = False` are hidden from MCP clients and the consent page.
 
 | Tool | Group | On for a new key | Destructive | Description |
@@ -109,8 +111,8 @@ OpenAI verifies the domain of a submitted ChatGPT app by fetching `/.well-known/
 | `get_table_schema` | `database_read` | on | no | Get field definitions for one or more tables (shared with Kuma) |
 | `list_table_rows` | `database_read` | on | no | List rows with optional search and pagination |
 | `list_views` | `database_read` | on | no | List the views of a table (shared with Kuma) |
-| `list_row_comments` | `database_read` | on | no | List a row's comments as plain text. Needs premium (shared with Kuma) |
-| `search_row_comments` | `database_read` | on | no | Find the comments of a database, newest first, by table, mentioned user, author and date. Needs premium |
+| `list_row_comments` | `database_read` | on | no | List a row's comments as plain text. (shared with Kuma) |
+| `search_row_comments` | `database_read` | on | no | Find the comments of a database, newest first, by table, mentioned user, author and date. |
 | `create_rows` | `database_edit` | on | no | Create one or more rows using field names |
 | `update_rows` | `database_edit` | on | yes | Update rows by ID using field names |
 | `create_database` | `database_edit` | off | no | Create one database (shared with Kuma) |
@@ -122,9 +124,9 @@ OpenAI verifies the domain of a submitted ChatGPT app by fetching `/.well-known/
 | `create_view_filters` | `database_edit` | off | no | Add filters to views (shared with Kuma) |
 | `set_view_sorts` | `database_edit` | off | yes | Replace the sorts of a view (shared with Kuma) |
 | `set_field_visibility` | `database_edit` | off | no | Hide or show fields in a view (shared with Kuma) |
-| `add_row_colours` | `database_edit` | off | no | Colour rows by a single select field or by conditions. Needs premium (shared with Kuma) |
+| `add_row_colours` | `database_edit` | off | no | Colour rows by a single select field or by conditions. (shared with Kuma) |
 | `update_table` | `database_edit` | disabled | yes | Rename a table |
-| `create_row_comments` | `database_edit` | off | no | Post plain text comments on rows. Needs premium (shared with Kuma) |
+| `create_row_comments` | `database_edit` | off | no | Post plain text comments on rows. (shared with Kuma) |
 | `delete_rows` | `database_delete` | on | yes | Delete rows by ID |
 | `delete_fields` | `database_delete` | off | yes | Delete (trash) fields (shared with Kuma) |
 | `delete_views` | `database_delete` | off | yes | Delete (trash) views (shared with Kuma) |
@@ -149,7 +151,7 @@ OpenAI verifies the domain of a submitted ChatGPT app by fetching `/.well-known/
 | `create_widgets` | `dashboard_edit` | off | no | Add summary, chart and pie chart widgets to a dashboard |
 | `update_widgets` | `dashboard_edit` | off | yes | Change a widget's title, chart type, or what it shows |
 | `delete_widgets` | `dashboard_delete` | off | yes | Delete (trash) widgets |
-| `list_audit_log` | `audit_log_read` | off | no | List who did what in this workspace, with an optional text search of at most 90 days. Needs advanced or enterprise and a workspace admin (shared with Kuma) |
+| `list_audit_log` | `audit_log_read` | off | no | List who did what in this workspace, with an optional text search of at most 90 days. Needs a workspace admin (shared with Kuma) |
 | `list_builders` | `builder_read` | on | no | List the application builders of the workspace, a page at a time. Kuma's `list_builders` lists every application type |
 | `list_pages` | `builder_read` | on | no | List the pages of an application builder (shared with Kuma) |
 | `list_data_sources` | `builder_read` | on | no | List the data sources of a page (shared with Kuma) |
@@ -197,7 +199,7 @@ The application tools `create_database`, `create_automation`, `create_dashboard`
 
 `create_workflows` makes draft workflows, which do nothing. `publish_workflow` makes one live and is destructive, because it replaces the live copy and starts real effects such as sent emails and written rows; the client should ask the user first. `pause_workflow` stops a live workflow, and publishing again makes it live with the current draft. It is destructive too, because events while a workflow is paused are never run. `move_elements` is destructive because it changes where existing elements are.
 
-The application builder tools are registered by the builder app (`baserow.contrib.builder.mcp`) and need no licence. `setup_user_source` and the `auth_form` element need enterprise code, so `setup_user_source` is registered by the enterprise app, and an instance running with `BASEROW_OSS_ONLY` has the other builder tools without it; there, creating an `auth_form` is refused. They are in the `builder_read`, `builder_edit` and `builder_delete` groups. `builder_read` is part of the "Read only" preset. `builder_delete` holds `delete_element_items`, which deletes table columns and menu items with their click actions. Over MCP `update_element` can't remove them; Kuma's `update_element` still can. There is no tool for deleting an application, a page or an element. The shared code is in `baserow/contrib/builder/tools/`, with login in `baserow_enterprise/builder/tools/`, and an MCP tool never offers the Kuma-only parameters (`known_refs`, `known_data_source_refs`, `column_name_beats_description`, `defer_required_formulas`). A formula that is not valid comes back in `formula_errors` for the client to fix with the matching `update_` tool, and no model is called. A table column's formula is the exception: a new or changed one that is not valid refuses the whole `update_element`. When `update_element` changes the text of a button that also shows a notification, the result has a `note` naming that action, which stays as it was. The action tools say `element_action` because an action in the automation tools is a workflow node. Kuma uses the same names, and also has `add_element_action_field_mapping`, which MCP leaves out because `update_element_action` sets one field value and keeps the others. `set_theme`, `update_builder`, `update_page`, `update_data_source`, `update_element`, `update_element_style` and `update_element_action` are destructive (as is `delete_element_items`), because each overwrites stored values: `set_theme` replaces every theme setting, `update_element_action` also clears an action's field values when it moves to another table, and the rest replace the values they're given. `update_database`, `update_automation` and `update_dashboard` are destructive for the same reason, like `update_table`.
+The application builder tools are registered by the builder app (`baserow.contrib.builder.mcp`) and need no licence. `setup_user_source` and the `auth_form` element are deferred in this fork. They are in the `builder_read`, `builder_edit` and `builder_delete` groups. `builder_read` is part of the "Read only" preset. `builder_delete` holds `delete_element_items`, which deletes table columns and menu items with their click actions. Over MCP `update_element` can't remove them; Kuma's `update_element` still can. There is no tool for deleting an application, a page or an element. The shared code is in `baserow/contrib/builder/tools/`, and an MCP tool never offers the Kuma-only parameters (`known_refs`, `known_data_source_refs`, `column_name_beats_description`, `defer_required_formulas`). A formula that is not valid comes back in `formula_errors` for the client to fix with the matching `update_` tool, and no model is called. A table column's formula is the exception: a new or changed one that is not valid refuses the whole `update_element`. When `update_element` changes the text of a button that also shows a notification, the result has a `note` naming that action, which stays as it was. The action tools say `element_action` because an action in the automation tools is a workflow node. Kuma uses the same names, and also has `add_element_action_field_mapping`, which MCP leaves out because `update_element_action` sets one field value and keeps the others. `set_theme`, `update_builder`, `update_page`, `update_data_source`, `update_element`, `update_element_style` and `update_element_action` are destructive (as is `delete_element_items`), because each overwrites stored values: `set_theme` replaces every theme setting, `update_element_action` also clears an action's field values when it moves to another table, and the rest replace the values they're given. `update_database`, `update_automation` and `update_dashboard` are destructive for the same reason, like `update_table`.
 
 Every tool call runs with the undo session `mcp-<endpoint id>`, the same for each request because Streamable HTTP keeps no connection, and with a new action group, so the `undo` tool takes back everything one call changed. It only finds changes made through the same endpoint key or OAuth grant, never the browser's, and every client and chat on that key or grant shares one undo history: Ctrl+Z in Baserow doesn't undo MCP writes, and `undo` doesn't undo changes made in the web app. The undo API (`/api/user/undo/`) reaches them too when it's sent the `ClientSessionId: mcp-<endpoint id>` header by the endpoint's user. It undoes at most `MAX_UNDOABLE_ACTIONS_PER_ACTION_GROUP` actions of a call per request, and it doesn't wait for or hold back the endpoint's running MCP calls.
 
@@ -205,7 +207,7 @@ Nothing holds back the endpoint's other calls while `undo` or `redo` runs. When 
 
 The data source filter tools are in their own groups (`data_sources_read`, `data_sources_edit`), outside the "Read only" preset. They work on builder data sources, dashboard data sources and automation nodes that list, get or aggregate rows (`baserow/contrib/integrations/local_baserow/service_filters/`). Each owner registers a `ServiceFilterTargetType` that finds it, checks permissions, checks its formula values and saves through its own undoable action. `update_service_filters` takes structured operations (`add_filter`, `update_filter`, `delete_filter`, group operations, `set_filter_type`) and applies all of them or none. A builder data source's formula values may only read the page parameters and the user; an automation node's only the nodes running before it; a dashboard's are raw values, and it has no filter groups. Kuma uses the same functions, but turns the user's words into operations with its own agent first, both in the chat and from "Create with Kuma" in the filter form.
 
-The audit log tools are in their own group (`audit_log_read`), registered by the enterprise app. They are off in the "Read only" preset and on new endpoint keys (`off_by_default`), so a user has to turn them on. They only read the audit log of the endpoint's workspace, not the instance-wide log.
+The audit log tools are in their own group (`audit_log_read`), registered by the `access_security` app. They are off in the "Read only" preset and on new endpoint keys (`off_by_default`), so a user has to turn them on. They only read the audit log of the endpoint's workspace, not the instance-wide log.
 
 ## Adding a new tool
 
@@ -232,8 +234,8 @@ just b test tests/baserow/contrib/database/mcp/
 # Endpoint API
 just b test tests/baserow/api/test_mcp_views.py
 
-# OAuth audit log (enterprise)
-just b test ../enterprise/backend/tests/baserow_enterprise_tests/audit_log/test_mcp_oauth_audit_log.py
+# Audit log tools
+just b test tests/baserow/contrib/access_security/audit_log
 
 # Service layer only
 just b test tests/baserow/contrib/database/mcp/test_mcp_services.py

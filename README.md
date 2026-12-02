@@ -1,42 +1,69 @@
-## Baserow: the open-source no-code platform for your data, AI agents, and apps
+## Baserow (MIT fork): the fully open-source no-code platform for your data, AI agents, and apps
 
 Baserow is an open-source no-code platform where your team and AI agents work on the
 same data. Organize your data in a shared database, then build AI agents,
-automations, applications, and dashboards on top of it, all without writing code. Use
-Baserow Cloud or self-host it on your own infrastructure to keep full control of your
-data. Baserow is trusted by over 200,000 users and is GDPR, HIPAA, and SOC 2 Type II
-compliant.
+automations, applications, and dashboards on top of it, all without writing code.
+Self-host it on your own infrastructure to keep full control of your data.
+
+This repository is a fork of [Baserow](https://github.com/baserow/baserow) that is
+**100% MIT licensed**. Every feature that is a paid premium or enterprise add-on
+upstream was rebuilt as original MIT code and is **included and always on**: there are
+no editions, licence keys, seat limits or upsell screens, and **no telemetry**.
 
 Baserow has five builders that work together:
 
-* **Databases**: a spreadsheet-like database that combines ease of use with powerful
+- **Databases**: a spreadsheet-like database that combines ease of use with powerful
   data organization.
-* **AI agents**: give agents tasks to carry out on your data, alongside your team.
-* **Automations**: replace repetitive manual work with automated workflows.
-* **Applications**: build apps and portals, and publish them on your own domain.
-* **Dashboards**: visualize your data with charts and summaries.
+- **AI agents**: give agents tasks to carry out on your data, alongside your team.
+- **Automations**: replace repetitive manual work with automated workflows.
+- **Applications**: build apps and portals, and publish them on your own domain.
+- **Dashboards**: visualize your data with charts and summaries.
 
-Why teams choose Baserow:
+## What is included
 
-* Easily self-hosted with no storage restrictions or sign-up on https://baserow.io to
-  get started immediately.
-* Kuma, the built-in AI assistant, builds complete solutions from a single prompt.
-* Powerful MCP server that connects easily via OAuth. Everything Kuma can do, and most
-  other actions, are available as MCP tools, with plugins for Claude, ChatGPT, and more.
-* GDPR, HIPAA, and SOC 2 Type II compliant.
-* An open-source alternative to Airtable.
-* Open-core with all non-premium and non-enterprise features under
-  the [MIT License](https://choosealicense.com/licenses/mit/) allowing commercial and
-  private use.
-* Headless and API first.
-* Uses popular frameworks and tools like [Django](https://www.djangoproject.com/),
+Everything below is part of the regular code base. See [docs/features.md](docs/features.md)
+for details and where each feature lives.
+
+- **Views**: grid, gallery, form, **kanban**, **calendar** (iCal feed) and
+  **timeline**, **personal views**, **form survey mode** and **row coloring**.
+- **Data**: **JSON, XML and Excel export**, **row comments** with mentions, the
+  **AI field**, **date dependencies**, **data sync types** (Jira, GitHub, GitLab,
+  HubSpot, local table and two-way PostgreSQL), **semantic search**, manual and
+  **automatic snapshots**, and the **data scanner**.
+- **Dashboards and applications**: **charts**, custom code, the sandboxed **code
+  runner** and other builder extras.
+- **Access and security**: **roles and teams**, **SSO** (SAML, OpenID Connect and
+  OAuth2), the **audit log**, **field level permissions** and **secure file serve**.
+- **AI**: **Kuma**, the built-in AI assistant, **agents** (public chat, website widget
+  and participation rules).
+- **MCP server**: connect Claude, ChatGPT and other MCP clients over OAuth. Everything
+  Kuma can do, and most other actions, are available as MCP tools, grouped so users
+  choose what a client may do. Instance admins can also create a staff-scoped admin
+  endpoint to administer the whole instance. See [docs/mcp](docs/mcp/index.md).
+- **Headless and API first**, built on [Django](https://www.djangoproject.com/),
   [Vue.js](https://vuejs.org/) and [PostgreSQL](https://www.postgresql.org/).
 
-[![Deploy to Heroku](https://www.herokucdn.com/deploy/button.svg)](https://www.heroku.com/deploy/?template=https://github.com/baserow/baserow/tree/master)
+## Quick start
+
+Images are built and published to the GitHub Container Registry by this repository's
+CI (see [CI/CD](docs/development/ci-cd.md)):
+
+| Image                                | Purpose                                 |
+| ------------------------------------ | --------------------------------------- |
+| `ghcr.io/yorch/baserow/baserow`      | All-in-one image, the easiest way to go |
+| `ghcr.io/yorch/baserow/backend`      | Standalone backend service              |
+| `ghcr.io/yorch/baserow/web-frontend` | Standalone web-frontend service         |
+| `ghcr.io/yorch/baserow/cloudron`     | Cloudron package                        |
 
 ```bash
 docker run -v baserow_data:/baserow/data -p 80:80 -p 443:443 ghcr.io/yorch/baserow/baserow:3.0.0
 ```
+
+> **Fresh installs only.** This fork cannot upgrade a database created by an upstream
+> Baserow installation that used the premium or enterprise plugins, because the
+> rebuilt features use their own tables. See
+> [docs/installation/fresh-installs-only.md](docs/installation/fresh-installs-only.md)
+> for how to move your data.
 
 ![Baserow database builder](docs/assets/screenshot.png "Baserow database builder screenshot")
 
@@ -52,35 +79,54 @@ docker run -v baserow_data:/baserow/data -p 80:80 -p 443:443 ghcr.io/yorch/baser
 
 ## Get Involved
 
-Join our forum at https://community.baserow.io/. See
-[CONTRIBUTING.md](./CONTRIBUTING.md) for how to get involved.
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for how to get involved. Issues and pull
+requests for this fork go to https://github.com/yorch/baserow.
 
 ## Installation
 
-* [**Docker**](docs/installation/install-with-docker.md)
-* [**Helm**](docs/installation/install-with-helm.md)
-* [**Docker Compose** ](docs/installation/install-with-docker-compose.md)
-* [**Heroku**: Easily install and scale up Baserow on Heroku.](docs/installation/install-on-heroku.md)
-* [**Render**: Easily install and scale up Baserow on Render.](docs/installation/install-on-render.md)
-* [**Digital Ocean**: Easily install and scale up Baserow on Digital Ocean.](docs/installation/install-on-digital-ocean.md)
-* [**AWS**: Install in a scalable way on AWS](docs/installation/install-on-aws.md)
-* [**Cloudron**: Install and update Baserow on your own Cloudron server.](docs/installation/install-on-cloudron.md)
-* [**Railway**: Install Baserow via Railway.](docs/installation/install-on-railway.md)
-* [**Elestio**: Fully managed by Elestio.](https://elest.io/open-source/baserow)
+- [**Docker**](docs/installation/install-with-docker.md)
+- [**Docker Compose**](docs/installation/install-with-docker-compose.md)
+- [**Helm**](docs/installation/install-with-helm.md)
+- [**Standalone images**](docs/installation/install-using-standalone-images.md)
+- [**Heroku**](docs/installation/install-on-heroku.md)
+- [**Render**](docs/installation/install-on-render.md)
+- [**Digital Ocean**](docs/installation/install-on-digital-ocean.md)
+- [**AWS**](docs/installation/install-on-aws.md)
+- [**Cloudron**](docs/installation/install-on-cloudron.md)
+- [**Railway**](docs/installation/install-on-railway.md)
 
-## Official documentation
+All [configuration options](docs/installation/configuration.md) are environment
+variables.
 
-The official documentation can be found on the website at https://baserow.io/docs/index
-or [here](./docs/index.md) inside the repository. The API docs can be found here at
-https://api.baserow.io/api/redoc/ or if you are looking for the OpenAPI schema here
-https://api.baserow.io/api/schema.json.
+## Images and CI
+
+GitHub Actions builds, tests and publishes the images to
+`ghcr.io/yorch/baserow/<image>` using only the built-in `GITHUB_TOKEN`:
+
+- Pushes to `develop` publish `<image>:develop-latest` once all tests pass, and every
+  tested commit on `develop` or `master` is available as `<image>:ci-tested-<sha>`.
+- Pushing a git tag such as `3.0.1` publishes multi-arch (amd64 and arm64) images tagged
+  `3.0.1`, `3.0` and `latest` (pre-releases such as `3.0.1-rc1` only get their own tag).
+- Pull requests from forks never push images.
+
+Make the packages public in the GitHub package settings to pull them without logging
+in. Details are in [docs/development/ci-cd.md](docs/development/ci-cd.md).
+
+## Documentation
+
+The documentation is inside the repository, start at [docs/index.md](./docs/index.md).
+Useful entry points: the [feature overview](docs/features.md), the
+[configuration reference](docs/installation/configuration.md), the
+[MCP server](docs/mcp/index.md) and the [REST API](docs/apis/rest-api.md). Every
+running instance also serves its API documentation at `/api/redoc/` and the OpenAPI
+schema at `/api/schema.json`.
 
 ## Development environment
 
 If you want to contribute to Baserow you can setup a development environment like so:
 
 ```bash
-git clone https://github.com/baserow/baserow.git
+git clone https://github.com/yorch/baserow.git
 cd baserow
 
 just dc-dev build --parallel
@@ -92,7 +138,7 @@ Visit [http://localhost:3000](http://localhost:3000) in your browser to see a wo
 version in development mode with hot code reloading and other dev features enabled.
 
 More detailed instructions and more information about the development environment can be
-found at [https://baserow.io/docs/development/development-environment](./docs/development/development-environment.md).
+found at [docs/development/development-environment.md](./docs/development/development-environment.md).
 
 ## Why Baserow?
 
@@ -103,14 +149,13 @@ AI agents, automations, apps, and dashboards from there.
 
 ## Meta
 
-Created by Baserow B.V. - bram@baserow.io.
-
-Distributes under the MIT license. See `LICENSE` for more information.
+Distributed under the MIT license, see `LICENSE`. This fork is derived from
+[Baserow](https://github.com/baserow/baserow), created by Baserow B.V., and keeps its
+copyright notice. Components under other licenses (such as the Inter font and the
+documentation) are listed in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
 
 Version: 3.0.0
 
-The official repository can be found at https://github.com/baserow/baserow.
+The repository of this fork can be found at https://github.com/yorch/baserow.
 
 The changelog can be found [here](./changelog.md).
-
-Become a GitHub Sponsor [here](https://github.com/sponsors/bram2w).
