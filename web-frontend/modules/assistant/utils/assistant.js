@@ -87,7 +87,7 @@ let memoryTabId = null
 /** An id for this browser tab, so only the tab that asked follows navigation. */
 export function getTabId() {
   if (memoryTabId) return memoryTabId
-  let id = null
+  let id
   try {
     id = window.sessionStorage.getItem(TAB_ID_KEY)
   } catch {
