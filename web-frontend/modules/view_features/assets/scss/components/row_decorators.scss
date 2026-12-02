@@ -1,0 +1,10 @@
+// The left border of a decorated row. The colour itself comes from the
+// `background-color--<name>` utility classes of core. Cards of the gallery and kanban
+// views style their own variant.
+.left-border-decorator {
+  @include absolute(0, auto, 0, 0);
+
+  width: 3px;
+  z-index: 1;
+  pointer-events: none;
+}
