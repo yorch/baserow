@@ -7,11 +7,19 @@ class WorkspaceAutomationConfig(AppConfig):
 
     def ready(self):
         from baserow.core.action.registries import action_type_registry
+        from baserow.core.jobs.registries import job_type_registry
         from baserow.core.notifications.registries import notification_type_registry
         from baserow.core.permission_manager import BasicPermissionManagerType
         from baserow.core.registries import operation_type_registry, plugin_registry
 
         from .plugins import WorkspaceAutomationPlugin
+        from .scanner.actions import (
+            CreateDataScanActionType,
+            DeleteDataScanActionType,
+            UpdateDataScanActionType,
+        )
+        from .scanner.job_types import DataScanResultExportJobType
+        from .scanner.notification_types import DataScanNewResultsNotificationType
         from .snapshots.actions import (
             CreateApplicationAutomaticSnapshotScheduleActionType,
             CreateWorkspaceAutomaticSnapshotScheduleActionType,
@@ -56,3 +64,13 @@ class WorkspaceAutomationConfig(AppConfig):
             action_type_registry.register(action_type())
 
         notification_type_registry.register(AutomaticSnapshotFailedNotificationType())
+
+        for action_type in (
+            CreateDataScanActionType,
+            UpdateDataScanActionType,
+            DeleteDataScanActionType,
+        ):
+            action_type_registry.register(action_type())
+
+        notification_type_registry.register(DataScanNewResultsNotificationType())
+        job_type_registry.register(DataScanResultExportJobType())
