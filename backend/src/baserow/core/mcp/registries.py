@@ -14,6 +14,7 @@ from typing import (
 )
 from uuid import uuid4
 
+from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 
 from asgiref.sync import sync_to_async
@@ -24,6 +25,7 @@ from baserow.core.mcp.constants import LEGACY_DEFAULT_TOOLS
 from baserow.core.mcp.exceptions import MCPToolInputError, format_validation_error
 from baserow.core.mcp.models import MCPEndpoint
 from baserow.core.registry import Instance, Registry
+from baserow.core.tools.results import fit_result
 
 if TYPE_CHECKING:
     from mcp import Tool
@@ -161,6 +163,9 @@ class MCPTool(Instance):
         result = await sync_to_async(_call_in_undo_session)(
             endpoint, str(uuid4()), self._sync_call, endpoint, args
         )
+        if not isinstance(result, str):
+            # A result too long for the model's context is cut, never the server's.
+            result = fit_result(result, settings.BASEROW_MCP_MAX_RESPONSE_CHARS)
         text = result if isinstance(result, str) else json.dumps(result)
         return [TextContent(type="text", text=text)]
 
@@ -244,6 +249,20 @@ class FunctionMCPTool(MCPTool):
             ),
             **kwargs,
         )
+
+
+class DomainFunctionMCPTool(FunctionMCPTool):
+    """
+    A shared tool that reports the errors Baserow's domain layer raises for a bad
+    request, like an unknown filter field or an unsupported view, as input errors
+    the client can read and fix.
+    """
+
+    def _sync_call(self, endpoint: MCPEndpoint, args: BaseModel) -> Any:
+        from baserow.core.tools.domain import domain_errors
+
+        with domain_errors():
+            return super()._sync_call(endpoint, args)
 
 
 class MCPToolRegistry(Registry[MCPTool]):

@@ -14,6 +14,7 @@ from pydantic import Field, StringConstraints, TypeAdapter
 
 from baserow.core.actions import (
     CreateApplicationActionType,
+    DeleteApplicationActionType,
     UpdateApplicationActionType,
 )
 from baserow.core.exceptions import ApplicationDoesNotExist, PermissionException
@@ -198,3 +199,23 @@ def update_application(ctx: ToolContext, application: Application, **values) -> 
         UpdateApplicationActionType.do(ctx.user, application, **changes)
         application.refresh_from_db()
     return bool(changes)
+
+
+def delete_application(
+    ctx: ToolContext, application: Application, result_key: str
+) -> dict[str, Any]:
+    """
+    Move an application to the trash through its undoable action. It can be
+    restored from the trash afterwards.
+
+    :param application: The application to trash.
+    :param result_key: The key of the application in the result.
+    :return: The trashed application's id and name.
+    :raises PermissionException: When the actor cannot delete the application.
+    """
+
+    ctx.update_status(_("Deleting %(app_name)s...") % {"app_name": application.name})
+    details = {"id": application.id, "name": application.name}
+    with transaction.atomic():
+        DeleteApplicationActionType.do(ctx.user, application)
+    return {result_key: details}

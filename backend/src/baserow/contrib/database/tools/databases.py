@@ -14,6 +14,7 @@ from baserow.core.tools.applications import (
     MAX_PAGE_SIZE,
     ApplicationName,
     create_application,
+    delete_application,
     list_applications,
     rename_application,
 )
@@ -83,3 +84,20 @@ def update_database(
 
     database = get_database(ctx, database_id)
     return rename_application(ctx, database, name, "updated_database")
+
+
+@tool_execution
+def delete_database(
+    ctx: ToolContext,
+    database_id: Annotated[
+        int,
+        Field(description="The ID of the database to delete, from list_applications."),
+    ],
+) -> dict[str, Any]:
+    """
+    Move a database with all its tables to the trash. It can be restored with
+    restore_from_trash until the trash is emptied.
+    """
+
+    database = get_database(ctx, database_id)
+    return delete_application(ctx, database, "deleted_database")

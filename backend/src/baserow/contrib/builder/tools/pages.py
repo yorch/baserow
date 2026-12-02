@@ -10,6 +10,7 @@ from django.utils.translation import gettext as _
 
 from pydantic import Field
 
+from baserow.contrib.builder.pages.actions import DeletePageActionType
 from baserow.core.exceptions import PermissionException
 from baserow.core.tools import ToolContext, tool_execution
 from baserow.core.tools.errors import (
@@ -322,3 +323,21 @@ def setup_page(
             raise denied
         result.setdefault("errors", []).append(PERMISSION_DENIED_MESSAGE)
     return result
+
+
+@tool_execution
+def delete_page(
+    ctx: ToolContext,
+    page_id: Annotated[int, Field(description="The ID of the page, from list_pages.")],
+) -> dict[str, Any]:
+    """
+    Move a page with its elements, data sources and workflow actions to the trash.
+    It can be restored with restore_from_trash until the trash is emptied.
+    """
+
+    page = get_page_in_workspace(ctx, page_id)
+    ctx.update_status(_("Deleting page %(name)s...") % {"name": page.name})
+    details = {"id": page.id, "name": page.name}
+    with transaction.atomic():
+        DeletePageActionType.do(ctx.user, page)
+    return {"deleted_page": details}

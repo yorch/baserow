@@ -105,10 +105,9 @@ def test_change_tools_stores_names_in_registry_order(client, api_client, data_fi
 @pytest.mark.django_db
 @pytest.mark.parametrize(
     "tools",
-    [["list_tables", "not_a_tool"], ["delete_table"], [], ["list_tables"] * 2],
+    [["list_tables", "not_a_tool"], [], ["list_tables"] * 2],
 )
 def test_change_tools_rejects_invalid_lists(client, api_client, data_fixture, tools):
-    # `delete_table` is registered but disabled.
     user, token = data_fixture.create_user_and_token()
     workspace = data_fixture.create_workspace(user=user)
     endpoint_id = obtain_tokens(client, api_client, token, workspace)["endpoint_id"]

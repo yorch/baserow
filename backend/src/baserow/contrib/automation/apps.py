@@ -205,6 +205,10 @@ class AutomationConfig(AppConfig):
         mcp_tool_registry.register(UpdateNodesMcpTool())
         mcp_tool_registry.register(DeleteNodesMcpTool())
 
+        from baserow.contrib.automation.mcp.extra_tools import register_extra_tools
+
+        register_extra_tools()
+
         from baserow.core.registries import permission_manager_type_registry
 
         from .permission_manager import AllowIfTemplatePermissionManagerType

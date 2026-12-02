@@ -91,8 +91,7 @@ SECRET_KEY_FALLBACKS = _read_keys("SECRET_KEY_FALLBACKS")
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv("BASEROW_BACKEND_DEBUG", "off") == "on"
 
-# The `testserver` is needed for the
-# `src/baserow/core/mcp/utils.py::internal_api_request`.
+# `testserver` is the host of Django's test client.
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "testserver"]
 ALLOWED_HOSTS += os.getenv("BASEROW_EXTRA_ALLOWED_HOSTS", "").split(",")
 
@@ -1096,6 +1095,23 @@ except ValueError as exc:
         f"BASEROW_MCP_OAUTH_REGISTRATION_RATE_LIMITS is invalid. It must be a comma "
         f"separated list of rate limits, for example '10/m,60/h'. {exc}"
     ) from exc
+try:
+    # Calls of the `/mcp` endpoint per endpoint or OAuth grant. Empty disables it.
+    BASEROW_MCP_RATE_LIMITS = tuple(
+        RateLimit.from_string(value.strip())
+        for value in (os.getenv("BASEROW_MCP_RATE_LIMITS", "300/m,6000/h")).split(",")
+        if value.strip()
+    )
+except ValueError as exc:
+    raise ImproperlyConfigured(
+        f"BASEROW_MCP_RATE_LIMITS is invalid. It must be a comma separated list of "
+        f"rate limits, for example '300/m,6000/h'. {exc}"
+    ) from exc
+# The most characters of the result of one MCP tool call that list tools keep, so
+# a large table can't flood the model's context. Longer results are cut.
+BASEROW_MCP_MAX_RESPONSE_CHARS = int(
+    os.getenv("BASEROW_MCP_MAX_RESPONSE_CHARS") or 100_000
+)
 MCP_OAUTH_UNUSED_CLIENT_DAYS = 30
 # The domain verification token OpenAI shows when submitting the app. It's served
 # at /.well-known/openai-apps-challenge.

@@ -4,6 +4,8 @@ from baserow.core.registry import Instance, Registry
 
 GROUP_WORKSPACE_READ = "workspace_read"
 GROUP_WORKSPACE_UNDO = "workspace_undo"
+GROUP_TRASH_READ = "trash_read"
+GROUP_TRASH_EDIT = "trash_edit"
 GROUP_DATABASE_READ = "database_read"
 GROUP_DATABASE_EDIT = "database_edit"
 GROUP_DATABASE_DELETE = "database_delete"
@@ -69,6 +71,21 @@ class WorkspaceUndoMCPToolGroup(MCPToolGroup):
     title = "Undo and redo changes"
     area = AREA_WORKSPACE
     order = 6
+
+
+class TrashReadMCPToolGroup(MCPToolGroup):
+    type = GROUP_TRASH_READ
+    title = "See the trash"
+    area = AREA_WORKSPACE
+    read_only_preset = True
+    order = 7
+
+
+class TrashEditMCPToolGroup(MCPToolGroup):
+    type = GROUP_TRASH_EDIT
+    title = "Restore from the trash"
+    area = AREA_WORKSPACE
+    order = 8
 
 
 class DatabaseReadMCPToolGroup(MCPToolGroup):
