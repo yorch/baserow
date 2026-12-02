@@ -102,7 +102,7 @@
     "lastNameAttrKey": "Last Name",
     "lastNameAttrKeyHelper": "Attribute for the family name (optional). Leave it blank to read the complete name from the first name attribute.",
     "callbackUrl": "Callback URL",
-    "emailVerificationNotice": "The address returned by the provider is accepted as-is, so only use providers that confirm email ownership."
+    "emailVerificationNotice": "Sign-ins are only accepted when the provider reports the email address as verified (for OpenID Connect, through the email_verified claim)."
   },
   "loginButton": {
     "continueWith": "Continue with"

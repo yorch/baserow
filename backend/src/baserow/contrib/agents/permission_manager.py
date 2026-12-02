@@ -8,7 +8,7 @@ from baserow.contrib.agent.permission_manager import (
     AgentParticipationPermissionManagerType as CoreAgentParticipationPermissionManagerType,
 )
 from baserow.core.exceptions import PermissionDenied
-from baserow.core.models import Workspace, WorkspaceUser
+from baserow.core.models import Workspace
 from baserow.core.types import Actor, PermissionCheck
 
 from .constants import (
@@ -20,6 +20,7 @@ from .constants import (
 )
 from .models import AgentParticipationRule
 from .participation import CAPABILITY_OPERATIONS, OPERATION_CAPABILITY
+from .rbac_bridge import get_admin_flags, get_participation_decisions
 
 CONTINUE_OPERATION = ContinueAgentTriggeredConversationOperationType.type
 
@@ -30,7 +31,8 @@ class AgentParticipationPermissionManagerType(
     """
     Applies the participation rules of an agent. A rule of `chat` or `approve` only
     narrows who may do it; the later managers still decide the rest. A rule of
-    `continue` is what grants it, since nobody may without one.
+    `continue` is what grants it, since nobody may without one, but only to those
+    whose role (own or through a team) also lets them take part in the agent.
     """
 
     def check_multiple_permissions(
@@ -62,17 +64,13 @@ class AgentParticipationPermissionManagerType(
             ).prefetch_related("users")
         }
         # Role of the actors in the workspaces of the agents, read once.
-        user_ids = {check.actor.id for check in relevant}
-        admin_by_user = {
-            (membership.workspace_id, membership.user_id): membership.permissions
-            == "ADMIN"
-            for membership in WorkspaceUser.objects.filter(
-                user_id__in=user_ids,
-                workspace_id__in={check.context.workspace_id for check in relevant},
-            )
-        }
+        admin_by_user = get_admin_flags(
+            {check.actor.id for check in relevant},
+            {check.context.workspace_id for check in relevant},
+        )
         result: dict[PermissionCheck, bool | PermissionDenied] = {}
         unruled_continues = []
+        granted_continues = []
         for check in relevant:
             capability = OPERATION_CAPABILITY[check.operation_name]
             rule = rules.get((check.context.id, capability))
@@ -88,7 +86,13 @@ class AgentParticipationPermissionManagerType(
             if not passes:
                 result[check] = PermissionDenied()
             elif capability == CAPABILITY_CONTINUE:
-                result[check] = True
+                granted_continues.append(check)
+        # A rule that lets someone continue doesn't override their role.
+        role_decisions = get_participation_decisions(granted_continues, workspace)
+        for check in granted_continues:
+            result[check] = (
+                True if role_decisions.get(check) else PermissionDenied(check.actor)
+            )
         # Without a rule, continuing is left to what the core manager decides.
         result.update(
             super().check_multiple_permissions(
@@ -137,23 +141,31 @@ class AgentParticipationPermissionManagerType(
 
         if workspace is None:
             return None
-        membership = WorkspaceUser.objects.filter(
-            workspace=workspace, user_id=actor.id
-        ).first()
+        is_admin = get_admin_flags([actor.id], [workspace.id]).get(
+            (workspace.id, actor.id)
+        )
         denied: dict[str, list[int]] = defaultdict(list)
         allowed: dict[str, list[int]] = {CONTINUE_OPERATION: []}
-        if membership is None:
+        if is_admin is None:
             return {"denied": {}, "allowed": allowed}
-        is_admin = membership.permissions == "ADMIN"
         rules = AgentParticipationRule.objects.filter(
             agent__workspace=workspace, agent__trashed=False
-        ).prefetch_related("users")
+        ).select_related("agent").prefetch_related("users")
+        continue_rules = []
         for rule in rules:
             passes = self._passes(rule.capability, rule, actor.id, is_admin)
-            for operation in CAPABILITY_OPERATIONS[rule.capability]:
-                if rule.capability == CAPABILITY_CONTINUE:
-                    if passes:
-                        allowed[operation].append(rule.agent_id)
-                elif not passes:
+            if rule.capability == CAPABILITY_CONTINUE:
+                if passes:
+                    continue_rules.append(rule)
+            elif not passes:
+                for operation in CAPABILITY_OPERATIONS[rule.capability]:
                     denied[operation].append(rule.agent_id)
+        checks = {
+            PermissionCheck(actor, CONTINUE_OPERATION, rule.agent): rule
+            for rule in continue_rules
+        }
+        decisions = get_participation_decisions(list(checks), workspace)
+        for check, rule in checks.items():
+            if decisions.get(check):
+                allowed[CONTINUE_OPERATION].append(rule.agent_id)
         return {"denied": dict(denied), "allowed": allowed}

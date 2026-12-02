@@ -511,7 +511,8 @@ def test_oidc_user_info_from_the_user_info_endpoint():
         ({"email_verified": "True"}, True),
         ({"email_verified": "false"}, False),
         ({"email_verified": False}, False),
-        ({}, True),
+        # Without the claim nothing says that the address was checked.
+        ({}, False),
     ],
 )
 def test_oidc_email_verified_claim(claims, verified):
@@ -525,7 +526,7 @@ def test_oidc_email_verified_claim(claims, verified):
 
 @pytest.mark.django_db
 @responses.activate
-def test_oidc_verified_flag_ignored_when_the_identifier_is_not_the_email_claim():
+def test_oidc_email_is_unverified_when_the_identifier_is_not_the_email_claim():
     provider = oidc_provider(email_attr_key="preferred_username")
     mock_oidc(
         {
@@ -539,7 +540,7 @@ def test_oidc_verified_flag_ignored_when_the_identifier_is_not_the_email_claim()
     info = provider.get_type().get_user_info(provider, "code")
 
     assert info.email == "cognito-user@example.com"
-    assert info.email_verified is True
+    assert info.email_verified is False
 
 
 @pytest.mark.django_db

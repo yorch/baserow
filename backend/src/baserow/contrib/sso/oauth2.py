@@ -428,13 +428,14 @@ class OpenIdConnectFlowMixin(OAuth2FlowMixin):
         )
         name = f"{first_name} {last_name}".strip() or email
 
-        verified = True
+        # The email is only trusted when the provider says that it checked the very
+        # address used as login: the standard `email` claim, flagged by `email_verified`.
         email_claim = claims.get("email")
-        if (
+        verified = (
             isinstance(email_claim, str)
             and normalize_email_address(email_claim) == normalize_email_address(email)
             and "email_verified" in claims
-        ):
-            verified = parse_bool_claim(claims["email_verified"])
+            and parse_bool_claim(claims["email_verified"])
+        )
 
         return UserInfo(email, name, email_verified=verified)
