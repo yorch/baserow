@@ -53,6 +53,10 @@ def test_local_baserow_service_type_dispatch_types():
             DispatchTypes.DATA,
             DispatchTypes.ACTION,
         ],
+        "local_baserow_semantic_search": [
+            DispatchTypes.DATA,
+            DispatchTypes.ACTION,
+        ],
         LocalBaserowUpsertRowServiceType.type: [
             DispatchTypes.ACTION,
         ],
