@@ -64,123 +64,7 @@ exports[`Preview component > Image preview component 1`] = `
 </div>
 `;
 
-exports[`Preview component > Office preview 1`] = `
-<div
-  class="preview"
->
-  <div
-    class="preview__select"
-  >
-    
-    <div
-      class="default"
-    />
-    
-    <div
-      class="preview__select-warning"
-    >
-      previewAny.externalWarning
-    </div>
-    <div
-      class="preview__select-buttons"
-    >
-      
-      <button
-        class="button button--regular button--secondary"
-      >
-        <i
-          class="button__icon iconoir-lock-open"
-        />
-        <span
-          class="button__label"
-        >
-          
-          previewType.googleDocs
-          
-        </span>
-        <!--v-if-->
-      </button>
-      
-    </div>
-  </div>
-</div>
-`;
-
-exports[`Preview component > Office preview 2`] = `
-<div
-  class="preview"
->
-  <div
-    class="preview__iframe-wrapper"
-    mime-type="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-  >
-    <div
-      class="preview__loading"
-    />
-    <iframe
-      class="preview__iframe preview--hidden"
-      src="https://docs.google.com/gview?url=https%3A%2F%2Fbaserow.iapplication%2Fvnd.openxmlformats-officedocument.wordprocessingml.documento%2Ffile.xlsx&embedded=true"
-    />
-  </div>
-</div>
-`;
-
 exports[`Preview component > PDF preview component 1`] = `
-<div
-  class="preview"
->
-  <div
-    class="preview__select"
-  >
-    
-    <div
-      class="default"
-    />
-    
-    <div
-      class="preview__select-warning"
-    >
-      previewAny.externalWarning
-    </div>
-    <div
-      class="preview__select-buttons"
-    >
-      
-      <button
-        class="button button--regular button--secondary"
-      >
-        <!--v-if-->
-        <span
-          class="button__label"
-        >
-          
-          previewType.pdfBrowser
-          
-        </span>
-        <!--v-if-->
-      </button>
-      <button
-        class="button button--regular button--secondary"
-      >
-        <i
-          class="button__icon iconoir-lock-open"
-        />
-        <span
-          class="button__label"
-        >
-          
-          previewType.googleDocs
-          
-        </span>
-        <!--v-if-->
-      </button>
-      
-    </div>
-  </div>
-</div>
-`;
-
-exports[`Preview component > PDF preview component 2`] = `
 <div
   class="preview"
 >
@@ -196,62 +80,7 @@ exports[`Preview component > PDF preview component 2`] = `
 </div>
 `;
 
-exports[`Preview component > PDF preview component 3`] = `
-<div
-  class="preview"
->
-  <div
-    class="preview__select"
-  >
-    
-    <div
-      class="default"
-    />
-    
-    <div
-      class="preview__select-warning"
-    >
-      previewAny.externalWarning
-    </div>
-    <div
-      class="preview__select-buttons"
-    >
-      
-      <button
-        class="button button--regular button--secondary"
-      >
-        <!--v-if-->
-        <span
-          class="button__label"
-        >
-          
-          previewType.pdfBrowser
-          
-        </span>
-        <!--v-if-->
-      </button>
-      <button
-        class="button button--regular button--secondary"
-      >
-        <i
-          class="button__icon iconoir-lock-open"
-        />
-        <span
-          class="button__label"
-        >
-          
-          previewType.googleDocs
-          
-        </span>
-        <!--v-if-->
-      </button>
-      
-    </div>
-  </div>
-</div>
-`;
-
-exports[`Preview component > PDF preview component 4`] = `
+exports[`Preview component > PDF preview component 2`] = `
 <div
   class="preview"
 >
@@ -259,12 +88,9 @@ exports[`Preview component > PDF preview component 4`] = `
     class="preview__iframe-wrapper"
     mime-type="application/pdf"
   >
-    <div
-      class="preview__loading"
-    />
     <iframe
-      class="preview__iframe preview--hidden"
-      src="https://docs.google.com/gview?url=https%3A%2F%2Fbaserow.io%2Ffile2.pdf&embedded=true"
+      class="preview__iframe"
+      src="https://baserow.io/file2.pdf"
     />
   </div>
 </div>

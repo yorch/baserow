@@ -24,6 +24,9 @@ describe('GuidedTourVideoModal component', () => {
   const thumbnails = (wrapper) =>
     wrapper.findAll('.guided-tour-video-modal__thumbnail')
 
+  // The mixin hides the modal in a `setTimeout`, so wait for it to run.
+  const waitForHide = () => new Promise((resolve) => setTimeout(resolve))
+
   test('no navigation is shown with a single video', async () => {
     const wrapper = await mountAndShow(['abc'])
     expect(wrapper.find('.guided-tour-video-modal__nav').exists()).toBe(false)
@@ -79,6 +82,7 @@ describe('GuidedTourVideoModal component', () => {
     const wrapper = await mountAndShow(['abc'])
 
     await wrapper.find('.guided-tour-video-modal__close').trigger('click')
+    await waitForHide()
 
     expect(wrapper.find('iframe').exists()).toBe(false)
   })
@@ -95,6 +99,7 @@ describe('GuidedTourVideoModal component', () => {
     const wrapper = await mountAndShow(['abc'])
 
     await clickOn(wrapper, '.guided-tour-video-modal__body')
+    await waitForHide()
 
     expect(wrapper.find('iframe').exists()).toBe(false)
   })
