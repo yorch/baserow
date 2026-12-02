@@ -124,7 +124,7 @@ def workspace_data(data_fixture):
     table = data_fixture.create_database_table(database=database, name="Tasks")
     name = data_fixture.create_text_field(table=table, name="Name", primary=True)
     identity = IdentityHandler().create_identity(
-        workspace=database.workspace, name="Ops"
+        workspace=database.workspace, name="Ops", role_uid="MEMBER"
     )
     return SimpleNamespace(
         ctx=ToolContext(user=identity, workspace=database.workspace),
@@ -400,7 +400,9 @@ def test_agent_form_creation_does_not_notify_user_with_same_id(
     table = data_fixture.create_database_table(user=user)
     field = data_fixture.create_text_field(table=table, name="Name", primary=True)
     workspace = table.database.workspace
-    identity = IdentityHandler().create_identity(workspace=workspace, name="Ops")
+    identity = IdentityHandler().create_identity(
+        workspace=workspace, name="Ops", role_uid="MEMBER"
+    )
 
     result = call_tool(
         agent_tool_type_registry.get("create_views"),

@@ -84,6 +84,10 @@ def test_create_view_sort(api_client, data_fixture):
     password_field = data_fixture.create_password_field(table=table_1)
     view_1 = data_fixture.create_grid_view(table=table_1)
     view_2 = data_fixture.create_grid_view(table=table_2)
+    # A field of another table of the same workspace.
+    field_in_other_table = data_fixture.create_text_field(
+        table=data_fixture.create_database_table(database=table_1.database)
+    )
 
     response = api_client.post(
         reverse("api:database:views:list_sortings", kwargs={"view_id": view_2.id}),
@@ -121,7 +125,7 @@ def test_create_view_sort(api_client, data_fixture):
     response = api_client.post(
         reverse("api:database:views:list_sortings", kwargs={"view_id": view_1.id}),
         {
-            "field": field_2.id,
+            "field": field_in_other_table.id,
             "order": "ASC",
         },
         format="json",
@@ -295,7 +299,9 @@ def test_update_view_sort(api_client, data_fixture):
     sort_3 = data_fixture.create_view_sort(view=sort_1.view, order="ASC")
     field_1 = data_fixture.create_text_field(table=sort_1.view.table)
     password_field = data_fixture.create_password_field(table=sort_1.view.table)
-    field_2 = data_fixture.create_text_field()
+    field_2 = data_fixture.create_text_field(
+        table=data_fixture.create_database_table(database=sort_1.view.table.database)
+    )
 
     response = api_client.patch(
         reverse("api:database:views:sort_item", kwargs={"view_sort_id": sort_2.id}),
@@ -421,8 +427,9 @@ def test_update_view_sort_with_type(api_client, data_fixture):
     table = data_fixture.create_database_table(user=user)
     field_1 = data_fixture.create_text_field(table=table)
     select_2 = data_fixture.create_single_select_field(table=table)
-    sort_1 = data_fixture.create_view_sort(user=user, order="DESC", field=field_1)
-    sort_2 = data_fixture.create_view_sort(user=user, order="DESC", field=select_2)
+    view = data_fixture.create_grid_view(table=table)
+    sort_1 = data_fixture.create_view_sort(view=view, order="DESC", field=field_1)
+    sort_2 = data_fixture.create_view_sort(view=view, order="DESC", field=select_2)
 
     response = api_client.patch(
         reverse("api:database:views:sort_item", kwargs={"view_sort_id": sort_1.id}),

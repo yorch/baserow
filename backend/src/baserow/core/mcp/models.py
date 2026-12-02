@@ -20,8 +20,12 @@ class MCPEndpointManager(CTEManager):
     """
 
     def get_queryset(self):
-        return super().get_queryset().filter(
-            models.Q(workspace__isnull=True) | models.Q(workspace__trashed=False)
+        return (
+            super()
+            .get_queryset()
+            .filter(
+                models.Q(workspace__isnull=True) | models.Q(workspace__trashed=False)
+            )
         )
 
 

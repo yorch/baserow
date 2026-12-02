@@ -8,7 +8,7 @@ from baserow.core.actions import (
     UpdateWorkspaceInvitationLinkActionType,
 )
 from baserow.core.exceptions import (
-    UserInvalidWorkspacePermissionsError,
+    PermissionDenied,
     UserNotInWorkspace,
     WorkspaceInvitationLinkDoesNotExist,
     WorkspaceInvitationLinkSignupsDisabled,
@@ -29,7 +29,7 @@ def test_create_workspace_invitation_link(data_fixture):
     with pytest.raises(UserNotInWorkspace):
         CoreHandler().create_workspace_invitation_link(outsider, workspace, "MEMBER")
 
-    with pytest.raises(UserInvalidWorkspacePermissionsError):
+    with pytest.raises(PermissionDenied):
         CoreHandler().create_workspace_invitation_link(member, workspace, "MEMBER")
 
     assert WorkspaceInvitationLink.objects.count() == 0
@@ -98,7 +98,7 @@ def test_list_workspace_invitation_links(data_fixture):
     )
     data_fixture.create_workspace_invitation_link()
 
-    with pytest.raises(UserInvalidWorkspacePermissionsError):
+    with pytest.raises(PermissionDenied):
         CoreHandler().list_workspace_invitation_links(member, workspace)
 
     invitation_links = CoreHandler().list_workspace_invitation_links(admin, workspace)
@@ -114,7 +114,7 @@ def test_update_workspace_invitation_link(data_fixture):
         workspace=workspace, created_by=admin, permissions="MEMBER"
     )
 
-    with pytest.raises(UserInvalidWorkspacePermissionsError):
+    with pytest.raises(PermissionDenied):
         CoreHandler().update_workspace_invitation_link(member, invitation_link, "ADMIN")
 
     CoreHandler().update_workspace_invitation_link(admin, invitation_link, "ADMIN")
@@ -190,7 +190,7 @@ def test_delete_workspace_invitation_link(data_fixture):
         workspace=workspace, created_by=admin
     )
 
-    with pytest.raises(UserInvalidWorkspacePermissionsError):
+    with pytest.raises(PermissionDenied):
         CoreHandler().delete_workspace_invitation_link(member, invitation_link)
 
     CoreHandler().delete_workspace_invitation_link(admin, invitation_link)

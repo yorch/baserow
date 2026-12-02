@@ -595,6 +595,19 @@ def test_check_multiple_permissions(data_fixture):
     ]
 
 
+def get_basic_permissions(user, workspace=None):
+    """
+    The permissions of the managers of the instance, without the ones of the role
+    permission manager, which are tested with the roles.
+    """
+
+    return [
+        permission
+        for permission in CoreHandler().get_permissions(user, workspace)
+        if permission["name"] != "role"
+    ]
+
+
 @pytest.mark.django_db
 def test_get_permissions(data_fixture):
     admin = data_fixture.create_user(is_staff=True)
@@ -606,7 +619,7 @@ def test_get_permissions(data_fixture):
         custom_permissions=[(user_2, "ADMIN"), (user_3, "MEMBER")],
     )
 
-    result = CoreHandler().get_permissions(admin)
+    result = get_basic_permissions(admin)
 
     assert result == [
         {"name": "view_ownership", "permissions": {}},
@@ -667,7 +680,7 @@ def test_get_permissions(data_fixture):
         {"name": "member", "permissions": False},
     ]
 
-    result = CoreHandler().get_permissions(admin, workspace)
+    result = get_basic_permissions(admin, workspace)
 
     assert result == [
         {"name": "view_ownership", "permissions": {}},
@@ -789,7 +802,7 @@ def test_get_permissions(data_fixture):
         },
     ]
 
-    result = CoreHandler().get_permissions(user_2)
+    result = get_basic_permissions(user_2)
 
     assert result == [
         {"name": "view_ownership", "permissions": {}},
@@ -850,7 +863,7 @@ def test_get_permissions(data_fixture):
         {"name": "member", "permissions": False},
     ]
 
-    result = CoreHandler().get_permissions(user_2, workspace)
+    result = get_basic_permissions(user_2, workspace)
 
     assert result == [
         {"name": "view_ownership", "permissions": {}},
@@ -972,7 +985,7 @@ def test_get_permissions(data_fixture):
         },
     ]
 
-    result = CoreHandler().get_permissions(user_3)
+    result = get_basic_permissions(user_3)
 
     assert result == [
         {"name": "view_ownership", "permissions": {}},
@@ -1033,7 +1046,7 @@ def test_get_permissions(data_fixture):
         {"name": "member", "permissions": False},
     ]
 
-    result = CoreHandler().get_permissions(user_3, workspace)
+    result = get_basic_permissions(user_3, workspace)
 
     assert result == [
         {"name": "view_ownership", "permissions": {}},
@@ -1155,7 +1168,7 @@ def test_get_permissions(data_fixture):
         },
     ]
 
-    result = CoreHandler().get_permissions(user_4, workspace)
+    result = get_basic_permissions(user_4, workspace)
 
     assert result == [
         {"name": "view_ownership", "permissions": {}},

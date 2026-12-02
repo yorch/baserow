@@ -322,7 +322,7 @@ describe('AIProviderModelFormModal', () => {
       providerId: 1,
       values: {
         model_identifier: 'claude-sonnet-5',
-        feature_types: ['ai_agent'],
+        feature_types: ['ai_agent', 'ai_fields'],
       },
     })
     expect(dispatch).not.toHaveBeenCalledWith(
@@ -398,7 +398,7 @@ describe('AIProviderModelFormModal', () => {
       providerId: 1,
       values: {
         model_identifier: 'custom-model',
-        feature_types: ['ai_agent'],
+        feature_types: ['ai_agent', 'ai_fields'],
       },
     })
     expect(dispatch).not.toHaveBeenCalledWith(

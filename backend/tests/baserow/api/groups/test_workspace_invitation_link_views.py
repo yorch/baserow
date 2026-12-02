@@ -52,8 +52,8 @@ def test_list_workspace_invitation_links(api_client, data_fixture):
         ),
         HTTP_AUTHORIZATION=f"JWT {member_token}",
     )
-    assert response.status_code == HTTP_400_BAD_REQUEST
-    assert response.json()["error"] == "ERROR_USER_INVALID_GROUP_PERMISSIONS"
+    assert response.status_code == HTTP_401_UNAUTHORIZED
+    assert response.json()["error"] == "PERMISSION_DENIED"
 
     response = api_client.get(
         reverse(
@@ -68,7 +68,7 @@ def test_list_workspace_invitation_links(api_client, data_fixture):
     assert response_json[0]["id"] == invitation_link.id
     assert response_json[0]["workspace"] == workspace.id
     assert response_json[0]["slug"] == invitation_link.slug
-    assert response_json[0]["permissions"] == "MEMBER"
+    assert response_json[0]["permissions"] == "BUILDER"
     assert "created_on" in response_json[0]
 
 
@@ -87,8 +87,8 @@ def test_create_workspace_invitation_link(api_client, data_fixture):
         format="json",
         HTTP_AUTHORIZATION=f"JWT {member_token}",
     )
-    assert response.status_code == HTTP_400_BAD_REQUEST
-    assert response.json()["error"] == "ERROR_USER_INVALID_GROUP_PERMISSIONS"
+    assert response.status_code == HTTP_401_UNAUTHORIZED
+    assert response.json()["error"] == "PERMISSION_DENIED"
 
     response = api_client.post(
         url,
@@ -101,7 +101,7 @@ def test_create_workspace_invitation_link(api_client, data_fixture):
     invitation_link = WorkspaceInvitationLink.objects.get(id=response_json["id"])
     assert response_json["workspace"] == workspace.id
     assert response_json["slug"] == invitation_link.slug
-    assert response_json["permissions"] == "MEMBER"
+    assert response_json["permissions"] == "BUILDER"
     assert response_json["name"] == ""
     assert invitation_link.created_by_id == admin.id
 
@@ -179,8 +179,8 @@ def test_update_workspace_invitation_link(api_client, data_fixture):
         format="json",
         HTTP_AUTHORIZATION=f"JWT {member_token}",
     )
-    assert response.status_code == HTTP_400_BAD_REQUEST
-    assert response.json()["error"] == "ERROR_USER_INVALID_GROUP_PERMISSIONS"
+    assert response.status_code == HTTP_401_UNAUTHORIZED
+    assert response.json()["error"] == "PERMISSION_DENIED"
 
     response = api_client.patch(
         url,
@@ -221,8 +221,8 @@ def test_delete_workspace_invitation_link(api_client, data_fixture):
     )
 
     response = api_client.delete(url, HTTP_AUTHORIZATION=f"JWT {member_token}")
-    assert response.status_code == HTTP_400_BAD_REQUEST
-    assert response.json()["error"] == "ERROR_USER_INVALID_GROUP_PERMISSIONS"
+    assert response.status_code == HTTP_401_UNAUTHORIZED
+    assert response.json()["error"] == "PERMISSION_DENIED"
 
     response = api_client.delete(url, HTTP_AUTHORIZATION=f"JWT {admin_token}")
     assert response.status_code == HTTP_204_NO_CONTENT
@@ -290,7 +290,7 @@ def test_get_public_workspace_invitation_link_role_upgrade(api_client, data_fixt
     response = api_client.get(url, HTTP_AUTHORIZATION=f"JWT {member_token}")
     assert response.status_code == HTTP_200_OK
     assert response.json()["role_upgrade"] == {
-        "current_permissions": "MEMBER",
+        "current_permissions": "BUILDER",
         "permissions": "ADMIN",
     }
 
@@ -471,11 +471,11 @@ def test_sign_up_via_invitation_link_invalid(api_client, data_fixture):
 
 @pytest.mark.django_db
 @pytest.mark.parametrize("method", ["post", "patch"])
-@pytest.mark.parametrize("permissions", ["UNKNOWN_ROLE", "EDITOR"])
+@pytest.mark.parametrize("permissions", ["UNKNOWN_ROLE"])
 def test_workspace_invitation_link_rejects_unavailable_roles(
     api_client, data_fixture, method, permissions
 ):
-    """Basic workspaces reject unknown roles and roles requiring an RBAC license."""
+    """Unknown roles are rejected."""
 
     admin, token = data_fixture.create_user_and_token()
     workspace = data_fixture.create_workspace(user=admin)
@@ -513,7 +513,10 @@ def test_workspace_invitation_link_rejects_unavailable_roles(
 def test_list_manageable_workspace_invitation_links(api_client, data_fixture):
     admin, admin_token = data_fixture.create_user_and_token()
     member, member_token = data_fixture.create_user_and_token()
-    workspace = data_fixture.create_workspace(user=admin, members=[member])
+    # Only the admins and the builders manage the invitation links.
+    workspace = data_fixture.create_workspace(
+        user=admin, custom_permissions=[(member, "EDITOR")]
+    )
     other_workspace = data_fixture.create_workspace()
     invitation_link = data_fixture.create_workspace_invitation_link(
         workspace=workspace, created_by=admin, permissions="MEMBER", name="Team"
@@ -550,7 +553,7 @@ def test_list_manageable_workspace_invitation_links(api_client, data_fixture):
             "workspace": workspace.id,
             "name": "Team",
             "slug": invitation_link.slug,
-            "permissions": "MEMBER",
+            "permissions": "BUILDER",
             "has_password": False,
             "scope_type": None,
             "scope": None,

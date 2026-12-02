@@ -182,7 +182,9 @@ def test_checks_are_batched(setup, data_fixture):
         return len(queries)
 
     # Warm the caches that the first check fills.
-    run(1)
+    # Unrestricted fields end up at the role permission manager, which caches the
+    # roles it loads, so a check of all fields warms them too.
+    run(6)
     assert run(2) == run(6)
 
 
@@ -349,7 +351,12 @@ def test_api_get_and_patch(
 
 @pytest.mark.django_db
 def test_api_requires_an_admin(setup, data_fixture, api_client):
-    member_headers = headers(data_fixture, setup["member"])
+    # Builders may manage the permissions of the fields, so use a lower role.
+    editor = data_fixture.create_user()
+    data_fixture.create_user_workspace(
+        workspace=setup["workspace"], user=editor, permissions="EDITOR"
+    )
+    member_headers = headers(data_fixture, editor)
     response = api_client.get(permissions_url(setup["field"]), **member_headers)
     assert response.status_code == HTTP_401_UNAUTHORIZED
     response = api_client.patch(

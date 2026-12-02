@@ -545,6 +545,7 @@ exports[`Public View Page Tests > Can see a publicly shared grid view 1`] = `
                       class="grid-view__description-options"
                     >
                       
+                      <!--v-if-->
                       
                       <!--v-if-->
                       <!--v-if-->
@@ -584,6 +585,7 @@ exports[`Public View Page Tests > Can see a publicly shared grid view 1`] = `
                       class="grid-view__description-options"
                     >
                       
+                      <!--v-if-->
                       
                       <!--v-if-->
                       <!--v-if-->
@@ -623,6 +625,7 @@ exports[`Public View Page Tests > Can see a publicly shared grid view 1`] = `
                       class="grid-view__description-options"
                     >
                       
+                      <!--v-if-->
                       
                       <!--v-if-->
                       <!--v-if-->

@@ -22,7 +22,7 @@ from .operations import (
 )
 from .service import AutomaticSnapshotScheduleService
 
-WORKSPACE_CONTEXT = _('in workspace "%(workspace_name)s" (%(workspace_id)s).')
+WORKSPACE_CONTEXT = _('in workspace "%(group_name)s" (%(group_id)s).')
 
 
 def schedule_values(schedule: AutomaticSnapshotSchedule) -> Dict[str, Any]:
@@ -182,7 +182,7 @@ class CreateWorkspaceAutomaticSnapshotScheduleActionType(_CreateScheduleActionTy
         _("Create workspace automatic snapshot schedule"),
         _(
             "Automatic snapshot schedule (%(schedule_id)s) created for workspace "
-            '"%(workspace_name)s" (%(workspace_id)s).'
+            '"%(group_name)s" (%(group_id)s)'
         ),
         WORKSPACE_CONTEXT,
     )
@@ -206,7 +206,7 @@ class UpdateWorkspaceAutomaticSnapshotScheduleActionType(_UpdateScheduleActionTy
         _("Update workspace automatic snapshot schedule"),
         _(
             "Automatic snapshot schedule (%(schedule_id)s) updated for workspace "
-            '"%(workspace_name)s" (%(workspace_id)s).'
+            '"%(group_name)s" (%(group_id)s)'
         ),
         WORKSPACE_CONTEXT,
     )
@@ -236,7 +236,7 @@ class DeleteWorkspaceAutomaticSnapshotScheduleActionType(_DeleteScheduleActionTy
         _("Delete workspace automatic snapshot schedule"),
         _(
             "Automatic snapshot schedule (%(schedule_id)s) deleted for workspace "
-            '"%(workspace_name)s" (%(workspace_id)s).'
+            '"%(group_name)s" (%(group_id)s)'
         ),
         WORKSPACE_CONTEXT,
     )
@@ -257,7 +257,7 @@ class CreateApplicationAutomaticSnapshotScheduleActionType(_CreateScheduleAction
         _("Create application automatic snapshot schedule"),
         _(
             "Automatic snapshot schedule (%(schedule_id)s) created for application "
-            '"%(application_name)s" (%(application_id)s).'
+            '"%(application_name)s" (%(application_id)s)'
         ),
         WORKSPACE_CONTEXT,
     )
@@ -285,7 +285,7 @@ class UpdateApplicationAutomaticSnapshotScheduleActionType(_UpdateScheduleAction
         _("Update application automatic snapshot schedule"),
         _(
             "Automatic snapshot schedule (%(schedule_id)s) updated for application "
-            '"%(application_name)s" (%(application_id)s).'
+            '"%(application_name)s" (%(application_id)s)'
         ),
         WORKSPACE_CONTEXT,
     )
@@ -315,7 +315,7 @@ class DeleteApplicationAutomaticSnapshotScheduleActionType(_DeleteScheduleAction
         _("Delete application automatic snapshot schedule"),
         _(
             "Automatic snapshot schedule (%(schedule_id)s) deleted for application "
-            '"%(application_name)s" (%(application_id)s).'
+            '"%(application_name)s" (%(application_id)s)'
         ),
         WORKSPACE_CONTEXT,
     )

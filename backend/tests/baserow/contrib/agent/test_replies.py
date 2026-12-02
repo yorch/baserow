@@ -156,7 +156,9 @@ def allow_tools(
         database=data_fixture.create_database_application(workspace=agent.workspace)
     )
     data_fixture.create_text_field(table=table, name="Name", primary=True)
-    identity = IdentityHandler().create_identity(workspace=agent.workspace, name="Ops")
+    identity = IdentityHandler().create_identity(
+        workspace=agent.workspace, name="Ops", role_uid="MEMBER"
+    )
     AgentHandler().update_configuration(
         agent,
         run_as_subject_type="auth.User" if with_identity else None,
