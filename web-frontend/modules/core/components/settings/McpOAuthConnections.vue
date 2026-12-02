@@ -179,7 +179,7 @@ npx skills add baserow/baserow-mcp</code></pre>
           >
         </div>
         <div class="mcp-oauth-connections__meta">
-          {{ connection.workspace_name }} ·
+          {{ connectionTarget(connection) }} ·
           {{ toolCount(connection.tool_count) }} ·
           {{ connectedOn(connection.created) }}
         </div>
@@ -227,12 +227,18 @@ npx skills add baserow/baserow-mcp</code></pre>
         </h2>
         <p class="mcp-oauth-connections__modal-description">
           {{
-            $t('mcpOAuthConnections.editToolsDescription', {
-              workspace: editing.workspace_name,
-            })
+            isAdmin(editing)
+              ? $t('mcpOAuthConnections.editAdminToolsDescription')
+              : $t('mcpOAuthConnections.editToolsDescription', {
+                  workspace: editing.workspace_name,
+                })
           }}
         </p>
-        <McpToolPicker v-model="pickedTools" :tools="tools" :groups="groups" />
+        <McpToolPicker
+          v-model="pickedTools"
+          :tools="editingTools"
+          :groups="editingGroups"
+        />
         <div class="mcp-oauth-connections__modal-actions">
           <Button type="secondary" @click="toolsModal.hide()">{{
             $t('action.cancel')
@@ -258,8 +264,12 @@ import moment from '@baserow/modules/core/moment'
 import MCPOAuthService from '@baserow/modules/core/services/mcpOAuth'
 import { notifyIf } from '@baserow/modules/core/utils/error'
 import {
+  SCOPE_ADMIN,
   grantedToolNames,
+  groupsForScope,
   listedTools,
+  scopeOf,
+  toolsForScope,
 } from '@baserow/modules/core/utils/mcpTools'
 import { copyToClipboard } from '@baserow/modules/database/utils/clipboard'
 
@@ -340,19 +350,45 @@ function connectedOn(created) {
   })
 }
 
-const pickableTools = computed(() => listedTools(tools.value, groups.value))
+// Instance administration connections have no workspace.
+function isAdmin(connection) {
+  return scopeOf(connection) === SCOPE_ADMIN
+}
+
+function connectionTarget(connection) {
+  return isAdmin(connection)
+    ? t('mcpOAuthConnections.adminScope')
+    : connection.workspace_name
+}
+
+// A connection only ever gets the tools of its own scope.
+function pickableToolsFor(connection) {
+  const scope = scopeOf(connection)
+  return listedTools(
+    toolsForScope(tools.value, scope),
+    groupsForScope(groups.value, scope)
+  )
+}
+
+const editingTools = computed(() =>
+  editing.value ? toolsForScope(tools.value, scopeOf(editing.value)) : []
+)
+const editingGroups = computed(() =>
+  editing.value ? groupsForScope(groups.value, scopeOf(editing.value)) : []
+)
 
 // Tools the connection could use but doesn't have. New tools are never turned on
 // for an existing connection, so this is where the user finds them.
 function toolsOff(connection) {
   const allowed = new Set(connection.allowed_tools || [])
-  return pickableTools.value.filter((tool) => !allowed.has(tool.name)).length
+  return pickableToolsFor(connection).filter((tool) => !allowed.has(tool.name))
+    .length
 }
 
 function editTools(connection) {
   editing.value = connection
   pickedTools.value = grantedToolNames(
-    tools.value,
+    toolsForScope(tools.value, scopeOf(connection)),
     connection.allowed_tools || []
   )
   toolsModal.value.show()

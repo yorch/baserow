@@ -140,6 +140,12 @@ const GROUP_LABELS = {
   builder_read: 'mcpToolPicker.builderRead',
   builder_edit: 'mcpToolPicker.builderEdit',
   builder_delete: 'mcpToolPicker.builderDelete',
+  workspace_management_read: 'mcpToolPicker.workspaceManagementRead',
+  workspace_management_edit: 'mcpToolPicker.workspaceManagementEdit',
+  workspace_management_delete: 'mcpToolPicker.workspaceManagementDelete',
+  admin_read: 'mcpToolPicker.adminRead',
+  admin_edit: 'mcpToolPicker.adminEdit',
+  admin_delete: 'mcpToolPicker.adminDelete',
 }
 const AREA_LABELS = {
   workspace: 'mcpToolPicker.areaWorkspace',
@@ -149,6 +155,8 @@ const AREA_LABELS = {
   data_sources: 'mcpToolPicker.areaDataSources',
   audit_log: 'mcpToolPicker.areaAuditLog',
   builder: 'mcpToolPicker.areaBuilder',
+  workspace_management: 'mcpToolPicker.areaWorkspaceManagement',
+  admin: 'mcpToolPicker.areaAdmin',
 }
 
 // The tools the user sees: a tool is only listed under one of the groups.

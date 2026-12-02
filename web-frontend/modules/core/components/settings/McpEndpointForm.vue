@@ -20,6 +20,22 @@
     </FormGroup>
 
     <FormGroup
+      v-if="isStaff"
+      small-label
+      :label="$t('mcpEndpointForm.adminLabel')"
+      class="margin-bottom-2"
+    >
+      <Checkbox
+        v-model="values.admin"
+        data-test="mcp-endpoint-admin"
+        @update:model-value="v$.values.workspace_id.$reset()"
+      >
+        {{ $t('mcpEndpointForm.adminDescription') }}
+      </Checkbox>
+    </FormGroup>
+
+    <FormGroup
+      v-if="!values.admin"
       :error="fieldHasErrors('workspace_id')"
       small-label
       :label="$t('mcpEndpointForm.workspaceLabel')"
@@ -52,7 +68,7 @@
 <script>
 import { useVuelidate } from '@vuelidate/core'
 import { mapState } from 'vuex'
-import { required, helpers } from '@vuelidate/validators'
+import { requiredIf, required, helpers } from '@vuelidate/validators'
 
 import form from '@baserow/modules/core/mixins/form'
 
@@ -67,6 +83,8 @@ export default {
       values: {
         name: '',
         workspace_id: '',
+        // Instance administration (staff only) instead of a workspace.
+        admin: false,
       },
     }
   },
@@ -74,6 +92,9 @@ export default {
     ...mapState({
       workspaces: (state) => state.workspace.items,
     }),
+    isStaff() {
+      return this.$store.getters['auth/isStaff']
+    },
   },
   mounted() {
     this.$refs.name.focus()
@@ -90,7 +111,7 @@ export default {
         workspace_id: {
           required: helpers.withMessage(
             this.$t('error.requiredField'),
-            required
+            requiredIf(() => !this.values.admin)
           ),
         },
       },
