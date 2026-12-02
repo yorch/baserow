@@ -59,6 +59,7 @@ BASEROW_BACKEND_PLUGIN_NAMES = [d.name for d in BASEROW_PLUGIN_FOLDERS]
 BASEROW_BUILT_IN_PLUGINS = [
     "baserow.contrib.view_features",
     "baserow.contrib.dashboard_charts",
+    "baserow.contrib.sso",
 ]
 
 # SECURITY WARNING: keep the secret key used in production secret!
