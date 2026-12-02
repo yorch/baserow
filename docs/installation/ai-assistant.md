@@ -193,7 +193,7 @@ GPU image on a host with an NVIDIA GPU and the NVIDIA Container Toolkit instead,
 docker run -d --name baserow-embeddings --gpus all -p 80:80 baserow/embeddings:1.1.1-gpu
 ```
 
-See the [embeddings README](https://github.com/baserow/baserow/blob/develop/embeddings/README.md)
+See the [embeddings README](https://github.com/yorch/baserow/blob/develop/embeddings/README.md)
 for the requirements and how to run several containers on one GPU.
 
 ### Point Baserow to it

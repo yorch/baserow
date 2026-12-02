@@ -63,8 +63,7 @@ Install the following tools:
 1. Now run `just f install` to install dependencies (or `yarn install` directly).
 1. Select "Trust Project" if you see an VSCode popup after running yarn install
 1. Install the [Vitest extension](https://marketplace.visualstudio.com/items?itemName=vitest.explorer)
-   (`vitest.explorer`). It finds the core, premium and enterprise Vitest configs and
-   lists their tests in the testing menu.
+   (`vitest.explorer`). It finds the Vitest config and lists the tests in the testing menu.
 1. Confirm you can run a web-frontend unit test from vscode
 
 # Recommended Plugins

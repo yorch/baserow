@@ -268,7 +268,7 @@ caddy:
 
 | Name                                                               | Description                                                                             | Value                   |
 | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------- | ----------------------- |
-| `global.baserow.imageRegistry`                                     | Global Docker image registry                                                            | `baserow`               |
+| `global.baserow.imageRegistry`                                     | Global Docker image registry                                                            | `ghcr.io/yorch/baserow` |
 | `global.baserow.imagePullSecrets`                                  | Global Docker registry secret names as an array                                         | `[]`                    |
 | `global.baserow.image.tag`                                         | Global Docker image tag                                                                 | `3.0.0`                |
 | `global.baserow.serviceAccount.shared`                             | Set to true to share the service account between all application components.            | `true`                  |

@@ -4,7 +4,7 @@ An agent's **Actions** section holds tools its builder configures: a named tool,
 the inputs the model fills in, and an existing service whose fields use those
 inputs. The action types are the actions an automation offers: send email, HTTP
 request, Slack message, the Local Baserow row actions (create, update and delete
-a row, get a row, list rows, aggregate rows) and, in the enterprise edition,
+a row, get a row, list rows, aggregate rows) and
 semantic search. This page is the contract the shared code keeps, and what the
 next action type has to add.
 
@@ -60,10 +60,10 @@ off for a type that only reads, like semantic search. Tools that change data and
 MCP tools start with Ask first on too. `changes_data` also decides, like for
 built-in tools, whether a call waits behind an earlier held call.
 
-Every registered type is offered, also when the workspace's license or the
+Every registered type is offered, also when the
 instance can't run it. The model never gets such an action, and its builder may
 only rename it, switch it or delete it, so it's ready again once the type can be
-used. The editor shows the type's upgrade modal when a license would unlock it.
+used.
 
 ## Inputs and formulas
 

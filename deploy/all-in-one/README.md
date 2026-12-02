@@ -27,16 +27,16 @@ docker run -v baserow_data:/baserow/data -p 80:80 -p 443:443 ghcr.io/yorch/baser
 
 * **Maintained By**: [baserow.io](https://baserow.io/contact)
 * **Get Support At**: [The Baserow Community Forums](https://community.baserow.io)
-* **Source Code Available At**: [github.com/baserow/baserow](https://github.com/baserow/baserow)
+* **Source Code Available At**: [github.com/yorch/baserow](https://github.com/yorch/baserow)
 * **Docs At**: [baserow.io/docs](https://baserow.io/docs)
 * **License**: MIT (see the `LICENSE` and `THIRD_PARTY_NOTICES.md` files)
 
 ## Supported tags and Dockerfile Links
 
-* [`X.Y.Z`](https://github.com/baserow/baserow/blob/master/deploy/all-in-one/Dockerfile)
+* [`X.Y.Z`](https://github.com/yorch/baserow/blob/develop/deploy/all-in-one/Dockerfile)
   Tagged by Baserow version.
-* [`latest`](https://github.com/baserow/baserow/blob/master/deploy/all-in-one/Dockerfile)
-* [`develop-latest`](https://gitlab.com/baserow/baserow/-/blob/develop/deploy/all-in-one/Dockerfile) 
+* [`latest`](https://github.com/yorch/baserow/blob/develop/deploy/all-in-one/Dockerfile)
+* [`develop-latest`](https://github.com/yorch/baserow/blob/develop/deploy/all-in-one/Dockerfile) 
   This is a bleeding edge image from our development branch, use at your own risk.
 
 [comment]: <> (All content from here must be kept in sync with `docs/installation/install-with-docker.md`)

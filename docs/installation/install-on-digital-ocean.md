@@ -50,7 +50,7 @@ Keys` tab, click on `Generate New Key`, and create a new key. Copy the `Access K
 Navigate to the `Apps` page in the left sidebar of your Digital Ocean dashboard. Click
 on `Create App`, select `Docker Hub`, and fill out the following:
 
-Repository: `baserow/baserow`
+Repository: `ghcr.io/yorch/baserow/baserow`
 Image tag or digest: `3.0.0`
 
 Click on `Next`, then on the `Edit` button of the `baserow-baserow` web service. Here
