@@ -127,6 +127,21 @@ FieldType = Literal[
     "file",
     "formula",
     "lookup",
+    "url",
+    "email",
+    "phone_number",
+    "duration",
+    "created_on",
+    "last_modified",
+    "created_by",
+    "last_modified_by",
+    "multiple_collaborators",
+    "count",
+    "rollup",
+    "autonumber",
+    "uuid",
+    "button",
+    "password",
 ]
 
 _TYPE_ALIASES: dict[str, str] = {
@@ -157,6 +172,18 @@ _TYPE_ALIASES: dict[str, str] = {
     "attachment": "file",
     "upload": "file",
     "image": "file",
+    "phone": "phone_number",
+    "telephone": "phone_number",
+    "link_url": "url",
+    "website": "url",
+    "collaborator": "multiple_collaborators",
+    "collaborators": "multiple_collaborators",
+    "user": "multiple_collaborators",
+    "created_time": "created_on",
+    "created_at": "created_on",
+    "modified_time": "last_modified",
+    "updated_at": "last_modified",
+    "auto_number": "autonumber",
 }
 
 _SELECT_COLORS: list[str] = list(get_args(OptionColor))
@@ -176,7 +203,13 @@ _KEY_ALIASES: dict[str, str] = {
 FORMULA_DESCRIPTION_PREFIX = "$formula:"
 
 # Creation order: regular → link_row → lookup → formula
-FIELD_ORDER: dict[str, int] = {"link_row": 1, "lookup": 2, "formula": 3}
+FIELD_ORDER: dict[str, int] = {
+    "link_row": 1,
+    "lookup": 2,
+    "count": 2,
+    "rollup": 2,
+    "formula": 3,
+}
 
 _FIELD_EXAMPLES: dict[str, dict] = {
     "text": {"name": "Title", "type": "text"},
@@ -440,7 +473,101 @@ def _lookup_to_orm(f, table, user: AbstractUser | None):
     return data
 
 
+# Types whose properties are all passed through ``settings``.
+_GENERIC_TYPES = {
+    "url",
+    "email",
+    "phone_number",
+    "duration",
+    "created_on",
+    "last_modified",
+    "created_by",
+    "last_modified_by",
+    "multiple_collaborators",
+    "autonumber",
+    "uuid",
+    "button",
+    "password",
+}
+
+
+_SETTINGS_TYPES = _GENERIC_TYPES | {"count", "rollup"}
+
+
+def validated_settings(
+    field_type_name: str, settings_dict: dict[str, Any] | None
+) -> dict[str, Any]:
+    """
+    The extra type-specific properties of a field, keyed like the REST API.
+
+    :raises ToolInputError: When a key is not a property of the field type.
+    """
+
+    settings_dict = settings_dict or {}
+    allowed = set(field_type_registry.get(field_type_name).allowed_fields)
+    unknown = sorted(set(settings_dict) - allowed)
+    if unknown:
+        raise ToolInputError(
+            f"Unknown settings {unknown} for a {field_type_name} field.",
+            hint=f"The settings of this type are: {sorted(allowed)}.",
+        )
+    return dict(settings_dict)
+
+
+def _generic_to_orm(f, table, user: AbstractUser | None):
+    return {"name": f.name, **validated_settings(f.type, f.settings)}
+
+
+def _linked_target(f, table, through: LinkRowField):
+    """The id of the target field of a rollup, in the table the link points to."""
+
+    if isinstance(f.target_field, int):
+        return f.target_field
+    target = (
+        BaserowField.objects.filter(
+            table_id=through.link_row_table_id, name=f.target_field
+        )
+        .order_by("id")
+        .first()
+    )
+    if target is None:
+        raise ToolInputError(
+            f"Table {through.link_row_table_id} has no field '{f.target_field}'."
+        )
+    return target.id
+
+
+def _count_to_orm(f, table, user: AbstractUser | None):
+    through = _named_link_field(f, table, user) if f.through_field is not None else None
+    through = through or _only_link_field(f, table)
+    return {
+        "name": f.name,
+        "through_field_id": through.id,
+        **validated_settings(f.type, f.settings),
+    }
+
+
+def _rollup_to_orm(f, table, user: AbstractUser | None):
+    through = _named_link_field(f, table, user) if f.through_field is not None else None
+    through = through or _only_link_field(f, table)
+    data = {
+        "name": f.name,
+        "through_field_id": through.id,
+        "target_field_id": _linked_target(f, table, through),
+        **validated_settings(f.type, f.settings),
+    }
+    if not data.get("rollup_function"):
+        raise ToolInputError(
+            "A rollup needs settings.rollup_function, like 'sum', 'min', 'max', "
+            "'avg' or 'count'."
+        )
+    return data
+
+
 _TO_DJANGO_ORM = {
+    "count": _count_to_orm,
+    "rollup": _rollup_to_orm,
+    **{type_name: _generic_to_orm for type_name in _GENERIC_TYPES},
     "text": _simple_to_orm,
     "boolean": _simple_to_orm,
     "file": _simple_to_orm,
@@ -537,14 +664,23 @@ class FieldItemCreate(BaseModel):
         None,
         description="(formula) The formula expression, in Baserow formula syntax.",
     )
-    # (lookup)
+    # (lookup, count, rollup)
     through_field: int | str | None = Field(
         None,
-        description="(lookup) ID or name of the link_row field to look up through. "
-        "Instead of linked_table.",
+        description="(lookup, count, rollup) ID or name of the link_row field to go "
+        "through. Instead of linked_table.",
     )
     target_field: int | str | None = Field(
-        None, description="(lookup) ID or name of the field to look up."
+        None, description="(lookup, rollup) ID or name of the field to look up."
+    )
+    settings: dict[str, Any] | None = Field(
+        None,
+        description="Extra type-specific properties, named like the REST API field "
+        "properties. Examples: duration {'duration_format': 'h:mm:ss'}; created_on / "
+        "last_modified {'date_include_time': true}; rollup {'rollup_function': "
+        "'sum'} with through_field and target_field; count with through_field; "
+        "multiple_collaborators {'notify_user_when_added': true}; button "
+        "{'label': 'Open'}; number {'number_prefix': '$'}; rating {'color': 'red'}.",
     )
 
     @model_validator(mode="before")
@@ -580,6 +716,7 @@ class FieldItemCreate(BaseModel):
         # The link comes from linked_table, through_field, or the table's only
         # link_row field.
         "lookup": [("target_field", "target_field")],
+        "rollup": [("target_field", "target_field")],
     }
 
     @model_validator(mode="after")
@@ -628,6 +765,7 @@ class FieldItem(BaseModel):
     target_field: int | None = None
     through_field_name: str | None = None
     target_field_name: str | None = None
+    settings: dict[str, Any] | None = None
 
     @model_serializer(mode="wrap")
     def _exclude_none(self, handler):
@@ -644,6 +782,18 @@ class FieldItem(BaseModel):
         builder = _FROM_DJANGO_ORM.get(field_type)
         if builder:
             kwargs.update(builder(orm_field))
+        elif field_type in _SETTINGS_TYPES:
+            specific = orm_field.specific
+            settings_values = {
+                name: getattr(specific, name)
+                for name in field_type_registry.get(field_type).allowed_fields
+                if isinstance(getattr(specific, name, None), (str, int, bool))
+            }
+            kwargs["settings"] = settings_values or None
+            if field_type in ("count", "rollup"):
+                kwargs["through_field"] = specific.through_field_id
+            if field_type == "rollup":
+                kwargs["target_field"] = specific.target_field_id
         return cls(**kwargs)
 
 
@@ -928,6 +1078,12 @@ class FieldItemUpdate(BaseModel):
     )
     # (formula)
     formula: str | None = Field(None, description="(formula) The formula expression.")
+    settings: dict[str, Any] | None = Field(
+        None,
+        description="Extra type-specific properties to change, named like the REST "
+        "API field properties, for example {'duration_format': 'h:mm:ss'} or "
+        "{'rollup_function': 'max'}.",
+    )
 
     @model_validator(mode="before")
     @classmethod
@@ -954,7 +1110,10 @@ class FieldItemUpdate(BaseModel):
 
         field_type = field_type_registry.get_by_model(field).type
         builder = _TO_UPDATE_ORM.get(field_type, _update_simple)
-        return builder(self, field)
+        kwargs = builder(self, field)
+        if self.settings:
+            kwargs.update(validated_settings(field_type, self.settings))
+        return kwargs
 
 
 # ---------------------------------------------------------------------------

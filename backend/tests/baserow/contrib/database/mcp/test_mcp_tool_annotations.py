@@ -78,9 +78,37 @@ EXPECTED = {
     "list_row_comments": (True, False),
     "search_row_comments": (True, False),
     "create_row_comments": (False, False),
-    # Disabled tools, annotated so they are ready when enabled.
     "update_table": (False, True),
     "delete_table": (False, True),
+    # Data plane tools.
+    "get_row": (True, False),
+    "count_rows": (True, False),
+    "aggregate_rows": (True, False),
+    "list_row_history": (True, False),
+    "move_row": (False, True),
+    "delete_database": (False, True),
+    "change_primary_field": (False, True),
+    "duplicate_field": (False, False),
+    "update_view": (False, True),
+    "duplicate_view": (False, False),
+    "add_view_filter": (False, False),
+    "update_view_filter": (False, True),
+    "create_view_filter_group": (False, False),
+    "update_view_filter_group": (False, True),
+    "delete_view_filter_group": (False, True),
+    "set_view_group_bys": (False, True),
+    "update_view_field_options": (False, True),
+    "delete_automation": (False, True),
+    "delete_workflow": (False, True),
+    "duplicate_workflow": (False, False),
+    "test_workflow": (False, True),
+    "list_workflow_history": (True, False),
+    "delete_builder": (False, True),
+    "delete_page": (False, True),
+    "delete_data_source": (False, True),
+    "delete_dashboard": (False, True),
+    "list_trash": (True, False),
+    "restore_from_trash": (False, False),
 }
 
 # Tools that can reach outside the workspace: a public view link, or workflow nodes
@@ -91,6 +119,8 @@ OPEN_WORLD = {
     "add_nodes",
     "update_nodes",
     "publish_workflow",
+    "update_view",
+    "test_workflow",
 }
 
 

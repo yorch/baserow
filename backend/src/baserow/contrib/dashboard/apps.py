@@ -205,6 +205,10 @@ class DashboardConfig(AppConfig):
         mcp_tool_registry.register(CreateWidgetsMcpTool())
         mcp_tool_registry.register(UpdateWidgetsMcpTool())
         mcp_tool_registry.register(DeleteWidgetsMcpTool())
+
+        from baserow.contrib.dashboard.mcp.extra_tools import register_extra_tools
+
+        register_extra_tools()
         from baserow.contrib.dashboard.data_sources.service_filter_target_types import (
             DashboardDataSourceServiceFilterTargetType,
         )

@@ -544,6 +544,10 @@ class BuilderConfig(AppConfig):
         mcp_tool_registry.register(SetupPageMcpTool())
         mcp_tool_registry.register(SetThemeMcpTool())
 
+        from baserow.contrib.builder.mcp.extra_tools import register_extra_tools
+
+        register_extra_tools()
+
         from baserow.core.abuse_reports.registries import (
             abuse_report_resource_type_registry,
         )

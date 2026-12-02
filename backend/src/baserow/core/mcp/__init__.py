@@ -272,6 +272,7 @@ class BaserowMCPServer:
                     resolve_bearer,
                     www_authenticate,
                 )
+                from baserow.core.mcp.ratelimit import check_rate_limit
 
                 request = Request(scope, receive)
                 authorization = request.headers.get("authorization", "")
@@ -297,6 +298,16 @@ class BaserowMCPServer:
                             body,
                             status_code=status_code,
                             headers={"WWW-Authenticate": www_authenticate(error)},
+                        )
+                        await response(scope, receive, send)
+                        return
+
+                    retry_after = await sync_to_async(check_rate_limit)(endpoint.id)
+                    if retry_after is not None:
+                        response = JSONResponse(
+                            {"error": "rate_limited", "detail": "Too many calls."},
+                            status_code=429,
+                            headers={"Retry-After": str(retry_after)},
                         )
                         await response(scope, receive, send)
                         return

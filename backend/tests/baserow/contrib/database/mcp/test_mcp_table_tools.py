@@ -11,8 +11,6 @@ from mcp.shared.memory import (
 )
 
 from baserow.core.mcp import BaserowMCPServer, current_key
-from baserow.core.mcp.constants import LEGACY_DEFAULT_TOOLS
-from baserow.core.mcp.registries import mcp_tool_registry
 
 ENABLED_TOOL_NAMES = {
     "list_databases",
@@ -24,30 +22,12 @@ ENABLED_TOOL_NAMES = {
     "delete_rows",
 }
 
-DISABLED_TOOL_NAMES = {
-    "update_table",
-    "delete_table",
-}
-
-ALL_TOOL_NAMES = ENABLED_TOOL_NAMES | DISABLED_TOOL_NAMES
-
-
-@pytest.fixture
-def enable_all_tools(monkeypatch):
-    """Disabled tools can't be called, so turn them on to test their logic."""
-
-    for name in DISABLED_TOOL_NAMES:
-        monkeypatch.setattr(mcp_tool_registry.get(name), "enabled", True)
-    # An endpoint without an allow-list only gets the legacy default tools.
-    monkeypatch.setattr(
-        "baserow.core.mcp.registries.LEGACY_DEFAULT_TOOLS",
-        [*LEGACY_DEFAULT_TOOLS, *DISABLED_TOOL_NAMES],
-    )
+TABLE_TOOL_NAMES = {"update_table", "delete_table"}
 
 
 @pytest.mark.django_db
-def test_list_tools_returns_only_enabled_tools(data_fixture):
-    """tools/list must return only enabled tools, hiding disabled ones."""
+def test_list_tools_returns_only_the_allowed_tools(data_fixture):
+    """tools/list must return only the tools the endpoint allows."""
     endpoint = data_fixture.create_mcp_endpoint()
     database = data_fixture.create_database_application(workspace=endpoint.workspace)
     for _ in range(5):
@@ -63,7 +43,7 @@ def test_list_tools_returns_only_enabled_tools(data_fixture):
                 result = await client.list_tools()
                 names = {t.name for t in result.tools}
                 assert names == ENABLED_TOOL_NAMES
-                assert not names & DISABLED_TOOL_NAMES
+                assert not names & TABLE_TOOL_NAMES
 
         with transaction.atomic():
             async_to_sync(inner)()
@@ -177,11 +157,12 @@ def test_call_tool_list_tables_filtered_by_database(data_fixture):
 
 
 @pytest.mark.django_db
-@pytest.mark.usefixtures("enable_all_tools")
 def test_call_tool_update_table(data_fixture):
     user = data_fixture.create_user()
     workspace = data_fixture.create_workspace(user=user)
-    endpoint = data_fixture.create_mcp_endpoint(user=user, workspace=workspace)
+    endpoint = data_fixture.create_mcp_endpoint(
+        user=user, workspace=workspace, allowed_tools=["update_table"]
+    )
     db = data_fixture.create_database_application(workspace=workspace)
     table = data_fixture.create_database_table(database=db, name="Old Name")
 
@@ -196,8 +177,9 @@ def test_call_tool_update_table(data_fixture):
                     "update_table", {"table_id": table.id, "name": "New Name"}
                 )
                 data = json.loads(result.content[0].text)
-                assert data["name"] == "New Name"
-                assert data["id"] == table.id
+                assert data["updated_table"]["name"] == "New Name"
+                assert data["updated_table"]["id"] == table.id
+                assert data["changed"] is True
 
         with transaction.atomic():
             async_to_sync(inner)()
@@ -206,13 +188,14 @@ def test_call_tool_update_table(data_fixture):
 
 
 @pytest.mark.django_db
-@pytest.mark.usefixtures("enable_all_tools")
 def test_call_tool_delete_table(data_fixture):
     from baserow.contrib.database.table.models import Table
 
     user = data_fixture.create_user()
     workspace = data_fixture.create_workspace(user=user)
-    endpoint = data_fixture.create_mcp_endpoint(user=user, workspace=workspace)
+    endpoint = data_fixture.create_mcp_endpoint(
+        user=user, workspace=workspace, allowed_tools=["delete_table"]
+    )
     db = data_fixture.create_database_application(workspace=workspace)
     table = data_fixture.create_database_table(database=db)
 
@@ -224,7 +207,8 @@ def test_call_tool_delete_table(data_fixture):
         async def inner():
             async with client_session(mcp._mcp_server) as client:
                 result = await client.call_tool("delete_table", {"table_id": table.id})
-                assert result.content[0].text == "Table successfully deleted."
+                data = json.loads(result.content[0].text)
+                assert data["deleted_table"]["id"] == table.id
 
         with transaction.atomic():
             async_to_sync(inner)()
