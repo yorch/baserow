@@ -9,7 +9,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ("core", "0146_sharedapplication"),
-        ("database", "0231_alter_formview_mode"),
+        ("database", "0230_multiplecollaboratorsfield_include_identities"),
         ("workspace_automation", "0001_initial"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
