@@ -20,3 +20,12 @@ The suite runs two ways, and which mail variable applies depends on which.
 | `E2E_KUMA_MODEL_STUB` | `yarn run test` | Set to `yes` when the backend and its Celery worker run Kuma against the stub in `stubs/kuma-model` (`BASEROW_ENTERPRISE_ASSISTANT_LLM_MODEL=openai/kuma-e2e` and `OPENAI_BASE_URL` pointing at the stub), which `just e2e` and CI do. The Kuma background run tests are skipped otherwise. |
 | `E2E_HTTP_STUB_URL` | both | The endpoint the HTTP action tests call. The local runner starts httpbin in Docker when the backend allows private addresses, and falls back to the public httpbin.org otherwise. |
 | `E2E_BUTTON_RATE_LIMIT` | both | How many external clicks a user gets per minute. The tests that click until they are refused are skipped when it is unset, since the runner cannot set it for a dev backend. |
+
+## Database dump
+
+`fixtures/e2e-db.dump` is the pre-generated database the stack restores on start. It was
+created before the paid features were rebuilt as regular modules, so it lacks the tables
+of the new apps (rbac, access_security, agents, ...) until migrations run on startup, and
+may still contain old licence rows. Regenerate it with `just e2e db-dump` on a machine
+with the Docker stack available (this could not be done in the environment that removed
+the licence shim).

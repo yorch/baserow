@@ -9,6 +9,7 @@ class SsoConfig(AppConfig):
         from baserow.core.app_auth_providers.registries import (
             app_auth_provider_type_registry,
         )
+        from baserow.core.mcp.registries import mcp_tool_registry
         from baserow.core.registries import (
             auth_provider_type_registry,
             plugin_registry,
@@ -28,6 +29,7 @@ class SsoConfig(AppConfig):
             OpenIdConnectAuthProviderType,
             SamlAuthProviderType,
         )
+        from .mcp import MCP_TOOL_TYPES
         from .plugins import SsoPlugin
         from .user_source_types import LocalBaserowUserSourceType
 
@@ -51,3 +53,6 @@ class SsoConfig(AppConfig):
             OpenIdConnectAppAuthProviderType,
         ):
             app_auth_provider_type_registry.register(app_provider_type())
+
+        for mcp_tool_type in MCP_TOOL_TYPES:
+            mcp_tool_registry.register(mcp_tool_type())

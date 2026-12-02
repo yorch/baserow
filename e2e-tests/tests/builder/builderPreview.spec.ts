@@ -8,11 +8,6 @@ import { getFieldsForTable } from "../../fixtures/database/field";
 import { createRows, listRows } from "../../fixtures/database/rows";
 import { createTable } from "../../fixtures/database/table";
 import { createLocalBaserowIntegration } from "../../fixtures/builder/integration";
-import {
-  createLicense,
-  deleteLicense,
-  ENTERPRISE_LICENSE,
-} from "../../fixtures/licence";
 import { baserowConfig } from "../../playwright.config";
 import { expect, test } from "../baserowTest";
 
@@ -35,12 +30,11 @@ import { expect, test } from "../baserowTest";
  *   just e2e test tests/builder/builderPreview.spec.ts --workers=1
  */
 test.describe("Builder preview test suite", () => {
-  test("loads authenticated custom CSS, JavaScript and head HTML @enterprise", async ({
+  test("loads authenticated custom CSS, JavaScript and head HTML", async ({
     context,
     builderPagePage,
     workspacePage,
   }) => {
-    const license = await createLicense(ENTERPRISE_LICENSE);
     const cssMarker = "preview-css-loaded";
     const jsMarker = "preview-js-loaded";
     const headHtml = '<meta name="test-preview-head" content="draft">';
@@ -121,7 +115,6 @@ test.describe("Builder preview test suite", () => {
         sharesEditorHostname ? 1 : 0
       );
     } finally {
-      await deleteLicense(license);
     }
   });
 

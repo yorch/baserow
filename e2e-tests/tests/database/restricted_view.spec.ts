@@ -15,12 +15,6 @@ import {
   View,
 } from "../../fixtures/database/view";
 import {
-  createLicense,
-  deleteLicense,
-  ENTERPRISE_LICENSE,
-  License,
-} from "../../fixtures/licence";
-import {
   holdRowsResponse,
   realtimePageSubscribed,
 } from "../../fixtures/network";
@@ -36,7 +30,6 @@ const SEED_ROWS = [
   { Name: "Delta", Status: "Done", Region: "North" },
 ];
 
-let license: License;
 let g: GridSetupResult;
 let editor: User;
 let openWork: View;
@@ -130,12 +123,11 @@ async function pasteSelectOptions(page: Page, labels: string[]): Promise<void> {
   }, options);
 }
 
-test.describe("Restricted view editors @enterprise", () => {
+test.describe("Restricted view editors", () => {
   // One worker in order: the tests share the table, the editor and the license.
   test.describe.configure({ mode: "default" });
 
   test.beforeAll(async () => {
-    license = await createLicense(ENTERPRISE_LICENSE);
     g = await setupGrid({
       dbName: "RestrictedViewDb",
       fields: [
@@ -197,9 +189,6 @@ test.describe("Restricted view editors @enterprise", () => {
   test.afterAll(async () => {
     if (editor) {
       await deleteUser(editor);
-    }
-    if (license) {
-      await deleteLicense(license);
     }
   });
 

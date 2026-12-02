@@ -31,10 +31,19 @@ from baserow.core.tools.errors import (
     raise_if_permission_denied,
 )
 
-from .actions import CreateRowCommentActionType
+from .actions import (
+    CreateRowCommentActionType,
+    DeleteRowCommentActionType,
+    UpdateRowCommentActionType,
+)
 from .handler import RowCommentHandler, row_comment_to_plain_text
 from .models import RowComment
-from .operations import CreateRowCommentOperationType, ReadRowCommentsOperationType
+from .operations import (
+    CreateRowCommentOperationType,
+    DeleteRowCommentOperationType,
+    ReadRowCommentsOperationType,
+    UpdateRowCommentOperationType,
+)
 
 MAX_SEARCH_TABLES = 50
 MAX_USER_REFERENCES = 20
@@ -319,3 +328,51 @@ def create_row_comments(
                 }
             )
     return {"created_comments": created, "errors": errors}
+
+
+CommentId = Annotated[int, Field(ge=1, description="The ID of the comment.")]
+
+
+@tool_execution
+def update_row_comment(
+    ctx: ToolContext,
+    table_id: Annotated[int, Field(description="The ID of the table of the row.")],
+    comment_id: CommentId,
+    text: Annotated[
+        str,
+        StringConstraints(strip_whitespace=True, min_length=1, max_length=10000),
+        Field(description="The new text of the comment, as plain text."),
+    ],
+) -> dict[str, Any]:
+    """
+    Replace the text of a row comment. Only the author of a comment can change it.
+    Mentions are not supported and the ones of the comment are dropped.
+    """
+
+    table = get_table(ctx, table_id, UpdateRowCommentOperationType.type)
+    with transaction.atomic():
+        comment = UpdateRowCommentActionType.do(
+            ctx.user, table.id, comment_id, _doc_from_text(text)
+        )
+    return {
+        "id": comment.id,
+        "row_id": comment.row_id,
+        "text": row_comment_to_plain_text(comment.message),
+    }
+
+
+@tool_execution
+def delete_row_comment(
+    ctx: ToolContext,
+    table_id: Annotated[int, Field(description="The ID of the table of the row.")],
+    comment_id: CommentId,
+) -> dict[str, Any]:
+    """
+    Delete a row comment, which goes to the trash. Only the author of a comment can
+    delete it.
+    """
+
+    table = get_table(ctx, table_id, DeleteRowCommentOperationType.type)
+    with transaction.atomic():
+        comment = DeleteRowCommentActionType.do(ctx.user, table.id, comment_id)
+    return {"deleted": True, "id": comment.id, "row_id": comment.row_id}

@@ -8,10 +8,12 @@ class WorkspaceAutomationConfig(AppConfig):
     def ready(self):
         from baserow.core.action.registries import action_type_registry
         from baserow.core.jobs.registries import job_type_registry
+        from baserow.core.mcp.registries import mcp_tool_registry
         from baserow.core.notifications.registries import notification_type_registry
         from baserow.core.permission_manager import BasicPermissionManagerType
         from baserow.core.registries import operation_type_registry, plugin_registry
 
+        from .mcp import MCP_TOOL_TYPES
         from .plugins import WorkspaceAutomationPlugin
         from .scanner.actions import (
             CreateDataScanActionType,
@@ -74,3 +76,6 @@ class WorkspaceAutomationConfig(AppConfig):
 
         notification_type_registry.register(DataScanNewResultsNotificationType())
         job_type_registry.register(DataScanResultExportJobType())
+
+        for mcp_tool_type in MCP_TOOL_TYPES:
+            mcp_tool_registry.register(mcp_tool_type())

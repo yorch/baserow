@@ -1,21 +1,12 @@
 import { expect, test } from "../baserowTest";
-import {
-  createLicense,
-  deleteLicense,
-  ENTERPRISE_LICENSE,
-  License,
-} from "../../fixtures/licence";
 
-test.describe("Enterprise regression tests", () => {
-  let license: License;
+test.describe("Template regression tests", () => {
 
   test.beforeEach(async ({ page, workspacePage }) => {
-    // Create a new Enterprise license.
-    license = await createLicense(ENTERPRISE_LICENSE);
     await workspacePage.goto();
   });
 
-  test.skip("#1606: a non-staff user with an enterprise licence can login and view templates @enterprise", async ({
+  test.skip("#1606: a non-staff user can login and view templates", async ({
     workspacePage,
   }) => {
     // Click "Create new" > "From template".
@@ -31,6 +22,5 @@ test.describe("Enterprise regression tests", () => {
   });
 
   test.afterEach(async () => {
-    await deleteLicense(license);
   });
 });

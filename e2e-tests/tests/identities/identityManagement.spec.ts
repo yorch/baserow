@@ -1,10 +1,5 @@
 import { Page } from "@playwright/test";
 import { getClient } from "../../client";
-import {
-  createLicense,
-  deleteLicense,
-  ENTERPRISE_LICENSE,
-} from "../../fixtures/licence";
 import { getBrowserRefreshToken, getStaffUser } from "../../fixtures/user";
 import { createWorkspace } from "../../fixtures/workspace";
 import { WorkspacePage } from "../../pages/workspacePage";
@@ -17,7 +12,7 @@ const identityRow = (page: Page, name: string) =>
 // Requires identities enabled on both servers (the standard E2E stack uses *).
 // Covers the UI/realtime boundary; API permission and execution cases are also
 // mapped in docs/testing/identities-test-plan.md.
-test("identity lifecycle updates another session and keeps Members human-only @enterprise", async ({
+test("identity lifecycle updates another session and keeps Members human-only", async ({
   page,
   browser,
   goto,
@@ -27,8 +22,6 @@ test("identity lifecycle updates another session and keeps Members human-only @e
   let bodyFailed = false;
 
   try {
-    const license = await createLicense(ENTERPRISE_LICENSE);
-    cleanups.push(() => deleteLicense(license));
     const user = await getStaffUser();
     const client = getClient(user);
     const workspace = await createWorkspace(user, "Identity lifecycle");
