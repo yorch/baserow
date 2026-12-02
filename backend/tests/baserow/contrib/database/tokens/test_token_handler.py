@@ -7,7 +7,6 @@ from pytest_unordered import unordered
 from rest_framework.request import Request
 
 from baserow.contrib.database.exceptions import DatabaseDoesNotBelongToGroup
-from baserow.contrib.database.table.exceptions import TableDoesNotBelongToGroup
 from baserow.contrib.database.tokens.exceptions import (
     MaximumUniqueTokenTriesError,
     NoPermissionToTable,
@@ -16,7 +15,7 @@ from baserow.contrib.database.tokens.exceptions import (
 )
 from baserow.contrib.database.tokens.handler import TokenHandler
 from baserow.contrib.database.tokens.models import Token, TokenPermission
-from baserow.core.exceptions import UserNotInWorkspace
+from baserow.core.exceptions import PermissionDenied, UserNotInWorkspace
 
 
 @pytest.mark.django_db
@@ -187,7 +186,8 @@ def test_update_token_permission(data_fixture):
             user=user, token=token_1, create=[other_database]
         )
 
-    with pytest.raises(TableDoesNotBelongToGroup):
+    # A table of another workspace is rejected by the permission check.
+    with pytest.raises(PermissionDenied):
         handler.update_token_permissions(user=user, token=token_1, create=[other_table])
 
     handler.update_token_permissions(user, token=token_1)

@@ -1444,7 +1444,9 @@ def test_create_sort(send_mock, data_fixture):
     text_field = data_fixture.create_text_field(table=grid_view.table)
     text_field_2 = data_fixture.create_text_field(table=grid_view.table)
     password_field = data_fixture.create_password_field(table=grid_view.table)
-    other_field = data_fixture.create_text_field()
+    other_field = data_fixture.create_text_field(
+        table=data_fixture.create_database_table(database=grid_view.table.database)
+    )
 
     handler = ViewHandler()
 
@@ -1567,7 +1569,9 @@ def test_update_sort(send_mock, data_fixture):
     text_field = data_fixture.create_text_field(table=grid_view.table)
     long_text_field = data_fixture.create_long_text_field(table=grid_view.table)
     password_field = data_fixture.create_password_field(table=grid_view.table)
-    other_field = data_fixture.create_text_field()
+    other_field = data_fixture.create_text_field(
+        table=data_fixture.create_database_table(database=grid_view.table.database)
+    )
     view_sort = data_fixture.create_view_sort(
         view=grid_view,
         field=long_text_field,
@@ -3358,7 +3362,9 @@ def test_create_group_by(send_mock, data_fixture):
     text_field = data_fixture.create_text_field(table=grid_view.table)
     text_field_2 = data_fixture.create_text_field(table=grid_view.table)
     link_row_field = data_fixture.create_link_row_field(table=grid_view.table)
-    other_field = data_fixture.create_text_field()
+    other_field = data_fixture.create_text_field(
+        table=data_fixture.create_database_table(database=grid_view.table.database)
+    )
 
     handler = ViewHandler()
 
@@ -3450,7 +3456,9 @@ def test_update_group_by(send_mock, data_fixture):
     text_field = data_fixture.create_text_field(table=grid_view.table)
     long_text_field = data_fixture.create_long_text_field(table=grid_view.table)
     password_field = data_fixture.create_password_field(table=grid_view.table)
-    other_field = data_fixture.create_text_field()
+    other_field = data_fixture.create_text_field(
+        table=data_fixture.create_database_table(database=grid_view.table.database)
+    )
     view_group_by = data_fixture.create_view_group_by(
         view=grid_view,
         field=long_text_field,
