@@ -490,6 +490,10 @@ class CoreConfig(AppConfig):
         mcp_tool_registry.register(UndoMcpTool())
         mcp_tool_registry.register(RedoMcpTool())
 
+        from baserow.core.mcp.management.tools import register_management_tools
+
+        register_management_tools()
+
         action_type_registry.register(CreateMCPEndpointActionType())
         action_type_registry.register(UpdateMCPEndpointActionType())
         action_type_registry.register(UpdateMCPEndpointToolsActionType())

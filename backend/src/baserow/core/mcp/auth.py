@@ -31,22 +31,40 @@ def www_authenticate(error: str | None = None) -> str:
     return "Bearer " + ", ".join(params)
 
 
-def _load_member_endpoint(**lookup) -> MCPEndpoint | None:
+def is_endpoint_usable(endpoint: MCPEndpoint) -> bool:
     """
-    The endpoint with its user and workspace loaded, or None when it doesn't exist
-    or its user is not a person who is still an active member of its workspace.
+    Whether the endpoint's user may still use it right now. It is checked on every
+    request and tool call, so a lost permission takes effect at once, also for
+    OAuth tokens that haven't expired.
+
+    A workspace endpoint needs a person who is an active member of its workspace. A
+    staff-scoped endpoint needs a person who is still active, not scheduled for
+    deletion and still staff: the flag is read from the freshly loaded user, never
+    from anything stored on the endpoint or the token.
     """
 
     from baserow.core.subjects import UserSubjectType
+
+    user = endpoint.user
+    if not is_human(user):
+        return False
+    if endpoint.is_admin:
+        return bool(user.is_active and user.is_staff and not user.profile.to_be_deleted)
+    return UserSubjectType().is_in_workspace(user, endpoint.workspace)
+
+
+def _load_member_endpoint(**lookup) -> MCPEndpoint | None:
+    """
+    The endpoint with its user and workspace loaded, or None when it doesn't exist
+    or it can't be used, see `is_endpoint_usable`.
+    """
 
     endpoint = (
         MCPEndpoint.objects.select_related("user", "user__profile", "workspace")
         .filter(**lookup)
         .first()
     )
-    if endpoint is None or not is_human(endpoint.user):
-        return None
-    if not UserSubjectType().is_in_workspace(endpoint.user, endpoint.workspace):
+    if endpoint is None or not is_endpoint_usable(endpoint):
         return None
     return endpoint
 
@@ -108,7 +126,7 @@ async def resolve_bearer(value: str) -> tuple[MCPEndpoint | None, str | None]:
     Resolves a bearer value to an MCP endpoint. The value is either an OAuth access
     token or an endpoint key. Returns the endpoint and `None`, or `None` and an
     error code (`invalid_token` or `insufficient_scope`). The endpoint is returned
-    only while its user is a member of its workspace.
+    only while its user may use it, see `is_endpoint_usable`.
     """
 
     return await sync_to_async(_resolve_bearer_sync)(value)

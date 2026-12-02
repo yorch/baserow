@@ -19,7 +19,7 @@ def _read_only_preset():
     groups = {g.type for g in mcp_tool_group_registry.get_all() if g.read_only_preset}
     return [
         tool.name
-        for tool in mcp_tool_registry.get_enabled_tools()
+        for tool in mcp_tool_registry.get_enabled_tools("workspace")
         if tool.group in groups
     ]
 

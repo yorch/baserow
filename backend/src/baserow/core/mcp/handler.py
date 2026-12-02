@@ -5,9 +5,10 @@ from baserow.core.handler import CoreHandler
 from baserow.core.utils import random_string
 
 from ..models import Workspace, WorkspaceUser
-from .constants import LEGACY_DEFAULT_TOOLS
+from .constants import LEGACY_DEFAULT_TOOLS, SCOPE_ADMIN, SCOPE_WORKSPACE
 from .exceptions import (
     MaximumUniqueEndpointTriesError,
+    MCPAdminScopeRequiresStaff,
     MCPEndpointDoesNotBelongToUser,
     MCPEndpointDoesNotExist,
     MCPToolsNotAvailable,
@@ -23,6 +24,38 @@ from .registries import mcp_tool_registry
 
 
 class MCPEndpointHandler:
+    @staticmethod
+    def require_staff(user: AbstractUser) -> None:
+        """
+        :raises MCPAdminScopeRequiresStaff: When the user isn't an active staff user.
+        """
+
+        if not (user.is_active and user.is_staff):
+            raise MCPAdminScopeRequiresStaff(
+                "Only staff users can use staff-scoped MCP endpoints."
+            )
+
+    def _check_endpoint_permission(
+        self,
+        user: AbstractUser,
+        endpoint: MCPEndpoint,
+        operation_type: str,
+        workspace: Workspace | None = None,
+    ) -> None:
+        """
+        Checks the operation on the workspace of the endpoint, or for a staff-scoped
+        endpoint, which has none, that the user is still staff. Disconnecting never
+        needs it.
+        """
+
+        workspace = workspace or endpoint.workspace
+        if workspace is None:
+            self.require_staff(user)
+            return
+        CoreHandler().check_permissions(
+            user, operation_type, workspace=workspace, context=workspace
+        )
+
     def get_endpoint(
         self, user: AbstractUser, endpoint_id: int, base_queryset: QuerySet = None
     ) -> MCPEndpoint:
@@ -55,13 +88,13 @@ class MCPEndpointHandler:
                 f"The MCP endpoint with id {endpoint_id} does not exist."
             )
 
-        workspace = endpoint.workspace
-        CoreHandler().check_permissions(
-            user,
-            ReadMCPEndpointOperationType.type,
-            workspace=workspace,
-            context=endpoint.workspace,
-        )
+        if endpoint.workspace is not None:
+            CoreHandler().check_permissions(
+                user,
+                ReadMCPEndpointOperationType.type,
+                workspace=endpoint.workspace,
+                context=endpoint.workspace,
+            )
 
         return endpoint
 
@@ -93,18 +126,18 @@ class MCPEndpointHandler:
             if not MCPEndpoint.objects.filter(key=key).exists():
                 return key
 
-    def get_default_tools(self) -> list[str]:
+    def get_default_tools(self, scope: str = SCOPE_WORKSPACE) -> list[str]:
         """
         The tools a new endpoint key starts with: every read-only tool that isn't
         off by default, plus the tools endpoint keys always had. The user can change
-        them afterwards.
+        them afterwards. A staff-scoped endpoint starts with read-only tools only.
         """
 
         return [
             tool.name
-            for tool in mcp_tool_registry.get_enabled_tools()
+            for tool in mcp_tool_registry.get_enabled_tools(scope)
             if (tool.read_only and not tool.off_by_default)
-            or tool.name in LEGACY_DEFAULT_TOOLS
+            or (scope == SCOPE_WORKSPACE and tool.name in LEGACY_DEFAULT_TOOLS)
         ]
 
     def create_endpoint(
@@ -143,10 +176,27 @@ class MCPEndpointHandler:
 
         return endpoint
 
+    def create_admin_endpoint(self, user: AbstractUser, name: str) -> MCPEndpoint:
+        """
+        Creates a staff-scoped endpoint key: no workspace, only the admin tools, and
+        only readable ones until the user chooses more.
+
+        :raises MCPAdminScopeRequiresStaff: When the user isn't staff.
+        """
+
+        self.require_staff(user)
+        return MCPEndpoint.objects.create(
+            name=name,
+            key=self.generate_unique_key(),
+            user=user,
+            workspace=None,
+            allowed_tools=self.get_default_tools(SCOPE_ADMIN),
+        )
+
     def grant_oauth_client(
         self,
         user: AbstractUser,
-        workspace: Workspace,
+        workspace: Workspace | None,
         client_id: str,
         name: str,
         allowed_tools: list[str],
@@ -164,19 +214,26 @@ class MCPEndpointHandler:
         :return: The created or updated grant, and whether it was created.
         """
 
-        # Removing the member deletes this row and then the member's grants. With
-        # the row locked, a removal running at the same time either waits and then
-        # deletes this grant too, or commits first and the check below fails.
-        WorkspaceUser.objects.select_for_update().filter(
-            user=user, workspace=workspace
-        ).first()
-        CoreHandler().check_permissions(
-            user,
-            CreateMCPEndpointOperationType.type,
-            workspace=workspace,
-            context=workspace,
-        )
-        allowed_tools = self._check_tools(allowed_tools)
+        if workspace is None:
+            # A staff-scoped grant. The staff flag is re-read on every request, so
+            # losing it also stops the grant from working.
+            self.require_staff(user)
+            allowed_tools = self._check_tools(allowed_tools, SCOPE_ADMIN)
+        else:
+            # Removing the member deletes this row and then the member's grants. With
+            # the row locked, a removal running at the same time either waits and
+            # then deletes this grant too, or commits first and the check below
+            # fails.
+            WorkspaceUser.objects.select_for_update().filter(
+                user=user, workspace=workspace
+            ).first()
+            CoreHandler().check_permissions(
+                user,
+                CreateMCPEndpointOperationType.type,
+                workspace=workspace,
+                context=workspace,
+            )
+            allowed_tools = self._check_tools(allowed_tools, SCOPE_WORKSPACE)
         # get_or_create retries the lookup when a parallel consent created the row
         # first, so the unique constraint never surfaces as an error.
         endpoint, created = MCPEndpoint.objects.get_or_create(
@@ -186,11 +243,8 @@ class MCPEndpointHandler:
             defaults={"name": name, "allowed_tools": allowed_tools, "key": None},
         )
         if not created:
-            CoreHandler().check_permissions(
-                user,
-                UpdateMCPEndpointOperationType.type,
-                workspace=workspace,
-                context=endpoint.workspace,
+            self._check_endpoint_permission(
+                user, endpoint, UpdateMCPEndpointOperationType.type
             )
             # The client may have been renamed since the first consent.
             endpoint.name = name
@@ -218,11 +272,8 @@ class MCPEndpointHandler:
                 "The user is not authorized to update the endpoint."
             )
 
-        CoreHandler().check_permissions(
-            user,
-            UpdateMCPEndpointOperationType.type,
-            workspace=endpoint.workspace,
-            context=endpoint.workspace,
+        self._check_endpoint_permission(
+            user, endpoint, UpdateMCPEndpointOperationType.type
         )
 
         endpoint.name = name
@@ -256,29 +307,28 @@ class MCPEndpointHandler:
 
         stored = mcp_tool_registry.get_allowed_names(endpoint)
         if set(names) - set(stored):
-            CoreHandler().check_permissions(
-                user,
-                UpdateMCPEndpointOperationType.type,
-                workspace=endpoint.workspace,
-                context=endpoint.workspace,
+            self._check_endpoint_permission(
+                user, endpoint, UpdateMCPEndpointOperationType.type
             )
 
-        enabled = {tool.name for tool in mcp_tool_registry.get_enabled_tools()}
+        enabled = {
+            tool.name for tool in mcp_tool_registry.get_enabled_tools(endpoint.scope)
+        }
         hidden = [name for name in stored if name not in enabled]
-        endpoint.allowed_tools = self._check_tools(names) + hidden
+        endpoint.allowed_tools = self._check_tools(names, endpoint.scope) + hidden
         endpoint.save(update_fields=["allowed_tools"])
         return endpoint
 
-    def _check_tools(self, names: list[str]) -> list[str]:
+    def _check_tools(self, names: list[str], scope: str = SCOPE_WORKSPACE) -> list[str]:
         """
         Returns the names in registry order, so the result doesn't depend on the
-        request's order.
+        request's order. Only the tools of the endpoint's scope are available.
 
         :raises MCPToolsNotAvailable: When a name isn't an enabled tool.
         """
 
         requested = set(names)
-        enabled = [t.name for t in mcp_tool_registry.get_enabled_tools()]
+        enabled = [t.name for t in mcp_tool_registry.get_enabled_tools(scope)]
         unknown = sorted(requested - set(enabled))
         if unknown:
             raise MCPToolsNotAvailable(unknown)
@@ -299,12 +349,15 @@ class MCPEndpointHandler:
                 "The user is not authorized to delete the endpoint."
             )
 
-        CoreHandler().check_permissions(
-            user,
-            DeleteMCPEndpointOperationType.type,
-            workspace=endpoint.workspace,
-            context=endpoint.workspace,
-        )
+        # A staff-scoped endpoint can always be deleted by its owner, also after the
+        # user lost the staff flag.
+        if endpoint.workspace is not None:
+            CoreHandler().check_permissions(
+                user,
+                DeleteMCPEndpointOperationType.type,
+                workspace=endpoint.workspace,
+                context=endpoint.workspace,
+            )
 
         endpoint.delete()
 

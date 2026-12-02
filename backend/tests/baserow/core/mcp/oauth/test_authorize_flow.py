@@ -308,6 +308,7 @@ def test_consent_get_lists_workspaces_and_enabled_tools(
         "read_only": True,
         "destructive": False,
         "group": "database_read",
+        "scope": "workspace",
     }
     assert tools["delete_rows"]["group"] == "database_delete"
     assert tools["delete_rows"]["read_only"] is False

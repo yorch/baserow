@@ -80,8 +80,8 @@ class BaserowMCPServer:
         return []
 
     async def get_endpoint(self):
+        from baserow.core.mcp.auth import is_endpoint_usable
         from baserow.core.mcp.models import MCPEndpoint
-        from baserow.core.subjects import UserSubjectType
 
         endpoint = current_endpoint.get(None)
         if endpoint is not None:
@@ -92,10 +92,10 @@ class BaserowMCPServer:
                 "user", "user__profile", "workspace"
             ).aget(**lookup)
             # This call checks if the user is active, account is not deleted, and if it
-            # belongs in the workspace. It's important to check this everytime an
-            # operation is done because the permissions could have changed.
-            check_method = UserSubjectType().is_in_workspace
-            valid = await sync_to_async(check_method)(endpoint.user, endpoint.workspace)
+            # belongs in the workspace (or is still staff for an admin endpoint).
+            # It's important to check this everytime an operation is done because the
+            # permissions could have changed.
+            valid = await sync_to_async(is_endpoint_usable)(endpoint)
             if not valid:
                 return None
             return endpoint
