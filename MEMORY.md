@@ -71,3 +71,19 @@ Historical context and design decisions for this fork. Keep this updated.
   Tests needing a user source type, personal views, AI field, charts or kuma-only handler behaviour were deleted;
   restore them from the parent of the detach commit (they are core tests) when the matching feature is re-implemented.
 - `makemigrations --check` reports `FormView.mode` choices drift (survey mode not registered) until survey mode returns.
+
+### view_features app (2026-12-02)
+
+- New app `baserow.contrib.view_features` (backend) / `modules/view_features` (frontend): personal view ownership type,
+  `view_ownership` permission manager, form survey mode, row coloring (`left_border_color`, `background_color`
+  decorators; `single_select_color`, `conditional_color` value providers). No DB models, no migrations.
+  `restricted` ownership type is NOT implemented. Registered via `BASEROW_BUILT_IN_PLUGINS` (non-OSS branch) and the nuxt config.
+- Without RBAC every workspace member who can edit the table may create personal views
+  (`CreateAndUsePersonalViewOperationType` is re-checked on the table, so a future role manager hooks in there).
+  `get_personal_view_lowest_role_allowed()` in `permission_manager.py` is the hook for `BASEROW_PERSONAL_VIEW_LOWEST_ROLE_ALLOWED`.
+- Personal views of a permanently deleted user are removed through the `user_permanently_deleted` signal (`receivers.py`).
+- Frontend permission manager returns `null` (no opinion) vs `false`/`true`, matching the registry contract.
+- `conditional_color` only persists `colors` (backend serializer drops `default`).
+- Core test expectations changed: ownership error message now lists `'collaborative','personal'`; field type-change
+  query counts 9 -> 11 (two extra value providers). `makemigrations --check` is clean again (survey registered).
+- Gaps: no MCP tools for these features, survey editor has no field order buttons, survey ignores cover/title/description.

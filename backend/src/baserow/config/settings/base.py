@@ -57,7 +57,7 @@ BASEROW_OSS_ONLY = bool(os.getenv("BASEROW_OSS_ONLY", ""))
 if BASEROW_OSS_ONLY:
     BASEROW_BUILT_IN_PLUGINS = []
 else:
-    BASEROW_BUILT_IN_PLUGINS = []
+    BASEROW_BUILT_IN_PLUGINS = ["baserow.contrib.view_features"]
 
 # SECURITY WARNING: keep the secret key used in production secret!
 if "SECRET_KEY" in os.environ:
