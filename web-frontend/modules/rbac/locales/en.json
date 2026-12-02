@@ -1,0 +1,167 @@
+{
+  "roles": {
+    "admin": {
+      "name": "Admin",
+      "description": "Can manage everything, including the members, roles and teams"
+    },
+    "builder": {
+      "name": "Builder",
+      "description": "Can create and change databases, tables, fields and applications"
+    },
+    "editor": {
+      "name": "Editor",
+      "description": "Can create, edit and delete rows, but can't change the structure"
+    },
+    "commenter": {
+      "name": "Commenter",
+      "description": "Can read everything and add comments to rows"
+    },
+    "viewer": {
+      "name": "Viewer",
+      "description": "Can only read the data"
+    },
+    "noAccess": {
+      "name": "No access",
+      "description": "Can't see anything until given a role on a database or table"
+    },
+    "noRoleLowPriority": {
+      "name": "No role",
+      "description": "Gets the role of their teams, or no access if there is none"
+    }
+  },
+  "subjectType": {
+    "team": "Team",
+    "teams": "Teams",
+    "teamMembers": "{count} members"
+  },
+  "teamsSettings": {
+    "teamsTabTitle": "Teams"
+  },
+  "teamsTable": {
+    "title": "{teamCount} teams in {workspaceName}",
+    "createNew": "Create team",
+    "search": "Search teams",
+    "emptyTitle": "No teams yet",
+    "emptyDescription": "Group people and identities into teams to manage their access together. Create a team for a department or project, then assign its role.",
+    "nameColumn": "Name",
+    "createdColumn": "Created on",
+    "subjectsColumn": "Members",
+    "roleColumn": "Default role",
+    "roleHelpText": "Can be overriden with roles on databases and tables."
+  },
+  "createTeamModal": {
+    "title": "Create team"
+  },
+  "updateTeamModal": {
+    "title": "Update {teamName}"
+  },
+  "deleteTeamModal": {
+    "title": "Delete {teamName}?",
+    "message": "The team is moved to the trash. Its members lose the role they got through the team.",
+    "delete": "Delete team"
+  },
+  "manageTeamModals": {
+    "subheading": "Teams allow you to give or restrict permissions in bulk to multiple people."
+  },
+  "manageTeamForm": {
+    "submit": "Save",
+    "nameTitle": "Name",
+    "roleTitle": "Default role",
+    "roleHelpText": "User specific roles will always override Team roles.",
+    "nameConflictTitle": "Please use a different name",
+    "nameConflictMessage": "This team name is already in use in the specified workspace."
+  },
+  "editTeamContext": {
+    "manageMembers": "Manage members",
+    "edit": "Edit team",
+    "remove": "Delete team"
+  },
+  "teamMembersSummary": {
+    "manageMembers": "Manage members",
+    "addMembers": "Add members",
+    "empty": "No one is in this team yet",
+    "list": "{names} and {last}",
+    "listWithMore": "{names} and {count} more"
+  },
+  "teamInvitationTarget": {
+    "title": "Team {name}",
+    "subtitle": "Workspace {name}",
+    "navigationLabel": "Team",
+    "linkRoleHelpText": "People who join through the link get the role of the team.",
+    "linkAdminWarning": "This team has the admin role. Anyone with the link can join the team and manage the whole workspace.",
+    "linkTargetName": "Team: {name}"
+  },
+  "teamMembersRoute": {
+    "name": "Team members",
+    "title": "Manage the members of the team",
+    "placeholder": "Search members to add, or type an email",
+    "add": "Add to team",
+    "members": "Members",
+    "emptyTitle": "This team has no members yet.",
+    "emptyDescription": "Members get the team's role on everything it has access to.",
+    "alreadyMember": "Already in this team",
+    "memberHint": "In team"
+  },
+  "memberInvitationRoute": {
+    "name": "Invite members",
+    "title": "Give people access"
+  },
+  "scopeInvitationTarget": {
+    "title": "Share {name}",
+    "linkAdminWarning": "Anyone with a link that gives the admin role can manage this {type} and everything in it.",
+    "linkDeleteWarning": "Everyone who has the link can no longer join this {type} with it.",
+    "linkTargetName": "{type}: {name}"
+  },
+  "shareScope": {
+    "scopeType_application": "Database",
+    "scopeType_database_table": "Table",
+    "scopeType_database_view": "View",
+    "directAccess": "Direct access on this {type}",
+    "roleHeading": "Role",
+    "emptyTitle": "No one has a role set on this {type} yet.",
+    "emptyDescription": "Add people, identities or teams above to give them a role here.",
+    "alsoHasAccess": "Also has access",
+    "noInheritedAccess": "No one else has access to this {type}.",
+    "inheritedFrom": "(inherited) From {level}",
+    "inheritedAdminHelpText": "Admins can do everything, and their role can't be restricted here.",
+    "invitePending": "Invite pending",
+    "alreadyAssigned": "Already has a role here",
+    "assignedHint": "Has a role",
+    "alreadyInvited": "Already invited here",
+    "invitedHint": "Invited",
+    "alreadyAdmin": "Is an admin and already has full access",
+    "adminHint": "Admin",
+    "workspaceInvitationRequired": "You need to be allowed to invite people to the workspace to invite new people by email.",
+    "pendingNoWorkspaceRole": "Gets access to what they are invited to."
+  },
+  "invitationDataType": {
+    "scope": "{name} ({type}, {role})",
+    "team": "{name} (team)"
+  },
+  "manageMembersContextItem": {
+    "label": "Manage members"
+  },
+  "subjectRoleAssignments": {
+    "toggle": "{count} roles",
+    "showMore": "Show {count} more roles",
+    "remove": "Remove the role on {name}"
+  },
+  "membersRoleField": {
+    "noAccessHelpText": "This user requires explicit access to resources.",
+    "adminFullAccessHelpText": "Admins have full access to everything in the workspace.",
+    "teamRole": "{role}, through team {teams}"
+  },
+  "membersPagePlugin": {
+    "roleHelpText": "Can be overriden with roles on databases and tables."
+  },
+  "userTeamsField": {
+    "no_records": "No teams"
+  },
+  "rbacIdentities": {
+    "teams": "Teams",
+    "noTeams": "No teams",
+    "teamsHelpText": "The identity gets the role of every team it is in.",
+    "teamsLoadError": "The teams could not be loaded.",
+    "noTeamsInWorkspace": "There are no teams in this workspace yet."
+  }
+}

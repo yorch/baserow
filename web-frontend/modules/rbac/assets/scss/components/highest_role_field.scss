@@ -1,0 +1,14 @@
+.highest-role-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: $palette-neutral-900;
+}
+
+.highest-role-field__icon {
+  color: $palette-neutral-700;
+}
+
+.user-teams-field__empty {
+  color: $palette-neutral-700;
+}
