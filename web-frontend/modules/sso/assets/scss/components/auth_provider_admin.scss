@@ -1,0 +1,79 @@
+.auth-provider-admin {
+  width: 100%;
+  max-width: 960px;
+  padding: 30px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.auth-provider-admin__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+
+  h1 {
+    margin: 0;
+  }
+}
+
+.auth-provider-admin__skeleton,
+.auth-provider-admin__list {
+  display: grid;
+  gap: 12px;
+}
+
+.auth-provider-admin__empty {
+  color: $palette-neutral-900;
+}
+
+.auth-provider-items {
+  display: contents;
+}
+
+.auth-provider-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+}
+
+.auth-provider-icon--context {
+  margin-right: 8px;
+}
+
+.auth-provider-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid $palette-neutral-200;
+  border-radius: 6px;
+  background-color: $palette-neutral-0;
+}
+
+.auth-provider-item__name {
+  flex: 1;
+  font-weight: 500;
+  color: $palette-neutral-1200;
+}
+
+.auth-provider-item__verified {
+  width: 16px;
+  height: 16px;
+}
+
+.auth-provider-item__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.auth-provider-item__menu {
+  color: $palette-neutral-700;
+  cursor: pointer;
+
+  &:hover {
+    color: $palette-neutral-1200;
+  }
+}
