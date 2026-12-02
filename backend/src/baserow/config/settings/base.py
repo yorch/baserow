@@ -63,6 +63,7 @@ BASEROW_BUILT_IN_PLUGINS = [
     "baserow.contrib.semantic_search",
     "baserow.contrib.builder_extras",
     "baserow.contrib.sso",
+    "baserow.contrib.workspace_automation",
 ]
 
 # SECURITY WARNING: keep the secret key used in production secret!
@@ -134,6 +135,7 @@ INSTALLED_APPS = [
     "baserow.contrib.row_comments",
     "baserow.contrib.ai_field",
     "baserow.contrib.extra_views",
+    "baserow.contrib.date_dependency",
     *BASEROW_BUILT_IN_PLUGINS,
 ]
 
