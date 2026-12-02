@@ -1,1 +1,0 @@
-NAVIGATED = "Navigated successfully."
