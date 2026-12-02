@@ -196,6 +196,13 @@ class AIFieldType(CollationSortMixin, SelectOptionBaseFieldType):
             help_text="Describes what prevents the field from generating values.",
         ),
     }
+    # The read only values are left out of the request serializers, they are only
+    # declared for the responses.
+    request_serializer_field_overrides = {
+        name: field
+        for name, field in serializer_field_overrides.items()
+        if name not in ("ai_max_concurrent_generations", "error")
+    }
     api_exceptions_map = {
         GenerativeAITypeDoesNotExist: ERROR_GENERATIVE_AI_DOES_NOT_EXIST,
         ModelDoesNotBelongToType: ERROR_MODEL_DOES_NOT_BELONG_TO_TYPE,

@@ -233,9 +233,9 @@ def test_users_to_notify_uses_view_ownership_hook(data_fixture, monkeypatch):
         "get_users_to_notify_for_row_comment",
         lambda self, table, row_id, users: [u for u in users if u.id == other.id],
     )
-    assert [
-        u.id for u in RowCommentHandler.collect_comment_recipients(comment)
-    ] == [other.id]
+    assert [u.id for u in RowCommentHandler.collect_comment_recipients(comment)] == [
+        other.id
+    ]
 
 
 @pytest.mark.django_db
