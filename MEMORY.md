@@ -264,3 +264,9 @@ Historical context and design decisions for this fork. Keep this updated.
 - The model history (`AssistantChat.message_history`) is kept compact: only (prompt, final answer) pairs, last 20 messages. Tool steps are saved in `AssistantChatMessage.artifacts["steps"]`. Undo uses the run's `action_group_id` plus the sender's `ClientSessionId`.
 - `KumaAIProviderModelFeatureType.resolve_model` returns `(AssistantModel|None, source)`; the legacy env model (`BASEROW_ASSISTANT_LLM_MODEL`, aliases `BASEROW_ENTERPRISE_ASSISTANT_LLM_MODEL`, `UDSPY_LM_MODEL`) is used only when nothing is configured; a selected-but-unavailable model never falls back. Readiness is judged from `last_test_capabilities["tools"]` (no live probe at send time).
 - Deferred: approvals, inline service-filter prompt, dashboard prompt, onboarding, `generate_formula`, agent-builder tools, per-message undo button beyond the latest group.
+
+### Security review of waves 2-3 (2026-12-02)
+
+- Field permission levels map the rbac workspace uids too (`BUILDER` -> builder+editor, `EDITOR` -> editor). Scoped (database/table) and team-only roles are still not taken into account there.
+- The public chat endpoints answer for widget slugs as well (the widget iframe is the chat page); only `widget.js` requires a widget.
+- builder_extras custom JS, external scripts and head HTML follow `$isAuthorCodeRestricted` (only stylesheets are added on a web frontend hostname). The QuickJS wrapper runs inside an IIFE so `__std`/`__emit` are not reachable from user code.
