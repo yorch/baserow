@@ -43,7 +43,7 @@ if TYPE_CHECKING:
     from pydantic_ai.models import Model
     from pydantic_ai.settings import ModelSettings, ThinkingLevel
 
-    from baserow_premium.fields.ai_file import AIFile
+    from baserow.core.generative_ai.ai_file import AIFile
 
     from .output_validation import ModelOutputValidator
 

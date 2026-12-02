@@ -17,8 +17,7 @@ guide for more details.
 * Powerful MCP server that connects easily via OAuth. Everything Kuma can do, and most
   other actions, are available as MCP tools, with plugins for Claude, ChatGPT, and more.
 * An open-source alternative to Airtable.
-* Open-core with all non-premium and non-enterprise features under
-  the [MIT License](https://choosealicense.com/licenses/mit/) allowing commercial and
+* Fully open source under the [MIT License](https://choosealicense.com/licenses/mit/) allowing commercial and
   private use.
 * Headless and API first.
 * Uses popular frameworks and tools like [Django](https://www.djangoproject.com/),
@@ -30,8 +29,7 @@ guide for more details.
 * **Get Support At**: [The Baserow Community Forums](https://community.baserow.io)
 * **Source Code Available At**: [gitlab.com/baserow/baserow](https://gitlab.com/baserow/baserow)
 * **Docs At**: [baserow.io/docs](https://baserow.io/docs)
-* **License**: Open-Core with all non-premium and non-enterprise code under the MIT 
-  license.
+* **License**: MIT (see the `LICENSE` and `THIRD_PARTY_NOTICES.md` files)
 
 ## Supported tags and Dockerfile Links
 

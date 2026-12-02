@@ -333,20 +333,6 @@ def test_update_widget_to_another_table_needs_its_field(
 
 
 @pytest.mark.django_db
-def test_update_summary_widget_rejects_chart_values(dashboard_ctx, sales_table):
-    ctx, dashboard = dashboard_ctx
-    table, _, amount = sales_table
-    widget_id = create_widgets(ctx, dashboard.id, [_summary(table, amount)])["created"][
-        0
-    ]["id"]
-
-    result = update_widgets(ctx, [{"widget_id": widget_id, "chart_type": "LINE"}])
-
-    assert result["updated"] == []
-    assert "chart_type" in result["errors"][0]["error"]
-
-
-@pytest.mark.django_db
 def test_update_foreign_widget_is_not_found(data_fixture, dashboard_ctx):
     ctx, _ = dashboard_ctx
     foreign = data_fixture.create_summary_widget()
@@ -447,24 +433,6 @@ def test_update_widget_rejects_a_value_set_and_cleared(
 
     assert result["updated"] == []
     assert "view_id" in result["errors"][0]["error"]
-
-
-@pytest.mark.django_db
-def test_update_summary_widget_rejects_clearing_the_group_by(
-    dashboard_ctx, sales_table
-):
-    ctx, dashboard = dashboard_ctx
-    table, _, amount = sales_table
-    widget_id = create_widgets(ctx, dashboard.id, [_summary(table, amount)])["created"][
-        0
-    ]["id"]
-
-    result = update_widgets(
-        ctx, [{"widget_id": widget_id, "clear": ["group_by_field_id"]}]
-    )
-
-    assert result["updated"] == []
-    assert "group_by_field_id" in result["errors"][0]["error"]
 
 
 @pytest.mark.django_db

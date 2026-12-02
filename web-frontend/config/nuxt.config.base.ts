@@ -5,10 +5,29 @@ import { locales } from './locales.js'
 import { viteDevelopmentCompatibility } from './viteDevelopmentCompatibility.js'
 import pkg from '../package.json'
 
-function baserowModuleConfig(
-  premiumBase = '../premium/web-frontend',
-  enterpriseBase = '../enterprise/web-frontend'
-) {
+/**
+ * The Baserow feature modules that are always loaded.
+ *
+ * To register a new local feature module:
+ *   1. create `modules/<name>/module.js` (copy an existing module such as
+ *      `modules/dashboard/module.js` as a template; it should register its own
+ *      plugins, locales and SCSS),
+ *   2. add `./modules/<name>/module.js` to the list below.
+ * Keep the list ordered: modules are loaded top to bottom, and `core` must stay first. Modules that live outside
+ * of this repository can be loaded without touching this file by listing them,
+ * comma separated, in the `ADDITIONAL_MODULES` environment variable.
+ */
+const baserowModules = [
+  `./modules/core/module.js`,
+  `./modules/database/module.js`,
+  `./modules/dashboard/module.js`,
+  `./modules/agent/module.js`,
+  `./modules/builder/module.js`,
+  `./modules/automation/module.js`,
+  `./modules/integrations/module.js`,
+]
+
+function baserowModuleConfig() {
   const additionalModulesCsv = process.env.ADDITIONAL_MODULES
   const additionalModules = additionalModulesCsv
     ? additionalModulesCsv
@@ -21,24 +40,7 @@ function baserowModuleConfig(
     console.log(`Loading extra plugin modules: ${additionalModules}`)
   }
 
-  const baseModules = [
-    `./modules/core/module.js`,
-    `./modules/database/module.js`,
-    `./modules/dashboard/module.js`,
-    `./modules/agent/module.js`,
-    `./modules/builder/module.js`,
-    `./modules/automation/module.js`,
-    `./modules/integrations/module.js`,
-  ]
-
-  if (!process.env.BASEROW_OSS_ONLY) {
-    baseModules.push(
-      premiumBase + '/modules/baserow_premium/module.js',
-      enterpriseBase + '/modules/baserow_enterprise/module.js'
-    )
-  }
-
-  const modules = baseModules.concat(additionalModules)
+  const modules = baserowModules.concat(additionalModules)
 
   const zipPkgDir = path.dirname(require.resolve('@zip.js/zip.js/package.json'))
   const zipUmdPath = path.join(zipPkgDir, 'dist/zip.min.js')

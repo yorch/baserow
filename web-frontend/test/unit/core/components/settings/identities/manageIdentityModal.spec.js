@@ -57,11 +57,11 @@ describe('ManageIdentityModal', () => {
   }
 
   test.each([
-    [true, 'MEMBER'],
-    [false, 'NO_ACCESS'],
+    [false, 'MEMBER'],
+    [true, 'NO_ACCESS'],
   ])(
-    'when No access is deactivated=%s, defaults to %s',
-    async (isDeactivated, expectedRole) => {
+    'when No access is available=%s, defaults to %s',
+    async (noAccessAvailable, expectedRole) => {
       const wrapper = await mountSuspended(
         {
           components: { ManageIdentityModal },
@@ -71,7 +71,9 @@ describe('ManageIdentityModal', () => {
               _: {
                 roles: [
                   { uid: 'MEMBER', isVisible: true },
-                  { uid: 'NO_ACCESS', isVisible: true, isDeactivated },
+                  ...(noAccessAvailable
+                    ? [{ uid: 'NO_ACCESS', isVisible: true }]
+                    : []),
                 ],
               },
             },

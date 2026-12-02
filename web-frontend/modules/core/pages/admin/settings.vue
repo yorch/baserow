@@ -21,7 +21,7 @@
             <template v-else>
               {{ instanceId }}
               <a
-                class="licenses__instance-id-copy"
+                class="admin-settings__instance-id-copy"
                 @click.prevent="handleCopy()"
               >
                 {{ $t('action.copy') }}

@@ -8,14 +8,12 @@ const roles = [
   {
     uid: 'MEMBER',
     name: 'Member',
-    isDeactivated: false,
     isBillable: false,
     showIsBillable: true,
   },
   {
     uid: 'ADMIN',
     name: 'Admin',
-    isDeactivated: false,
     isBillable: true,
     showIsBillable: true,
   },
