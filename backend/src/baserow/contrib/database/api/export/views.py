@@ -17,6 +17,7 @@ from baserow.api.utils import DiscriminatorMappingSerializer, validate_data
 from baserow.contrib.database.api.export.errors import (
     ERROR_EXPORT_JOB_DOES_NOT_EXIST,
     ERROR_TABLE_ONLY_EXPORT_UNSUPPORTED,
+    ERROR_VIEW_UNSUPPORTED_FOR_EXPORT_TYPE,
 )
 from baserow.contrib.database.api.export.serializers import (
     BaseExporterOptionsSerializer,
@@ -39,6 +40,7 @@ from baserow.contrib.database.api.views.errors import (
 from baserow.contrib.database.export.exceptions import (
     ExportJobDoesNotExistException,
     TableOnlyExportUnsupported,
+    ViewUnsupportedForExporterType,
 )
 from baserow.contrib.database.export.handler import ExportHandler
 from baserow.contrib.database.export.models import ExportJob
@@ -148,6 +150,7 @@ class ExportTableView(APIView):
             TableDoesNotExist: ERROR_TABLE_DOES_NOT_EXIST,
             ViewDoesNotExist: ERROR_VIEW_DOES_NOT_EXIST,
             TableOnlyExportUnsupported: ERROR_TABLE_ONLY_EXPORT_UNSUPPORTED,
+            ViewUnsupportedForExporterType: ERROR_VIEW_UNSUPPORTED_FOR_EXPORT_TYPE,
             ViewNotInTable: ERROR_VIEW_NOT_IN_TABLE,
             FilterFieldNotFound: ERROR_FILTER_FIELD_NOT_FOUND,
             ViewFilterTypeDoesNotExist: ERROR_VIEW_FILTER_TYPE_DOES_NOT_EXIST,
