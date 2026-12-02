@@ -10,8 +10,8 @@ set dotenv-load := true
 # Docker settings
 network := "baserow-e2e"
 # Use same image names as `just build backend ci` and `just build web-frontend ci`
-backend_image := "baserow/backend:ci"
-frontend_image := "baserow/web-frontend:ci"
+backend_image := env_var_or_default("BASEROW_BACKEND_CI_IMAGE", "ghcr.io/yorch/baserow/backend:ci")
+frontend_image := env_var_or_default("BASEROW_FRONTEND_CI_IMAGE", "ghcr.io/yorch/baserow/web-frontend:ci")
 db_image := "pgvector/pgvector:pg${POSTGRES_IMAGE_VERSION:-14}"
 redis_image := "redis:6"
 # Answers the HTTP requests button field actions make, so nothing in the suite
@@ -476,6 +476,18 @@ db-dump:
         -e SECRET_KEY=dump-generation \
         -e DJANGO_SETTINGS_MODULE=baserow.config.settings.test \
         {{ backend_image }} bash -c "python /baserow/backend/src/baserow/manage.py migrate --noinput"
+
+    # Refuse to write a dump this fork cannot migrate. `baserow.core.migration_guard`
+    # rejects a database that recorded migrations of the former premium/enterprise
+    # apps, so a dump carrying them breaks every E2E run at startup.
+    echo "Checking for legacy premium/enterprise migrations..."
+    LEGACY_APPS=$(docker exec {{ dump_db }} psql -U baserow -d baserow -tAc \
+        "SELECT app FROM django_migrations WHERE app IN ('baserow_premium', 'baserow_enterprise') LIMIT 1")
+    if [ -n "$LEGACY_APPS" ]; then
+        echo "Error: the migrated database recorded migrations of $LEGACY_APPS."
+        echo "It was not created from this fork's code, so the dump would be unusable."
+        exit 1
+    fi
 
     # Create the dump
     echo "Creating database dump..."
