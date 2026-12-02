@@ -160,6 +160,11 @@ def test_env_settings_parsing(monkeypatch):
     monkeypatch.setenv("BASEROW_ENTERPRISE_CODE_RUNNER_FUEL_LIMIT", "0")
     monkeypatch.setenv("BASEROW_ENTERPRISE_CODE_RUNNER_DEFAULT_TYPE", "none")
     monkeypatch.setenv("BASEROW_ENTERPRISE_CODE_RUNNER_QUICKJS_WASM_PATH", "/a/b.wasm")
+    # The CI test image exports the path of the wasmtime it ships, so unset it to
+    # assert the default rather than whatever the surrounding environment carries.
+    monkeypatch.delenv(
+        "BASEROW_ENTERPRISE_CODE_RUNNER_WASMTIME_EXECUTABLE", raising=False
+    )
     s = Settings()
     setup(s)
     assert s.ENTERPRISE_CODE_RUNNER_TIMEOUT_SECONDS == 5
@@ -168,6 +173,13 @@ def test_env_settings_parsing(monkeypatch):
     assert s.ENTERPRISE_CODE_RUNNER_QUICKJS_WASM_PATH == "/a/b.wasm"
     assert s.ENTERPRISE_CODE_RUNNER_WASMTIME_EXECUTABLE == "wasmtime"
     assert s.ENTERPRISE_CODE_RUNNER_MEMORY_LIMIT_BYTES == 16 * 1024 * 1024
+
+    monkeypatch.setenv(
+        "BASEROW_ENTERPRISE_CODE_RUNNER_WASMTIME_EXECUTABLE", "/opt/wasmtime"
+    )
+    overridden = Settings()
+    setup(overridden)
+    assert overridden.ENTERPRISE_CODE_RUNNER_WASMTIME_EXECUTABLE == "/opt/wasmtime"
 
 
 # Tests below need the real wasmtime binary and QuickJS WASM module.

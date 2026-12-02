@@ -16,6 +16,12 @@ from baserow.contrib.semantic_search.vector_table import (
 DIMENSIONS = 768
 
 
+def hash_of(label):
+    """A content hash as `compute_content_hash` builds them: exactly 32 characters, the
+    width of the content_hash column, which pads anything shorter with spaces."""
+    return label.ljust(32, "-")
+
+
 def vec(*head):
     return [*head] + [0.0] * (DIMENSIONS - len(head))
 
@@ -46,24 +52,27 @@ def test_chunks_are_replaced_copied_and_deleted(vector_workspace):
         workspace_id,
         1,
         [10, 11],
-        [(10, 0, "hash-a", vec(1.0)), (11, 0, "hash-b", vec(0.0, 1.0))],
+        [
+            (10, 0, hash_of("hash-a"), vec(1.0)),
+            (11, 0, hash_of("hash-b"), vec(0.0, 1.0)),
+        ],
     )
     assert get_stored_hashes(workspace_id, 1, [10, 11, 12]) == {
-        10: "hash-a",
-        11: "hash-b",
+        10: hash_of("hash-a"),
+        11: hash_of("hash-b"),
     }
 
-    replace_chunks(workspace_id, 1, [10], [(10, 0, "hash-c", vec(1.0))])
-    assert get_stored_hashes(workspace_id, 1, [10])[10] == "hash-c"
+    replace_chunks(workspace_id, 1, [10], [(10, 0, hash_of("hash-c"), vec(1.0))])
+    assert get_stored_hashes(workspace_id, 1, [10])[10] == hash_of("hash-c")
 
     copy_vectors(workspace_id, 1, 2)
     assert get_stored_hashes(workspace_id, 2, [10, 11]) == {
-        10: "hash-c",
-        11: "hash-b",
+        10: hash_of("hash-c"),
+        11: hash_of("hash-b"),
     }
 
     delete_chunks(workspace_id, [1], [10])
-    assert get_stored_hashes(workspace_id, 1, [10, 11]) == {11: "hash-b"}
+    assert get_stored_hashes(workspace_id, 1, [10, 11]) == {11: hash_of("hash-b")}
     delete_chunks(workspace_id, [1, 2])
     assert get_stored_hashes(workspace_id, 2, [10, 11]) == {}
 
