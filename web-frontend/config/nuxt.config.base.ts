@@ -23,6 +23,7 @@ const baserowModules = [
   `./modules/ai_field/module.js`,
   `./modules/database/module.js`,
   `./modules/row_comments/module.js`,
+  `./modules/view_features/module.js`,
   `./modules/dashboard/module.js`,
   `./modules/agent/module.js`,
   `./modules/builder/module.js`,

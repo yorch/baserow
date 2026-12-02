@@ -1,0 +1,142 @@
+// The survey form mode shows one question at a time. The questions are stacked on top
+// of each other: the current one is centered and the other ones are moved out of the
+// way, above (`--before`) or below (`--after`) it.
+.form-view-survey {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+
+  &--preview {
+    min-height: 600px;
+    height: 100%;
+  }
+}
+
+.form-view-survey__form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.form-view-survey__center {
+  position: relative;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.form-view-survey__center-inner-1 {
+  @include absolute(0);
+}
+
+.form-view-survey__center-inner-2 {
+  position: relative;
+  width: 680px;
+  max-width: 100%;
+  height: 100%;
+  margin: 0 auto;
+}
+
+.form-view-survey__question {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  max-height: 100%;
+  padding: 0 20px;
+  overflow: auto;
+  transform: translateY(-50%);
+  transition:
+    transform 0.3s ease,
+    opacity 0.3s ease,
+    visibility 0.3s;
+
+  &--before,
+  &--after {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  &--before {
+    transform: translateY(-150%);
+  }
+
+  &--after {
+    transform: translateY(50%);
+  }
+
+  // Fields that are hidden via a query parameter are submitted, but not asked.
+  &--hidden {
+    display: none;
+  }
+}
+
+.form-view-survey__question-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 20px;
+}
+
+.form-view-survey__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px;
+  font-size: 13px;
+}
+
+.form-view-survey__footer-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.form-view-survey__order-fields {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: $palette-neutral-1200;
+  cursor: pointer;
+
+  &:hover {
+    color: $palette-neutral-1000;
+    text-decoration: none;
+  }
+}
+
+.form-view-survey__pagination {
+  margin-left: auto;
+}
+
+.form-view-survey__pagination-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.form-view-survey__pagination-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font-size: 16px;
+  color: $palette-neutral-1200;
+  background-color: $palette-neutral-100;
+  cursor: pointer;
+
+  @include rounded($rounded);
+
+  &:hover {
+    color: $palette-neutral-1200;
+    background-color: $palette-neutral-200;
+    text-decoration: none;
+  }
+
+  &--disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+}
