@@ -4,7 +4,7 @@
 | ------------ | ---------------------------------------------- |
 | Status       | Proposed                                       |
 | Date         | 2026-10-22                                     |
-| Issue        | https://github.com/baserow/baserow/issues/6012 |
+| Issue        | https://github.com/yorch/baserow/issues/6012 |
 | Author       | Peter Evans (@picklepete)                      |
 | Contributors |                                                |
 

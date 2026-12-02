@@ -73,7 +73,7 @@ git --version
 
 ```bash
 # Clone the repository
-git clone --branch develop https://github.com/baserow/baserow.git
+git clone --branch develop https://github.com/yorch/baserow.git
 cd baserow
 
 # Initialize backend and frontend (creates venv, installs deps, creates .env.local)
@@ -286,7 +286,7 @@ just test-db stop
 
 ```bash
 just f test              # Run Vitest tests
-just f yarn test:core    # Watch mode (core tests; also test:premium, test:enterprise)
+just f yarn test:core    # Watch mode (all frontend tests)
 ```
 
 ## Database Operations

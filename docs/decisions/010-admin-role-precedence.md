@@ -4,7 +4,7 @@
 | ------------ | ---------------------------------------------- |
 | Status       | Proposed                                       |
 | Date         | 2026-10-13                                     |
-| Issue        | https://github.com/baserow/baserow/issues/1532 |
+| Issue        | https://github.com/yorch/baserow/issues/1532 |
 | Author       | Peter Evans (@picklepete)                      |
 | Contributors | Davide Silvestri (@silvestrid)                 |
 
@@ -29,11 +29,11 @@ Across scopes the most specific one wins, and the Admin role gets no special tre
 anyone else.
 
 That symmetry was a deliberate choice when RBAC shipped in 2022
-([#1474](https://github.com/baserow/baserow/issues/1474)). In practice it hurts. The
+([#1474](https://github.com/yorch/baserow/issues/1474)). In practice it hurts. The
 role picker preselects "No access", so adding a colleague or a team to a table without
 touching the dropdown locks them out, admins included
-([#4345](https://github.com/baserow/baserow/issues/4345), folded into
-[#6012](https://github.com/baserow/baserow/issues/6012)). An admin locked out of a
+([#4345](https://github.com/yorch/baserow/issues/4345), folded into
+[#6012](https://github.com/yorch/baserow/issues/6012)). An admin locked out of a
 database can't see it, can't open its share dialog and can't undo the assignment.
 
 In scope: how roles resolve for admins, what the share dialog shows for them, and who can

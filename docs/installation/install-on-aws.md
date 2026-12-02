@@ -13,7 +13,7 @@ Baserow can be deployed to AWS in the following ways:
    horizontally scalable but easy to
    set up deployment. **See below for a detailed guide.**
 2. Using
-   this [docker-compose](https://github.com/baserow/baserow/blob/develop/docker-compose.no-caddy.yml)
+   this [docker-compose](https://github.com/yorch/baserow/blob/develop/docker-compose.no-caddy.yml)
    file or our [sample K8S configuration](./install-with-k8s.md) as a starting point to
    configure ECS/Fargate tasks for more advanced, production ready, one service per
    container model. **See below for a detailed guide**
@@ -49,7 +49,7 @@ overview this is what any AWS deployment of Baserow will need:
 
 ## Option 1) Deploying the all-in-one image to Fargate/ECS
 
-The `baserow/baserow:3.0.0` image runs all of Baserow’s various services inside the
+The `ghcr.io/yorch/baserow/baserow:3.0.0` image runs all of Baserow’s various services inside the
 container for ease of use.
 
 This image is designed for single server deployments or simple deployments to
@@ -67,7 +67,7 @@ Run.
     * You don't need to worry about configuring and linking together the different
       services that make up a Baserow deployment.
     * Configuring load balancers is easier as you can just directly route through all
-      requests to any horizontally scaled container running `baserow/baserow:3.0.0`.
+      requests to any horizontally scaled container running `ghcr.io/yorch/baserow/baserow:3.0.0`.
 
 #### Cons
 
@@ -75,7 +75,7 @@ Run.
 * Potentially higher resource usage overall as each of the all-in-one containers will
   come with its internal services, so you have less granular control over scaling
   specific services.
-    * For example if you deploy 10 `baserow/baserow:3.0.0` containers horizontally you
+    * For example if you deploy 10 `ghcr.io/yorch/baserow/baserow:3.0.0` containers horizontally you
       by default end up with:
         * 10 web-frontend services
         * 10 backend services
@@ -189,18 +189,18 @@ Generally, the Redis server is not the bottleneck in Baserow deployments as they
 Now create a target group on port 80 and ALB ready to route traffic to the Baserow
 containers.
 
-When setting up the health check for the ALB the `baserow/baserow:3.0.0` container
+When setting up the health check for the ALB the `ghcr.io/yorch/baserow/baserow:3.0.0` container
 ,which you'll be deploying next, choose port `80` and health check
 URL `/api/_health/`. We recommend a long grace period of 900 seconds to account for
 first-time migrations being run on the first container's startup.
 
 #### 5) Launching Baserow on ECS/Fargate
 
-Now we are ready to spin up our `baserow/baserow:3.0.0` containers. See below for a
+Now we are ready to spin up our `ghcr.io/yorch/baserow/baserow:3.0.0` containers. See below for a
 full task definition and environment variables. We recommend launching the containers
 with 2vCPUs and 4 GB of RAM each to start with. In short, you will want to:
 
-1. Select the `baserow/baserow:3.0.0` image.
+1. Select the `ghcr.io/yorch/baserow/baserow:3.0.0` image.
 2. Add a port mapping of `80` on TCP as this is where this images HTTP server is
    listening by default.
 3. Mark the container as essential.
@@ -245,7 +245,7 @@ container_definitions    = <<DEFINITION
   [
     {
       "name": "baserow_task",
-      "image": "baserow/baserow:3.0.0", 
+      "image": "ghcr.io/yorch/baserow/baserow:3.0.0", 
       "logConfiguration": {                     #logs are not mandatory
                 "logDriver": "awslogs",
                 "options": {
@@ -337,8 +337,8 @@ container_definitions    = <<DEFINITION
 
 #### 7) Extra Scaling Options
 
-Other than launching more `baserow/baserow` tasks and scaling up the RDS postgres
-server, the `baserow/baserow` image has the following scaling environment variables
+Other than launching more `ghcr.io/yorch/baserow/baserow` tasks and scaling up the RDS postgres
+server, the `ghcr.io/yorch/baserow/baserow` image has the following scaling environment variables
 which can help reduce the resource usage per container or allocate more resources to
 certain services inside the container.
 
@@ -365,11 +365,11 @@ certain services inside the container.
 
 You should now have a fully running Baserow cluster. The first user to sign-up becomes
 the first "staff" instance-wide admin user. This user can then configure Baserow's
-in-tool settings, active enterprise licenses, promote other users to being staff etc.
+in-tool settings and promote other users to being staff.
 
 ## Option 2) Deploying Baserow as separate services to Fargate/ECS
 
-The `baserow/backend:3.0.0` and `baserow/web-frontend:3.0.0` images allow you to run
+The `ghcr.io/yorch/baserow/backend:3.0.0` and `ghcr.io/yorch/baserow/web-frontend:3.0.0` images allow you to run
 Baserow's various services as separate containers.
 
 These images are used by the Official Helm chart, our various docker-compose.yml
@@ -443,14 +443,14 @@ new cluster for Baserow and then proceed to make the following task definitions.
 > If you are familiar with K8S then [this sample config](./install-with-k8s.md) gives an
 > overview of the services.
 >
-Alternatively [this docker-compose](https://github.com/baserow/baserow/blob/develop/docker-compose.no-caddy.yml)
+Alternatively [this docker-compose](https://github.com/yorch/baserow/blob/develop/docker-compose.no-caddy.yml)
 > can also be used as reference
 
 #### 6) The backend WSGI service
 
 This service is our HTTP REST API service. When creating the task definition you should:
 
-1. In the task defintion use the `baserow/backend:3.0.0` image
+1. In the task defintion use the `ghcr.io/yorch/baserow/backend:3.0.0` image
 2. Under docker configuration set `gunicorn-wsgi,--timeout,60` as the Command.
 
 > We recommend setting the timeout of each HTTP API request to 60 seconds in the
@@ -493,7 +493,7 @@ This service is our HTTP REST API service. When creating the task definition you
 This service is our Websocket API service and when configuring the task definition you
 should:
 
-1. Use the `baserow/backend:3.0.0`
+1. Use the `ghcr.io/yorch/baserow/backend:3.0.0`
 2. Under docker configuration set `gunicorn` as the Command.
 3. We recommend 2vCPUs and 4 GB of RAM per container to start with.
 4. Map the container port `8000`/`TCP`
@@ -505,7 +505,7 @@ should:
 This service is our asynchronous high priority task worker queue used for realtime
 collaboration and sending emails.
 
-1. Use the `baserow/backend:3.0.0` image with `celery-worker` as the image command.
+1. Use the `ghcr.io/yorch/baserow/backend:3.0.0` image with `celery-worker` as the image command.
 2. Under docker configuration set `celery-worker` as the Command.
 3. No port mappings needed.
 4. We recommend 2vCPUs and 4 GB of RAM per container to start with.
@@ -518,7 +518,7 @@ This service is our asynchronous slow/low priority task worker queue for batch
 processes and running potentially slow operations for users like table exports and
 imports etc.
 
-1. Use the `baserow/backend:3.0.0` image.
+1. Use the `ghcr.io/yorch/baserow/backend:3.0.0` image.
 2. Under docker configuration set `celery-exportworker` as the Command.
 3. No port mappings needed.
 4. We recommend 2vCPUs and 4 GB of RAM per container to start with.
@@ -529,7 +529,7 @@ imports etc.
 
 This service is our CRON task scheduler that can have multiple replicas deployed.
 
-1. Use the `baserow/backend:3.0.0` image.
+1. Use the `ghcr.io/yorch/baserow/backend:3.0.0` image.
 2. Under docker configuration set `celery-beat` as the Command.
 3. No port mapping needed.
 4. We recommend 1vCPUs and 3 GB of RAM per container to start with.
@@ -546,7 +546,7 @@ This service is our CRON task scheduler that can have multiple replicas deployed
 Finally, this service is used for server side rendering and serving the frontend of
 Baserow.
 
-1. Use the `baserow/web-frontend:3.0.0` image with no arguments needed.
+1. Use the `ghcr.io/yorch/baserow/web-frontend:3.0.0` image with no arguments needed.
 2. Map the container port `3000`
 3. We recommend 2vCPUs and 4 GB of RAM per container to start with.
 4. Mark the container as essential.
@@ -616,7 +616,7 @@ complex to get working so if you need any help please post in
 our [community forums](https://community.baserow.io).
 
 The first user to sign-up becomes the first "staff" instance-wide admin user. This user
-can then configure Baserow's in-tool settings, active enterprise licenses, promote other
+can then configure Baserow's in-tool settings and promote other
 users to being staff etc.
 
 ## Upgrading Baserow
@@ -627,7 +627,7 @@ Upgrading an ECS/Fargate deployment of Baserow can be done by.
 2. Stop all existing containers running the old version first to prevent
    users from getting errors whilst accessing old containers during the upgrade.
 3. Update your task definitions to have the new image.
-4. The first new `baserow/baserow` or `baserow/backend-wsgi/asgi` container to startup
+4. The first new `ghcr.io/yorch/baserow/baserow` or `baserow/backend-wsgi/asgi` container to startup
    will
    automatically apply any required database migrations and upgrades.
 5. Once these are complete, all the new Baserow containers will start accepting requests

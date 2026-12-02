@@ -7,7 +7,7 @@ providers. The architecture splits into two layers:
 
 - **Core layer** (`baserow.core.generative_ai`) — provider abstraction,
   prompt execution, file handling contract. Provider-agnostic.
-- **Premium layer** (`baserow_premium.fields`) — AI field type, handler
+- **AI field layer** (`baserow.contrib.ai_field`) — AI field type, handler
   (orchestration), output types, job scheduling.
 
 ## Core: GenerativeAIModelType
@@ -53,7 +53,7 @@ directly and keep their own authoritative model list. The database-provider API
 supplies the available provider configuration, while the frontend registry
 supplies presentation.
 
-## Premium: AIFieldHandler
+## AIFieldHandler
 
 `AIFieldHandler` is the single entry point for AI field operations:
 

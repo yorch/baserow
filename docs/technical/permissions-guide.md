@@ -397,9 +397,9 @@ app.$registry.register(
 
 And that's it, you have a fully functionnal frontend permission manager.
 
-## 👑 Admins can't be locked out (enterprise RBAC)
+## 👑 Admins can't be locked out (RBAC)
 
-The enterprise `role` permission manager resolves an actor's roles per scope,
+The `role` permission manager (app `baserow.contrib.rbac`) resolves an actor's roles per scope,
 from the workspace down to the application, table and view, and normally the
 most specific scope wins. One rule takes precedence over that, applied by
 `RoleAssignmentHandler.apply_admin_precedence` when the per scope list is built,
@@ -452,7 +452,7 @@ If you want to create a new way to validate Permissions, you'll have to:
 
 The Permission system has been designed with these constraints in mind:
 
-- Must be extensible (to support RBAC from enterprise folder)
+- Must be extensible (to support RBAC from the `rbac` app)
 - Must be as much compatible with the previous system (The `.has_user` method)
   as possible
 - Must play well with realtime

@@ -270,3 +270,11 @@ Historical context and design decisions for this fork. Keep this updated.
 - Field permission levels map the rbac workspace uids too (`BUILDER` -> builder+editor, `EDITOR` -> editor). Scoped (database/table) and team-only roles are still not taken into account there.
 - The public chat endpoints answer for widget slugs as well (the widget iframe is the chat page); only `widget.js` requires a widget.
 - builder_extras custom JS, external scripts and head HTML follow `$isAuthorCodeRestricted` (only stylesheets are added on a web frontend hostname). The QuickJS wrapper runs inside an IIFE so `__std`/`__emit` are not reachable from user code.
+### Documentation rewrite (2026-12-02)
+
+- README and `docs/` describe the MIT fork: `docs/features.md` (feature list and app mapping), `docs/mcp/index.md` (tool groups generated from the
+  registries, staff-scoped admin scope, limits), `docs/development/ci-cd.md` (GitHub Actions + GHCR) and the configuration reference (new "Additional
+  backend variables" section). Install guides use `ghcr.io/yorch/baserow/<image>`; the Helm chart is installed from `deploy/helm/baserow` (no Helm repo).
+- Removed `docs/plugins/custom-client-scripts.md` and its env var row: `BASEROW_EXTRA_CLIENT_SCRIPT_URLS` is not implemented in the fork.
+- Docs still mentioning premium/enterprise on purpose: `docs/technical/template-marketplace/content-rules.md`, `docs/testing/*`, `docs/decisions/*` (historical).
+- Dead settings left in code/compose: `BASEROW_OSS_ONLY`, `BASEROW_SEAT_USAGE_JOB_CRONTAB`, `BASEROW_ROLE_USAGE_QUEUE`, `LICENSE_AUTHORITY_CHECK_TIMEOUT_SECONDS`.

@@ -4,7 +4,7 @@
 | ------------ | ---------------------------------------------- |
 | Status       | Proposed                                       |
 | Date         | 2026-10-29                                     |
-| Issue        | https://github.com/baserow/baserow/issues/6015 |
+| Issue        | https://github.com/yorch/baserow/issues/6015 |
 | Author       | Tsering Paljor (@paljort)                      |
 | Contributors |                                                |
 
