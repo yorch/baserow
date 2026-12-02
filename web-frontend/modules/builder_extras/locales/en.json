@@ -1,0 +1,132 @@
+{
+  "elementType": {
+    "html": "HTML",
+    "htmlDescription": "Place HTML directly on the page for custom layouts and widget integrations.",
+    "errorHtmlContentMissing": "Missing HTML content",
+    "graph": "Graph",
+    "graphDescription": "Display formula-driven data as a graph."
+  },
+  "htmlElement": {
+    "source": "HTML source",
+    "sourcePlaceholder": "The HTML to display",
+    "sourceHelp": "The HTML is displayed as it is, including its scripts and styles.",
+    "placeholder": "Empty HTML source...",
+    "previewTitle": "HTML preview"
+  },
+  "htmlElementForm": {
+    "warningMessage": "The HTML can run scripts in previews and published applications. In the editor it's displayed without them."
+  },
+  "graphElement": {
+    "series": "Series {number}",
+    "noData": "No graph data"
+  },
+  "graphElementForm": {
+    "labels": "Labels",
+    "labelsHelper": "The formula must resolve to an array, with one label for each value of the series.",
+    "labelsPlaceholder": "A list of labels",
+    "seriesList": "Series",
+    "series": "Series {number}",
+    "addSeries": "Add series",
+    "removeSeries": "Remove series",
+    "seriesLabel": "Series label",
+    "seriesLabelPlaceholder": "'Revenue'",
+    "seriesValues": "Values",
+    "seriesValuesHelper": "The formula must resolve to one numeric value per label.",
+    "seriesValuesPlaceholder": "A list of numbers",
+    "chartType": "Chart type",
+    "seriesColor": "Color",
+    "barChart": "Bar",
+    "lineChart": "Line"
+  },
+  "fileInputElement": {
+    "defaultHelpText": "Drag and drop files here or click to select",
+    "fileSizeExceeded": "File too large. Max {max}MB.",
+    "remove": "Remove file"
+  },
+  "fileInputElementForm": {
+    "defaultNameTitle": "Initial file name | Initial file names",
+    "defaultNamePlaceholder": "The name of the file",
+    "defaultUrlTitle": "Initial file URL | Initial file URLs",
+    "defaultUrlPlaceholder": "The URL of the file",
+    "helpTextTitle": "Help text",
+    "required": "Required",
+    "multiple": "Multiple files?",
+    "preview": "Preview images?",
+    "fileTypes": "File types",
+    "fileTypesPlaceholder": "pdf\nimage/*\n.png",
+    "fileTypesHelper": "One per line, an extension, a MIME type or a wildcard like image/*. Leave empty to accept any file.",
+    "maxFileSize": "Maximum file size"
+  },
+  "serviceType": {
+    "coreCode": "Execute code",
+    "coreCodeDescription": "Runs arbitrary JavaScript code.",
+    "errorCodeMissing": "Missing code property",
+    "coreXLSFileReader": "Read an XLS file",
+    "coreXLSFileReaderDescription": "Reads rows from an XLS or XLSX file.",
+    "errorXLSFileMissing": "Missing XLS file property"
+  },
+  "nodeType": {
+    "codeLabel": "Execute code",
+    "xlsFileReaderLabel": "Read an XLS file"
+  },
+  "coreCodeServiceForm": {
+    "codeLabel": "Code",
+    "codePlaceholder": "The JavaScript code of the main function",
+    "codeHelperText": "Baserow calls the main(context) function when the action runs. Use context to read injected values and return an object whose properties can be used by later actions.",
+    "editCode": "Edit code",
+    "collapseCode": "Collapse code",
+    "injectionsLabel": "Data injections",
+    "injectionName": "Name",
+    "injectionNamePlaceholder": "myValue",
+    "injectionNameRequired": "The name field is required.",
+    "injectionNameInvalid": "The name must be a valid variable name.",
+    "invalidInjectionName": "One of the injections has an invalid name.",
+    "injectionValue": "Value",
+    "injectionValuePlaceholder": "The value to inject",
+    "addInjection": "Add injection",
+    "removeInjection": "Remove injection"
+  },
+  "coreXLSFileReaderServiceForm": {
+    "file": "XLS file",
+    "filePlaceholder": "Choose an XLS or XLSX file...",
+    "sheetName": "Sheet name",
+    "sheetNamePlaceholder": "First sheet",
+    "firstLineIsHeader": "First line is header"
+  },
+  "webhook": {
+    "rowsEnterViewEventType": "Rows enter view"
+  },
+  "webhookForm": {
+    "triggerWhenRowsEnterView": "Triggered when rows enter the view.",
+    "helpTriggerWhenRowsEnterView": "Triggers only when `Rows enter view` is selected and rows that now match the filters enter the view."
+  },
+  "builderSettingTypes": {
+    "customCode": "Custom code"
+  },
+  "customCodeSetting": {
+    "title": "Custom code",
+    "untrustedTitle": "Custom code is disabled",
+    "updatedTitle": "Custom code updated",
+    "updatedDescription": "Your custom code has been saved.",
+    "css": "Custom CSS",
+    "cssPlaceholder": "Custom CSS rules",
+    "js": "Custom JavaScript",
+    "jsPlaceholder": "Custom JavaScript code",
+    "headHtml": "Head HTML",
+    "headHtmlPlaceholder": "Custom tags for the head of the page",
+    "headHtmlHelp": "Meta, link, style, script, noscript and title tags are added to the head of the published pages.",
+    "scripts": "External scripts and stylesheets",
+    "scriptType": "Type",
+    "typeJavascript": "JavaScript",
+    "typeStylesheet": "Stylesheet",
+    "scriptUrl": "URL",
+    "loadType": "Loading",
+    "loadNone": "Default",
+    "crossorigin": "Cross-origin",
+    "crossoriginNone": "None",
+    "urlRequired": "The URL is required.",
+    "urlInvalid": "The URL must start with http:// or https://.",
+    "addScript": "Add script",
+    "removeScript": "Remove"
+  }
+}

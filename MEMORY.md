@@ -127,3 +127,16 @@ Historical context and design decisions for this fork. Keep this updated.
   `inject('getRowPosition')`.
 - Kanban/calendar views are Options API (they reuse the `viewDecoration` and `viewHelpers` mixins); every other new
   component uses `<script setup>`. The timeline bars are positioned in UTC (forced timezones are not applied yet).
+
+## builder_extras (code runner, builder elements, custom code, rows-enter-view webhook, XLS reader)
+
+- App `baserow.contrib.builder_extras` (registered in `BASEROW_BUILT_IN_PLUGINS`) and Nuxt module `web-frontend/modules/builder_extras`.
+- The code runner, `code` service/action/node are only registered when `BASEROW_ENTERPRISE_CODE_RUNNER_DEFAULT_TYPE` is non-empty
+  (default `wasmtime_quickjs`; `none`/`off`/`disabled` turns them off). Empty env values fall back to the defaults.
+- Preview custom-code endpoints live under `/api/builder/preview/<id>/custom-code/` through the core extension list
+  `EXTRA_PREVIEW_URLPATTERNS`, because the preview cookie is path scoped. Public ones are `/api/builder_extras/builder/<id>/{css,js,html}/public/`.
+- Frontend custom code uses the core plugin hooks `getBuilderApplicationHeaderAddition` (css/js/scripts) and `hasBuilderAuthorCode`; the
+  head HTML is fetched in the `builder:render` server hook and added with `useHead` (kept in the payload for the client).
+- File input: client size check is `size > max_filesize` (same as the backend). New files go to the multipart `files` map under a fresh uuid.
+- vue-i18n treats `{` `}` in messages as placeholders: never put code samples with braces in `en.json`.
+- auth_form is owned by the sso agent and is not part of this app.

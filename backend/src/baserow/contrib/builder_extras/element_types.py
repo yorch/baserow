@@ -157,7 +157,7 @@ class GraphElementType(ElementType):
             "labels": _formula("'a,b,c'"),
             "series": [
                 {
-                    "uid": uuid.uuid4().hex,
+                    "uid": "0123456789abcdef0123456789abcdef",
                     "label": _formula("'Series 1'"),
                     "values": _formula("'1,2,3'"),
                     "color": "",
