@@ -1,4 +1,4 @@
-import { computed, useAttrs } from 'vue'
+import { computed, ref, useAttrs } from 'vue'
 import { useStore } from 'vuex'
 import { useNuxtApp } from '#app'
 
@@ -39,6 +39,8 @@ export function useAIFieldGridCell(props, getOutputComponent) {
   const attrs = useAttrs()
 
   const { running, generateForRows } = useGenerateAIValues(() => props.field)
+
+  const editing = ref(false)
 
   const outputTypeName = computed(
     () => props.field.ai_output_type || DEFAULT_OUTPUT_TYPE
@@ -117,12 +119,22 @@ export function useAIFieldGridCell(props, getOutputComponent) {
   )
 
   const showAction = computed(
-    () => !props.readOnly && (isEmpty.value || running.value || pending.value)
+    () =>
+      !props.readOnly &&
+      (isEmpty.value || running.value || pending.value || editing.value)
   )
 
   const label = computed(() =>
     isEmpty.value ? 'gridViewFieldAI.generate' : 'gridViewFieldAI.regenerate'
   )
+
+  /**
+   * The cell is opened for editing when the value is formatted by hand, which is
+   * when the action regenerates the value it already has.
+   */
+  function onEditingChanged(value) {
+    editing.value = Boolean(value)
+  }
 
   async function generate() {
     if (!canGenerate.value) {
@@ -144,8 +156,9 @@ export function useAIFieldGridCell(props, getOutputComponent) {
   }
 
   /**
-   * The props for the component of the output field type. They are read-only,
-   * because a generated value isn't edited by hand.
+   * The props for the component of the output field type. Generated values are not
+   * authored by hand, but the rich text output can be formatted, so that one keeps
+   * the read-only state of the grid.
    */
   const delegatedProps = computed(() => ({
     ...attrs,
@@ -154,7 +167,7 @@ export function useAIFieldGridCell(props, getOutputComponent) {
     value: props.value,
     row: props.row,
     storePrefix: props.storePrefix,
-    readOnly: true,
+    readOnly: isRichText.value ? props.readOnly : true,
     ...(isRichText.value ? { enableMentions: false, enableImages: false } : {}),
   }))
 
@@ -162,6 +175,7 @@ export function useAIFieldGridCell(props, getOutputComponent) {
     outputComponent,
     delegatedProps,
     canGenerate,
+    onEditingChanged,
     showAction,
     running,
     label,

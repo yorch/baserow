@@ -3,7 +3,12 @@
     class="grid-view-field-ai"
     :class="{ 'grid-view-field-ai--pending': running }"
   >
-    <component :is="outputComponent" v-bind="delegatedProps" class="active" />
+    <component
+      :is="outputComponent"
+      v-bind="delegatedProps"
+      class="active"
+      @editing-changed="onEditingChanged"
+    />
     <div v-if="showAction" class="grid-view-field-ai__actions">
       <Button
         type="secondary"
@@ -49,6 +54,7 @@ const {
   running,
   label,
   generate,
+  onEditingChanged,
 } = useAIFieldGridCell(props, (outputFieldType) =>
   outputFieldType.getGridViewFieldComponent(props.field)
 )

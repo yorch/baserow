@@ -1,3 +1,6 @@
+import { nextTick } from 'vue'
+
+import GridViewFieldLongText from '@baserow/modules/database/components/view/grid/fields/GridViewFieldLongText'
 import GridViewFieldRichText from '@baserow/modules/database/components/view/grid/fields/GridViewFieldRichText'
 import RowEditFieldRichText from '@baserow/modules/database/components/row/RowEditFieldRichText'
 import FunctionalGridViewFieldRichText from '@baserow/modules/database/components/view/grid/fields/FunctionalGridViewFieldRichText'
@@ -50,7 +53,7 @@ describe('AI field grid cells', () => {
   describe.each([
     ['GridViewFieldAI', GridViewFieldAI],
     ['FunctionalGridViewFieldAI', FunctionalGridViewFieldAI],
-  ])('%s', (name, Component) => {
+  ])('%s', (_name, Component) => {
     test('offers to generate the value of an empty cell', async () => {
       const wrapper = await mountCell(Component)
 
@@ -110,6 +113,44 @@ describe('AI field grid cells', () => {
 
     expect(wrapper.findComponent(GridViewFieldRichText).exists()).toBe(false)
     expect(wrapper.text()).toContain('Generated text')
+  })
+
+  test('keeps a generated plain text value read only', async () => {
+    const wrapper = await mountCell(GridViewFieldAI, {
+      value: 'Generated text',
+    })
+
+    expect(wrapper.findComponent(GridViewFieldLongText).props('readOnly')).toBe(
+      true
+    )
+  })
+
+  test('lets the rich text output be formatted', async () => {
+    const wrapper = await mountCell(GridViewFieldAI, {
+      field: buildField({ long_text_enable_rich_text: true }),
+      value: 'Draft',
+    })
+
+    expect(wrapper.findComponent(GridViewFieldRichText).props('readOnly')).toBe(
+      false
+    )
+  })
+
+  test('offers to regenerate the value while the cell is being edited', async () => {
+    const wrapper = await mountCell(GridViewFieldAI, {
+      field: buildField({ long_text_enable_rich_text: true }),
+      value: 'Draft',
+    })
+
+    expect(generateButton(wrapper).exists()).toBe(false)
+
+    wrapper
+      .findComponent(GridViewFieldRichText)
+      .vm.$emit('editing-changed', true)
+    await nextTick()
+
+    expect(generateButton(wrapper).exists()).toBe(true)
+    expect(generateButton(wrapper).text()).toContain('regenerate')
   })
 })
 
