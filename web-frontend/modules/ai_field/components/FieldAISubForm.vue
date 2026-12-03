@@ -149,12 +149,26 @@ export default {
       promptTouched: false,
     }
   },
+  created() {
+    // Start on a valid output type even when the sub form is mounted for a field
+    // that was switched to this type and has no value yet.
+    if (!this.values.ai_output_type) {
+      this.values.ai_output_type = 'text'
+    }
+  },
   computed: {
     outputTypes() {
       return Object.values(this.$registry.getAll('aiFieldOutputType'))
     },
     outputType() {
-      return this.$registry.get('aiFieldOutputType', this.values.ai_output_type)
+      return this.$registry.get('aiFieldOutputType', this.outputTypeName)
+    },
+    /**
+     * The form is reused when another field is switched to this type, so the value
+     * arrives empty and the output type control would show nothing.
+     */
+    outputTypeName() {
+      return this.values.ai_output_type || 'text'
     },
     fileFields() {
       return this.allFieldsInTable.filter(
