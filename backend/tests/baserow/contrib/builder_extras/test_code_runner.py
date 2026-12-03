@@ -154,7 +154,13 @@ def test_env_settings_parsing(monkeypatch):
     from baserow.contrib.builder_extras.config.settings.settings import setup
 
     class Settings:
-        pass
+        # Filled in by `setup`, annotated so the attribute names are declared.
+        ENTERPRISE_CODE_RUNNER_TIMEOUT_SECONDS: int
+        ENTERPRISE_CODE_RUNNER_FUEL_LIMIT: int
+        ENTERPRISE_CODE_RUNNER_DEFAULT_TYPE: str
+        ENTERPRISE_CODE_RUNNER_QUICKJS_WASM_PATH: str
+        ENTERPRISE_CODE_RUNNER_WASMTIME_EXECUTABLE: str
+        ENTERPRISE_CODE_RUNNER_MEMORY_LIMIT_BYTES: int
 
     monkeypatch.setenv("BASEROW_ENTERPRISE_CODE_RUNNER_TIMEOUT_SECONDS", "")
     monkeypatch.setenv("BASEROW_ENTERPRISE_CODE_RUNNER_FUEL_LIMIT", "0")

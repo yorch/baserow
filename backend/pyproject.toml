@@ -223,3 +223,10 @@ python_files = ["test_*.py", "*_test.py"]
 pythonpath = [
     "tests",
 ]
+
+[tool.pyright]
+# The justfile keeps the virtualenv at the repo root (`UV_PROJECT_ENVIRONMENT`), not
+# in backend/, so point type checkers there instead of letting them guess.
+venvPath = ".."
+venv = ".venv"
+extraPaths = ["src", "tests"]
