@@ -38,6 +38,28 @@ test("identity lifecycle updates another session and keeps Members human-only", 
     const url = `${baserowConfig.PUBLIC_WEB_FRONTEND_URL}/workspace/${workspace.id}/settings/identities`;
     await workspacePage.authenticate();
     await goto(url, { waitUntil: "hydration" });
+    // The button is rendered only when the frontend resolves the permission, so say
+    // what it computed when it is missing.
+    const permission = await page.evaluate((workspaceId) => {
+      const { $hasPermission, $store } = (window as any).useNuxtApp();
+      const currentWorkspace = $store.getters["workspace/get"](workspaceId);
+      const managers = currentWorkspace?._?.permissions ?? [];
+      const role = managers.find((entry: any) => entry.name === "role");
+      return {
+        permissionsLoaded: Boolean(currentWorkspace?._?.permissionsLoaded),
+        allowed: $hasPermission(
+          "identity.create",
+          currentWorkspace,
+          workspaceId
+        ),
+        managers: managers.map((entry: any) => entry.name),
+        createEntry: role?.permissions?.["identity.create"] ?? null,
+      };
+    }, workspace.id);
+    expect(
+      permission.allowed,
+      `identity.create resolved to ${JSON.stringify(permission)}`
+    ).toBe(true);
     await expect(
       page
         .locator(".data-table__header")

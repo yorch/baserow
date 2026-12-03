@@ -37,20 +37,20 @@ function headerOf(message: any, name: string): string {
 export async function findEmails(subject: string): Promise<CapturedEmail[]> {
   const response = await fetch(
     `${apiUrl()}/api/v2/search?kind=containing&query=${encodeURIComponent(
-      subject,
-    )}`,
+      subject
+    )}`
   );
   if (!response.ok) {
     throw new Error(
       `The mail catcher at ${apiUrl()} answered ${response.status}. Is it ` +
-        `running, and is E2E_MAIL_API_URL pointing at it?`,
+        `running, and is E2E_MAIL_API_URL pointing at it?`
     );
   }
   const payload: any = await response.json();
   return (payload.items ?? []).map((message: any) => ({
     id: message.ID,
     to: (message.To ?? []).map(
-      (recipient: any) => `${recipient.Mailbox}@${recipient.Domain}`,
+      (recipient: any) => `${recipient.Mailbox}@${recipient.Domain}`
     ),
     from: headerOf(message, "From"),
     subject: headerOf(message, "Subject"),
@@ -72,7 +72,7 @@ export async function deleteEmail(id: string): Promise<void> {
   if (!response.ok) {
     throw new Error(
       `The mail catcher at ${apiUrl()} answered ${response.status} when asked ` +
-        `to drop message ${id}.`,
+        `to drop message ${id}.`
     );
   }
 }
@@ -106,10 +106,22 @@ export async function waitForInvitationToken(email: string): Promise<string> {
   let token: string | undefined;
 
   await expect(async () => {
+    // Ask the catcher for everything when the invitation is missing, so a failure
+    // says whether nothing was sent or whether what was sent is filed differently.
     const emails = await findEmails(INVITATION_SUBJECT);
     const invitation = emails.find((message) => message.to.includes(email));
-    expect(invitation, `no invitation email for ${email} arrived`).toBeTruthy();
-    // The body is quoted-printable, so undo soft line breaks and escaped `=`.
+    if (invitation === undefined) {
+      const captured = await findEmails("");
+      throw new Error(
+        `no invitation email for ${email} arrived. The catcher holds ` +
+          `${captured.length} message(s): ` +
+          captured
+            .map(
+              (message) => `"${message.subject}" to ${message.to.join(", ")}`
+            )
+            .join("; ") || "none"
+      );
+    }
     const body = (invitation as CapturedEmail).body
       .replace(/=\r?\n/g, "")
       .replace(/=3D/g, "=");

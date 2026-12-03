@@ -20,11 +20,11 @@ import { View } from "../../fixtures/database/view";
 async function createPersonalView(
   user: User,
   table: { id: number },
-  name: string,
+  name: string
 ): Promise<View> {
   const response: any = await getClient(user).post(
     `database/views/table/${table.id}/`,
-    { name, type: "grid", ownership_type: "personal" },
+    { name, type: "grid", ownership_type: "personal" }
   );
   const d = response.data;
   return new View(d.id, d.name, d.type, d.slug, table as any);
@@ -35,7 +35,7 @@ async function openViewContextMenu(page: Page, viewName: string) {
     .locator(".header__filter-item--grids .header__filter-link")
     .click();
   const viewsDropdown = page.locator(
-    ".select__items.select__items--no-max-height",
+    ".select__items.select__items--no-max-height"
   );
   await expect(viewsDropdown).toBeVisible({ timeout: 5000 });
   const viewItem = viewsDropdown.locator(".select__item", {
@@ -46,14 +46,14 @@ async function openViewContextMenu(page: Page, viewName: string) {
 }
 
 async function expectContextMenuOpen(page: Page) {
-  await expect(
-    page.locator(".context__menu:visible"),
-  ).toBeVisible({ timeout: 5000 });
+  await expect(page.locator(".context__menu:visible")).toBeVisible({
+    timeout: 5000,
+  });
 }
 
 function ownershipToggleLocator(
   page: Page,
-  text: "To personal" | "To collaborative",
+  text: "To personal" | "To collaborative"
 ) {
   return page.locator(".context__menu-item-link", { hasText: text });
 }
@@ -65,7 +65,6 @@ test.describe("View ownership type toggle permissions", () => {
   let viewer: User;
 
   test.beforeAll(async () => {
-
     g = await setupGrid({
       dbName: "ViewOwnershipDb",
       fields: [{ name: "Score", type: "number" }],
@@ -112,6 +111,33 @@ test.describe("View ownership type toggle permissions", () => {
     await openViewContextMenu(page, g.view.name);
     await expectContextMenuOpen(page);
     const toggle = ownershipToggleLocator(page, "To personal");
+    // The toggle is rendered only when the frontend resolves the permission, so
+    // say what it computed when the menu entry is missing.
+    const permission = await page.evaluate(
+      ({ workspaceId, viewId }) => {
+        const { $hasPermission, $store } = (window as any).useNuxtApp();
+        const workspace = $store.getters["workspace/get"](workspaceId);
+        const view = $store.getters["view/get"](viewId);
+        const managers = workspace?._?.permissions ?? [];
+        const role = managers.find((entry: any) => entry.name === "role");
+        return {
+          permissionsLoaded: Boolean(workspace?._?.permissionsLoaded),
+          allowed: $hasPermission(
+            "database.table.view.update",
+            view,
+            workspaceId
+          ),
+          managers: managers.map((entry: any) => entry.name),
+          updateEntry:
+            role?.permissions?.["database.table.view.update"] ?? null,
+        };
+      },
+      { workspaceId: g.database.workspace.id, viewId: g.view.id }
+    );
+    expect(
+      permission.allowed,
+      `database.table.view.update resolved to ${JSON.stringify(permission)}`
+    ).toBe(true);
     await expect(toggle).toBeVisible();
     await toggle.click();
 
@@ -121,7 +147,9 @@ test.describe("View ownership type toggle permissions", () => {
     // Verify conversion succeeded — menu now shows "To collaborative"
     await openViewContextMenu(page, g.view.name);
     await expectContextMenuOpen(page);
-    await expect(ownershipToggleLocator(page, "To collaborative")).toBeVisible();
+    await expect(
+      ownershipToggleLocator(page, "To collaborative")
+    ).toBeVisible();
 
     // Revert so other tests still see g.view as collaborative
     await getClient(builder).patch(`database/views/${g.view.id}/`, {
@@ -135,13 +163,15 @@ test.describe("View ownership type toggle permissions", () => {
     const personalView = await createPersonalView(
       editor,
       g.table,
-      "Editor Personal",
+      "Editor Personal"
     );
     const grid = new GridPage(page, editor);
     await grid.goTo(g.database, g.table, personalView);
     await openViewContextMenu(page, personalView.name);
     await expectContextMenuOpen(page);
-    await expect(ownershipToggleLocator(page, "To collaborative")).toHaveCount(0);
+    await expect(ownershipToggleLocator(page, "To collaborative")).toHaveCount(
+      0
+    );
 
     // Verify the backend also forbids this operation
     const errorResponse = await getClient(editor)
@@ -158,7 +188,7 @@ test.describe("View ownership type toggle permissions", () => {
     const personalView = await createPersonalView(
       builder,
       g.table,
-      "Builder Personal",
+      "Builder Personal"
     );
     const grid = new GridPage(page, builder);
     await grid.goTo(g.database, g.table, personalView);
@@ -193,13 +223,15 @@ test.describe("View ownership type toggle permissions", () => {
     const personalView = await createPersonalView(
       viewer,
       g.table,
-      "Viewer Personal",
+      "Viewer Personal"
     );
     const grid = new GridPage(page, viewer);
     await grid.goTo(g.database, g.table, personalView);
     await openViewContextMenu(page, personalView.name);
     await expectContextMenuOpen(page);
-    await expect(ownershipToggleLocator(page, "To collaborative")).toHaveCount(0);
+    await expect(ownershipToggleLocator(page, "To collaborative")).toHaveCount(
+      0
+    );
 
     // Verify the backend also forbids this operation
     const errorResponse = await getClient(viewer)
@@ -232,7 +264,7 @@ test.describe("View ownership type toggle permissions", () => {
     const builderView = await createPersonalView(
       builder,
       g.table,
-      "Builder Convert Test",
+      "Builder Convert Test"
     );
     // First convert personal → collaborative so we have a collab view owned by builder
     await getClient(builder).patch(`database/views/${builderView.id}/`, {
@@ -253,6 +285,8 @@ test.describe("View ownership type toggle permissions", () => {
     // Verify conversion succeeded — menu now shows "To collaborative"
     await openViewContextMenu(page, "Builder Convert Test");
     await expectContextMenuOpen(page);
-    await expect(ownershipToggleLocator(page, "To collaborative")).toBeVisible();
+    await expect(
+      ownershipToggleLocator(page, "To collaborative")
+    ).toBeVisible();
   });
 });
