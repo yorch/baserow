@@ -1,7 +1,9 @@
 import GridViewFieldRichText from '@baserow/modules/database/components/view/grid/fields/GridViewFieldRichText'
+import RowEditFieldRichText from '@baserow/modules/database/components/row/RowEditFieldRichText'
 import FunctionalGridViewFieldRichText from '@baserow/modules/database/components/view/grid/fields/FunctionalGridViewFieldRichText'
 import GridViewFieldAI from '@baserow/modules/ai_field/components/GridViewFieldAI'
 import FunctionalGridViewFieldAI from '@baserow/modules/ai_field/components/FunctionalGridViewFieldAI'
+import RowEditFieldAI from '@baserow/modules/ai_field/components/RowEditFieldAI'
 import { TestApp } from '@baserow/test/helpers/testApp'
 
 function buildField(overrides = {}) {
@@ -108,5 +110,34 @@ describe('AI field grid cells', () => {
 
     expect(wrapper.findComponent(GridViewFieldRichText).exists()).toBe(false)
     expect(wrapper.text()).toContain('Generated text')
+  })
+})
+
+describe('AI field row edit field', () => {
+  let testApp = null
+
+  beforeEach(() => {
+    testApp = new TestApp()
+  })
+
+  afterEach(() => {
+    testApp.afterEach()
+  })
+
+  test('renders generated markdown without mentions or images', async () => {
+    const wrapper = await testApp.mount(RowEditFieldAI, {
+      props: {
+        field: buildField({ long_text_enable_rich_text: true }),
+        value: '**bold** and @9',
+        row: { id: 1 },
+        readOnly: false,
+        workspaceId: null,
+      },
+    })
+    const output = wrapper.findComponent(RowEditFieldRichText)
+
+    expect(output.exists()).toBe(true)
+    expect(output.props('enableMentions')).toBe(false)
+    expect(output.props('enableImages')).toBe(false)
   })
 })

@@ -1,19 +1,6 @@
 <template>
   <div class="row-edit-field-ai">
-    <component
-      :is="outputComponent"
-      ref="output"
-      v-bind="$attrs"
-      :workspace-id="workspaceId"
-      :field="field"
-      :value="value"
-      :row="row"
-      :all-fields-in-table="allFieldsInTable"
-      :read-only="readOnly"
-      :required="required"
-      :touched="touched"
-      :row-is-created="rowIsCreated"
-    />
+    <component :is="outputComponent" ref="output" v-bind="forwarded" />
     <div v-if="canGenerate" class="row-edit-field-ai__actions">
       <Button
         type="secondary"
@@ -33,7 +20,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, useAttrs } from 'vue'
 import { useNuxtApp } from '#app'
 import { useGenerateAIValues } from '@baserow/modules/ai_field/composables/useGenerateAIValues'
 
@@ -57,6 +44,7 @@ const props = defineProps({
 
 const { $registry } = useNuxtApp()
 const output = ref(null)
+const attrs = useAttrs()
 
 const { running, generateForRows } = useGenerateAIValues(() => props.field)
 
@@ -66,6 +54,30 @@ const outputComponent = computed(() => {
     .getOutputFieldType(props.field)
     .getRowEditFieldComponent(props.field)
 })
+
+/**
+ * Generated markdown mentions an id, it doesn't point at a real user, and an
+ * image URL in it isn't one of the files of the field.
+ */
+const isRichText = computed(
+  () =>
+    (props.field.ai_output_type || 'text') === 'text' &&
+    props.field.long_text_enable_rich_text === true
+)
+
+const forwarded = computed(() => ({
+  ...attrs,
+  workspaceId: props.workspaceId,
+  field: props.field,
+  value: props.value,
+  row: props.row,
+  allFieldsInTable: props.allFieldsInTable,
+  readOnly: props.readOnly,
+  required: props.required,
+  touched: props.touched,
+  rowIsCreated: props.rowIsCreated,
+  ...(isRichText.value ? { enableMentions: false, enableImages: false } : {}),
+}))
 
 // A row that isn't saved yet has nothing to generate a value for.
 const canGenerate = computed(
