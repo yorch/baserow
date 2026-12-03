@@ -40,7 +40,7 @@ test("identity lifecycle updates another session and keeps Members human-only", 
     await goto(url, { waitUntil: "hydration" });
     // The button is rendered only when the frontend resolves the permission, so say
     // what it computed when it is missing.
-    const permission = await page.evaluate((workspaceId) => {
+    const pageState = await page.evaluate((workspaceId) => {
       const { $hasPermission, $store } = (window as any).useNuxtApp();
       const currentWorkspace = $store.getters["workspace/get"](workspaceId);
       const managers = currentWorkspace?._?.permissions ?? [];
@@ -66,14 +66,17 @@ test("identity lifecycle updates another session and keeps Members human-only", 
       };
     }, workspace.id);
     expect(
-      permission.allowed,
-      `identity.create resolved to ${JSON.stringify(permission)}`
+      pageState.allowed,
+      `identity.create resolved to ${JSON.stringify(pageState)}`
     ).toBe(true);
-    await expect(
-      page
-        .locator(".data-table__header")
-        .getByRole("button", { name: "Create identity", exact: true })
-    ).toBeVisible();
+    const createIdentity = page
+      .locator(".data-table__header")
+      .getByRole("button", { name: "Create identity", exact: true });
+    expect(
+      await createIdentity.count(),
+      `the identities route rendered ${JSON.stringify(pageState)}`
+    ).toBe(1);
+    await expect(createIdentity).toBeVisible();
 
     // Each browser needs its own refresh token because refreshing rotates it.
     const observerToken = await getBrowserRefreshToken(user);
