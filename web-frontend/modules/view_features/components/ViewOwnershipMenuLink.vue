@@ -1,5 +1,9 @@
 <template>
-  <a v-if="isVisible" class="context__menu-item" @click="changeOwnershipType">
+  <a
+    v-if="isVisible"
+    class="context__menu-item-link"
+    @click="changeOwnershipType"
+  >
     <i class="context__menu-item-icon" :class="iconClass"></i>
     {{ label }}
   </a>
