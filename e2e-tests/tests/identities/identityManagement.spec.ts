@@ -52,6 +52,15 @@ test("identity lifecycle updates another session and keeps Members human-only", 
           currentWorkspace,
           workspaceId
         ),
+        canListIdentities: $hasPermission(
+          "workspace.list_identities",
+          currentWorkspace,
+          workspaceId
+        ),
+        path: window.location.pathname,
+        heading: document
+          .querySelector(".data-table__title")
+          ?.textContent?.trim(),
         managers: managers.map((entry: any) => entry.name),
         createEntry: role?.permissions?.["identity.create"] ?? null,
       };
