@@ -27,6 +27,10 @@
   "rowEditFieldAI": {
     "generate": "Generate"
   },
+  "gridViewFieldAI": {
+    "generate": "Generate",
+    "regenerate": "Regenerate"
+  },
   "generateAIValuesSelectionItem": {
     "generate": "Generate values with AI"
   },

@@ -1,5 +1,7 @@
 import { FieldType } from '@baserow/modules/database/fieldTypes'
 import FieldAISubForm from '@baserow/modules/ai_field/components/FieldAISubForm'
+import FunctionalGridViewFieldAI from '@baserow/modules/ai_field/components/FunctionalGridViewFieldAI'
+import GridViewFieldAI from '@baserow/modules/ai_field/components/GridViewFieldAI'
 import RowEditFieldAI from '@baserow/modules/ai_field/components/RowEditFieldAI'
 import GenerateAIValuesSelectionItem from '@baserow/modules/ai_field/components/GenerateAIValuesSelectionItem'
 
@@ -12,8 +14,6 @@ const DEFAULT_OUTPUT_TYPE = 'text'
  * for the choice output).
  */
 const DELEGATED_METHODS = [
-  'getGridViewFieldComponent',
-  'getFunctionalGridViewFieldComponent',
   'getCardComponent',
   'getRowHistoryEntryComponent',
   'getFormViewFieldComponents',
@@ -96,6 +96,18 @@ export class AIFieldType extends FieldType {
 
   getRowEditFieldComponent(field) {
     return RowEditFieldAI
+  }
+
+  /**
+   * The cell renders the generated value through the component of the output field
+   * type, but it adds the action that generates it.
+   */
+  getGridViewFieldComponent(field) {
+    return GridViewFieldAI
+  }
+
+  getFunctionalGridViewFieldComponent(field) {
+    return FunctionalGridViewFieldAI
   }
 
   getGridViewContextItemsOnCellsSelection(field) {
