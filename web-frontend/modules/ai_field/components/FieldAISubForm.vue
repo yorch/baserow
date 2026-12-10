@@ -13,10 +13,11 @@
       class="margin-bottom-2"
     >
       <Dropdown
-        v-model="values.ai_output_type"
+        :value="outputTypeName"
         class="dropdown--floating"
         :fixed-items="true"
         :show-search="false"
+        @input="values.ai_output_type = $event"
       >
         <DropdownItem
           v-for="option in outputTypes"

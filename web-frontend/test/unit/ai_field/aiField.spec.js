@@ -8,6 +8,8 @@ import { GenerateAIValuesJobType } from '@baserow/modules/ai_field/jobTypes'
 import { AIFieldsAIProviderModelFeatureType } from '@baserow/modules/ai_field/aiProviderModelFeatureTypes'
 import { extendFormulaFieldType } from '@baserow/modules/ai_field/formulaExtension'
 import AIFieldService from '@baserow/modules/ai_field/services/aiField'
+import FieldAISubForm from '@baserow/modules/ai_field/components/FieldAISubForm'
+import { TestApp } from '@baserow/test/helpers/testApp'
 
 function buildApp() {
   const store = { dispatch: vi.fn() }
@@ -173,6 +175,55 @@ describe('AIFieldService', () => {
     expect(client.post).toHaveBeenLastCalledWith(
       '/database/fields/table/9/generate-ai-formula/',
       { ai_type: 'openai', ai_model: 'gpt', ai_prompt: 'join' }
+    )
+  })
+})
+
+describe('FieldAISubForm output type', () => {
+  let testApp = null
+
+  beforeEach(() => {
+    testApp = new TestApp()
+  })
+
+  afterEach(() => {
+    testApp.afterEach()
+  })
+
+  const mountForm = () =>
+    testApp.mount(FieldAISubForm, {
+      props: {
+        table: { id: 1 },
+        database: { workspace: { id: 1 } },
+        view: {},
+        allFieldsInTable: [],
+        defaultValues: { type: 'ai' },
+        primary: false,
+      },
+    })
+
+  const outputTypeControl = (wrapper) =>
+    wrapper
+      .findAll('.control')
+      .find((control) =>
+        control.text().includes('fieldAISubForm.outputTypeLabel')
+      )
+
+  test('shows the output type the form starts on', async () => {
+    const control = outputTypeControl(await mountForm())
+
+    expect(control.find('.dropdown__selected').text()).toBe(
+      'aiFieldOutputType.text'
+    )
+  })
+
+  test('still shows an output type when the value is missing', async () => {
+    const wrapper = await mountForm()
+    wrapper.vm.values.ai_output_type = undefined
+    await wrapper.vm.$nextTick()
+
+    expect(outputTypeControl(wrapper).find('.dropdown__selected').text()).toBe(
+      'aiFieldOutputType.text'
     )
   })
 })
