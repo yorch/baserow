@@ -61,6 +61,9 @@ test("identity lifecycle updates another session and keeps Members human-only", 
         heading: document
           .querySelector(".data-table__title")
           ?.textContent?.trim(),
+        headers: document.querySelectorAll(".data-table__header").length,
+        tables: document.querySelectorAll(".data-table").length,
+        placeholders: document.querySelectorAll(".placeholder__header").length,
         managers: managers.map((entry: any) => entry.name),
         createEntry: role?.permissions?.["identity.create"] ?? null,
       };
@@ -74,7 +77,7 @@ test("identity lifecycle updates another session and keeps Members human-only", 
       .getByRole("button", { name: "Create identity", exact: true });
     expect(
       await createIdentity.count(),
-      `the identities route rendered ${JSON.stringify(pageState)}`
+      `the identities route rendered ${JSON.stringify({ ...pageState, pageErrors })}`
     ).toBe(1);
     await expect(createIdentity).toBeVisible();
 
