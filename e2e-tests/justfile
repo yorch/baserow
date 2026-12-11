@@ -269,6 +269,7 @@ up: _ensure-images
             -e BASEROW_ENTERPRISE_ASSISTANT_LLM_MODEL=openai/kuma-e2e \
             -e OPENAI_BASE_URL=http://e2e-kuma-model:8080/v1 \
             -e EMAIL_SMTP=yes \
+            -e BASEROW_MAX_EMAILS_PER_MINUTE=600 \
             -e EMAIL_SMTP_HOST=e2e-mail \
             -e EMAIL_SMTP_PORT=1025 \
             -e BASEROW_DATABASE_BUTTON_DISPATCH_USER_RATE_LIMITS={{ button_rate_limit }}/m \
@@ -300,6 +301,7 @@ up: _ensure-images
             -e BASEROW_ENTERPRISE_ASSISTANT_LLM_MODEL=openai/kuma-e2e \
             -e OPENAI_BASE_URL=http://e2e-kuma-model:8080/v1 \
             -e EMAIL_SMTP=yes \
+            -e BASEROW_MAX_EMAILS_PER_MINUTE=600 \
             -e EMAIL_SMTP_HOST=e2e-mail \
             -e EMAIL_SMTP_PORT=1025 \
             -e BASEROW_DATABASE_BUTTON_DISPATCH_USER_RATE_LIMITS={{ button_rate_limit }}/m \

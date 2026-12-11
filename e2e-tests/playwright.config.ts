@@ -1,4 +1,5 @@
 import type { PlaywrightTestConfig } from "@playwright/test";
+import type { ConfigOptions } from "@nuxt/test-utils/playwright";
 import { devices } from "@playwright/test";
 import path from "path";
 
@@ -31,10 +32,25 @@ export const baserowConfig = {
  * Development config to be used when running locally
  * See https://playwright.dev/docs/test-configuration.
  */
-const config: PlaywrightTestConfig = {
+/**
+ * The Nuxt fixture options, plus `fixture: false` to skip loading the fixture and
+ * test against the running server. The runtime accepts it, its types only allow a
+ * path.
+ */
+type NuxtUseOptions = {
+  nuxt: Omit<NonNullable<ConfigOptions["nuxt"]>, "fixture"> & {
+    fixture?: string | false;
+  };
+};
+
+// `use.nuxt` belongs to the Nuxt fixture, not to Playwright itself.
+const config: PlaywrightTestConfig<NuxtUseOptions> = {
   testDir: path.join(__dirname, "tests"),
   /* Maximum time one test can run for. */
-  timeout: 30 * 1000,
+  // Invitations are delivered by celery and its queue backs up while the suite runs
+  // in parallel: a single invitation email measured at ~24s, and a test that adds a
+  // few members waits for each of them.
+  timeout: 120 * 1000,
   expect: {
     /**
      * Maximum time expect() should wait for the condition to be met.

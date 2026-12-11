@@ -22,6 +22,18 @@ function apiUrl(): string {
   return process.env.E2E_MAIL_API_URL ?? "http://localhost:8025";
 }
 
+function toCapturedEmail(message: any): CapturedEmail {
+  return {
+    id: message.ID,
+    to: (message.To ?? []).map(
+      (recipient: any) => `${recipient.Mailbox}@${recipient.Domain}`
+    ),
+    from: headerOf(message, "From"),
+    subject: headerOf(message, "Subject"),
+    body: message?.Content?.Body ?? "",
+  };
+}
+
 function headerOf(message: any, name: string): string {
   const values = message?.Content?.Headers?.[name];
   return Array.isArray(values) ? values.join(", ") : (values ?? "");
@@ -45,6 +57,27 @@ export async function findEmails(subject: string): Promise<CapturedEmail[]> {
       `The mail catcher at ${apiUrl()} answered ${response.status}. Is it ` +
         `running, and is E2E_MAIL_API_URL pointing at it?`
     );
+  }
+  const payload: any = await response.json();
+  return (payload.items ?? []).map((message: any) => ({
+    id: message.ID,
+    to: (message.To ?? []).map(
+      (recipient: any) => `${recipient.Mailbox}@${recipient.Domain}`
+    ),
+    from: headerOf(message, "From"),
+    subject: headerOf(message, "Subject"),
+    body: message?.Content?.Body ?? "",
+  }));
+}
+
+/**
+ * Everything the catcher holds. Uses the messages endpoint rather than a search,
+ * because a search answers 400 for an empty query.
+ */
+async function allMessages(): Promise<CapturedEmail[]> {
+  const response = await fetch(`${apiUrl()}/api/v2/messages`);
+  if (!response.ok) {
+    return [];
   }
   const payload: any = await response.json();
   return (payload.items ?? []).map((message: any) => ({
@@ -90,7 +123,7 @@ export async function waitForEmail(subject: string): Promise<CapturedEmail> {
     const emails = await findEmails(subject);
     found = emails.find((email) => email.subject === subject);
     expect(found, `no email with subject "${subject}" arrived`).toBeTruthy();
-  }).toPass({ timeout: 20_000 });
+  }).toPass({ timeout: 60_000 });
 
   return found as CapturedEmail;
 }
@@ -111,7 +144,7 @@ export async function waitForInvitationToken(email: string): Promise<string> {
     const emails = await findEmails(INVITATION_SUBJECT);
     const invitation = emails.find((message) => message.to.includes(email));
     if (invitation === undefined) {
-      const captured = await findEmails("");
+      const captured = await allMessages();
       throw new Error(
         `no invitation email for ${email} arrived. The catcher holds ` +
           `${captured.length} message(s): ` +
@@ -128,7 +161,9 @@ export async function waitForInvitationToken(email: string): Promise<string> {
     token = body.match(/workspace-invitation\/([A-Za-z0-9_.-]+)/)?.[1];
     expect(token, `no invitation link in the email for ${email}`).toBeTruthy();
     await deleteEmail((invitation as CapturedEmail).id);
-  }).toPass({ timeout: 20_000 });
+    // Celery delivers the message, and its queue backs up while the suite runs in
+    // parallel: measured at ~24s under load, so 20s was too short.
+  }).toPass({ timeout: 60_000 });
 
   return token as string;
 }

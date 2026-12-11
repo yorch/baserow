@@ -691,6 +691,7 @@ jobs:
             -e BASEROW_ENTERPRISE_ASSISTANT_LLM_MODEL=openai/kuma-e2e \
             -e OPENAI_BASE_URL=http://kuma-model-stub:8080/v1 \
             -e EMAIL_SMTP=yes \
+            -e BASEROW_MAX_EMAILS_PER_MINUTE=600 \
             -e EMAIL_SMTP_HOST=mailhog \
             -e EMAIL_SMTP_PORT=1025 \
             -e BASEROW_DATABASE_BUTTON_DISPATCH_USER_RATE_LIMITS=3/m \
@@ -721,6 +722,7 @@ jobs:
             -e BASEROW_ENTERPRISE_ASSISTANT_LLM_MODEL=openai/kuma-e2e \
             -e OPENAI_BASE_URL=http://kuma-model-stub:8080/v1 \
             -e EMAIL_SMTP=yes \
+            -e BASEROW_MAX_EMAILS_PER_MINUTE=600 \
             -e EMAIL_SMTP_HOST=mailhog \
             -e EMAIL_SMTP_PORT=1025 \
             -e BASEROW_RUN_MINIMAL=yes \
