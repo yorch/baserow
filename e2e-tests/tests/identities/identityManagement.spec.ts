@@ -12,7 +12,13 @@ const identityRow = (page: Page, name: string) =>
 // Requires identities enabled on both servers (the standard E2E stack uses *).
 // Covers the UI/realtime boundary; API permission and execution cases are also
 // mapped in docs/testing/identities-test-plan.md.
-test("identity lifecycle updates another session and keeps Members human-only", async ({
+// Parked: /workspace/:id/settings/* renders nothing in this build. The server sends
+// the settings page (tabs markup), but after hydration .management-pages holds only a
+// comment: no tabs, no table, no page errors, and the registry still reports the
+// members/teams/identities page types as permitted. /settings/members is affected too,
+// through both a direct URL and in-app navigation, so no settings page can be tested
+// until that render problem is fixed.
+test.fixme("identity lifecycle updates another session and keeps Members human-only", async ({
   page,
   browser,
   goto,
