@@ -217,6 +217,17 @@ describe('FieldAISubForm output type', () => {
     )
   })
 
+  test('starts new AI text fields with rich text formatting enabled', async () => {
+    const wrapper = await mountForm()
+    const richText = wrapper
+      .findAll('.checkbox')
+      .find((checkbox) =>
+        checkbox.text().includes('fieldAISubForm.enableRichText')
+      )
+
+    expect(richText.find('input').element.checked).toBe(true)
+  })
+
   test('still shows an output type when the value is missing', async () => {
     const wrapper = await mountForm()
     wrapper.vm.values.ai_output_type = undefined

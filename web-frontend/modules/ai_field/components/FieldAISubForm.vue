@@ -144,7 +144,9 @@ export default {
         ai_prompt: { formula: '', mode: 'simple' },
         ai_file_field_id: null,
         ai_auto_update: false,
-        long_text_enable_rich_text: false,
+        // The column defaults to plain text, but a new AI field starts with
+        // formatting enabled so the generated markdown can be formatted.
+        long_text_enable_rich_text: true,
         select_options: [],
       },
       promptTouched: false,
