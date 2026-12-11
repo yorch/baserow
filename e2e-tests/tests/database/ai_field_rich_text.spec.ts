@@ -458,10 +458,18 @@ test.describe("AI field rich text", () => {
     await expect(richTextCheckbox(page).locator("input")).toBeChecked();
     await closeFieldForm(grid);
 
+    // An AI field can't be the primary field, so the form offers the type disabled
+    // instead of switching to it.
     await openFieldEditForm(page, primaryFieldHeader(page));
-    await chooseFieldType(page, "AI prompt");
-    await expect(formControl(page, "Output type")).toContainText("Text");
-    await expect(richTextCheckbox(page)).toHaveCount(0);
+    await fieldForm(page).locator(".dropdown").first().click();
+    await expect(
+      page
+        .locator(".dropdown__items:visible .select__item.disabled", {
+          hasText: exactly("AI prompt"),
+        })
+        .first()
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
     await closeFieldForm(grid);
 
     await page.locator(".grid-view__add-column").click();
