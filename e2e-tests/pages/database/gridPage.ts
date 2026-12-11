@@ -498,6 +498,9 @@ export class GridPage {
   ): Promise<void> {
     await this.page.evaluate(
       async ({ start, rowLimit, align }) => {
+        // SAFETY: this runs inside `page.evaluate`, so `window` is the app's own
+        // window, where Nuxt exposes `useNuxtApp`. The DOM types don't declare it,
+        // and the optional call below keeps it a no-op if the app isn't mounted.
         const nuxtWindow = window as unknown as {
           useNuxtApp?: () => { $store: any };
         };
@@ -963,13 +966,6 @@ export class GridPage {
     await expect(this.selectedPrimaryCellAt(rowIndex)).toHaveCount(0, {
       timeout: 5_000,
     });
-  }
-
-  async expectFooterRowCount(count: number): Promise<void> {
-    await expect(this.page.locator(".grid-view__foot-info")).toHaveText(
-      `${count} rows`,
-      { timeout: 10_000 },
-    );
   }
 
   async expectFieldSelected(
