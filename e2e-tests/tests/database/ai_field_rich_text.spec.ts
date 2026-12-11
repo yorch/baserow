@@ -341,6 +341,7 @@ test.describe("AI field rich text", () => {
     await expect(
       grid.fieldCellAt(0, RICH_AI_INDEX).getByText("Regenerate")
     ).toBeVisible();
+    await editor.click();
     await page.keyboard.type(" @");
     await expect(editor).toHaveText("Draft @");
     // The suggestion decoration lands in the same render as the typed "@".
