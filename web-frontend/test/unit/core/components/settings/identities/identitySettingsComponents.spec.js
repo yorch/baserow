@@ -3,6 +3,7 @@ import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
 import { describe, expect, test, vi } from 'vitest'
 
+import IdentitiesTable from '@baserow/modules/core/components/settings/identities/IdentitiesTable'
 import IdentityContext from '@baserow/modules/core/components/settings/identities/IdentityContext'
 import IdentityGeneralSettingsForm from '@baserow/modules/core/components/settings/identities/IdentityGeneralSettingsForm'
 import IdentityLastActiveField from '@baserow/modules/core/components/settings/identities/IdentityLastActiveField'
@@ -142,4 +143,49 @@ test('only recommends No access when the role is available', async () => {
     'identities.roleHelpText'
   )
   wrapper.unmount()
+})
+
+describe('IdentitiesTable create action', () => {
+  const CrudTableStub = {
+    // Renders exactly what the real table puts in its header actions.
+    template:
+      '<div class="data-table__header"><slot name="primary-action" /></div>',
+  }
+
+  const mountTable = (hasPermission) =>
+    mountSuspended(IdentitiesTable, {
+      props: { workspace: { id: 1, name: 'Workspace' } },
+      global: {
+        mocks: {
+          $t: (key) => key,
+          $hasPermission: hasPermission,
+          $store: {
+            getters: {
+              'identity/get': () => null,
+              'identity/getRevision': () => 0,
+            },
+          },
+          $registry: {
+            get: () => ({ avatarComponent: {}, identityIconClass: '' }),
+            getAll: () => ({}),
+          },
+        },
+        stubs: {
+          CrudTable: CrudTableStub,
+          ManageIdentityModal: true,
+        },
+      },
+    })
+
+  test('offers to create an identity when the user may', async () => {
+    const wrapper = await mountTable(() => true)
+
+    expect(wrapper.find('.data-table__header button').exists()).toBe(true)
+  })
+
+  test('does not offer to create an identity when the user may not', async () => {
+    const wrapper = await mountTable(() => false)
+
+    expect(wrapper.find('.data-table__header button').exists()).toBe(false)
+  })
 })
