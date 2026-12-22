@@ -328,7 +328,6 @@ class GenerateAIValuesJobType(JobType):
             )
 
         def on_result(row, started_at, value, skip) -> bool:
-            child_progress.increment()
             if is_auto_update:
                 deleted, _ = AIFieldScheduledUpdate.objects.filter(
                     field_id=field.id, row_id=row.id, updated_on__lte=started_at
@@ -339,15 +338,22 @@ class GenerateAIValuesJobType(JobType):
                     from .tasks import schedule_ai_field_generation
 
                     schedule_ai_field_generation.delay(field.id, [row.id])
+                    child_progress.increment()
                     return True
             if skip:
+                child_progress.increment()
                 return True
             try:
-                return AIFieldHandler.update_generated_value(
+                accepted = AIFieldHandler.update_generated_value(
                     user, field, row.id, value, model, view=view
                 )
             except RowDoesNotExist:
-                return True
+                accepted = True
+            # Count the row only once the value was accepted. A refusal (permission,
+            # read only, view) propagates to the generator, which reports it through
+            # on_error that increments the progress itself.
+            child_progress.increment()
+            return accepted
 
         def on_error(row, error: Exception):
             child_progress.increment()

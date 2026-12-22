@@ -1,12 +1,19 @@
 from typing import Any
+from unittest.mock import patch
 
+from django.test import override_settings
 from django.urls import reverse
 
 import pytest
 
+from baserow.contrib.ai_field.handler import AIFieldHandler
 from baserow.contrib.ai_field.models import AIField
 from baserow.contrib.database.fields.handler import FieldHandler
+from baserow.core.exceptions import PermissionDenied
+from baserow.core.jobs.handler import JobHandler
 from baserow.core.jobs.models import Job
+from baserow.core.jobs.registries import job_type_registry
+from baserow.core.utils import Progress
 
 
 def _create_ai_field(user, table, source, **kwargs):
@@ -38,7 +45,8 @@ def scene(data_fixture):
     table = data_fixture.create_database_table(database=database)
     source = data_fixture.create_text_field(table=table, name="Name")
     field = _create_ai_field(admin, table, source)
-    row = table.get_model().objects.create(**{f"field_{source.id}": "a"})
+    model = table.get_model()
+    rows = [model.objects.create(**{f"field_{source.id}": value}) for value in "ab"]
     return {
         "admin": admin,
         "viewer": viewer,
@@ -46,7 +54,8 @@ def scene(data_fixture):
         "workspace": workspace,
         "table": table,
         "field": field,
-        "row": row,
+        "row": rows[0],
+        "rows": rows,
     }
 
 
@@ -102,3 +111,22 @@ def test_editor_can_generate_ai_values(data_fixture, api_client, scene):
 
     assert response.status_code == 202, response.json()
     assert response.json()["type"] == "generate_ai_values"
+
+
+@pytest.mark.django_db(transaction=True)
+@override_settings(BASEROW_AI_FIELD_MAX_CONCURRENT_GENERATIONS=1)
+def test_refused_value_counts_progress_once(scene):
+    job = JobHandler().create_and_start_job(
+        scene["admin"], "generate_ai_values", sync=True, field_id=scene["field"].id
+    )
+    progress = Progress(len(scene["rows"]))
+
+    with patch.object(
+        AIFieldHandler, "update_generated_value", side_effect=PermissionDenied()
+    ):
+        with pytest.raises(PermissionDenied):
+            job_type_registry.get("generate_ai_values").run(job, progress)
+
+    # The refusal stops the job after one row: on_error already counts that row, so
+    # it must not be counted twice.
+    assert progress.progress == 1
