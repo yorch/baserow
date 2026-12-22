@@ -8,9 +8,15 @@ from baserow.core.generative_ai.exceptions import (
     get_user_friendly_error_message,
     is_provider_fault,
 )
+from baserow.contrib.database.views.exceptions import ViewDoesNotExist
+from baserow.core.exceptions import PermissionException
 from baserow.core.generative_ai.usage import AIUsageLimitExceeded, ai_usage_context
 
-from .exceptions import AIFieldEmptyPromptError, AIFieldProviderError
+from .exceptions import (
+    AIFieldEmptyPromptError,
+    AIFieldProviderError,
+    AIFieldReadOnlyError,
+)
 
 
 class AIValueGenerator:
@@ -42,7 +48,7 @@ class AIValueGenerator:
         self.clock = clock
 
         self.errors: list[Exception] = []
-        self.refusal: Optional[AIUsageLimitExceeded] = None
+        self.refusal: Optional[Exception] = None
         self._stop = False
 
     def _generate_in_worker(self, row):
@@ -106,12 +112,31 @@ class AIValueGenerator:
             self.on_error(row, exc)
             return
 
-        if not self.on_result(row, started_at, value, skip):
+        try:
+            accepted = self.on_result(row, started_at, value, skip)
+        except (
+            PermissionException,
+            AIFieldReadOnlyError,
+            ViewDoesNotExist,
+        ) as exc:
+            # A write refused mid-job (lost rights, read-only field, gone view) is a
+            # clean refusal: remember it, stop the job and report it as its result
+            # instead of failing it as a provider error.
+            self.refusal = self.refusal or exc
+            self.errors.append(exc)
+            self.on_error(row, exc)
+            self._stop = True
+            return
+
+        if not accepted:
             self._stop = True
 
     def raise_if_failed(self):
         """
         :raises AIUsageLimitExceeded: When a request was refused.
+        :raises PermissionException: When the user may no longer write the values.
+        :raises AIFieldReadOnlyError: When the field is read-only.
+        :raises ViewDoesNotExist: When the view was trashed or became inaccessible.
         :raises AIFieldProviderError: When every failure is the fault of the provider.
         :raises GenerativeAIPromptError: For any other failure.
         """

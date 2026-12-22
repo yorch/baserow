@@ -14,6 +14,7 @@ from baserow.contrib.database.rows.runtime_formula_contexts import (
     HumanReadableRowContext,
 )
 from baserow.contrib.database.table.models import Table
+from baserow.contrib.database.views.handler import ViewHandler
 from baserow.core.ai_provider.resolution import ScopedAIProviderState
 from baserow.core.db import specific_iterator
 from baserow.core.formula import resolve_formula
@@ -32,7 +33,7 @@ from .constants import (
     AI_FIELD_USAGE_FEATURE,
     AI_FORMULA_USAGE_FEATURE,
 )
-from .exceptions import AIFieldEmptyPromptError
+from .exceptions import AIFieldEmptyPromptError, AIFieldReadOnlyError
 from .models import AIField
 from .prompts import build_formula_prompt
 from .registries import ai_field_output_registry
@@ -190,7 +191,13 @@ class AIFieldHandler:
 
     @classmethod
     def update_generated_value(
-        cls, user, ai_field: AIField, row_id: int, value: Any, model
+        cls,
+        user,
+        ai_field: AIField,
+        row_id: int,
+        value: Any,
+        model,
+        view=None,
     ) -> bool:
         """
         Stores a generated value, unless the field doesn't accept it anymore.
@@ -200,21 +207,25 @@ class AIFieldHandler:
         :param row_id: The id of the row to store the value in.
         :param value: The generated value.
         :param model: The table model.
+        :param view: The view that scopes the write, when generation was started from one.
         :raises RowDoesNotExist: When the row doesn't exist anymore.
+        :raises AIFieldReadOnlyError: When the field is marked read-only.
         :return: False when the field was deleted or changed in a way that makes the
             value invalid while generating, the value is then discarded.
         """
 
         table = ai_field.table
-        # Reads the setting that applies now, only when the field still exists with
-        # the same output type.
-        current_rich_text = Subquery(
-            AIField.objects.filter(
-                id=ai_field.id,
-                ai_output_type=ai_field.ai_output_type,
-                trashed=False,
-            ).values("long_text_enable_rich_text")[:1]
+        # Load the current settings only if the field still exists with the same
+        # output type.
+        stored_field = AIField.objects.filter(
+            id=ai_field.id,
+            ai_output_type=ai_field.ai_output_type,
+            trashed=False,
         )
+        current_rich_text = Subquery(stored_field.values("long_text_enable_rich_text")[:1])
+        current_read_only = Subquery(stored_field.values("read_only")[:1])
+        if view is not None:
+            view = ViewHandler().get_view_as_user(user, view.id, table_id=table.id)
         row_handler = RowHandler()
         with transaction.atomic():
             row = row_handler.get_row_for_update(
@@ -223,12 +234,15 @@ class AIFieldHandler:
                 row_id,
                 model=model,
                 base_queryset=model.objects.annotate(
-                    _ai_field_current_rich_text=current_rich_text
+                    _ai_field_current_rich_text=current_rich_text,
+                    _ai_field_current_read_only=current_read_only,
                 ),
             )
             current = getattr(row, "_ai_field_current_rich_text", None)
             if current is None:
                 return False
+            if getattr(row, "_ai_field_current_read_only", False):
+                raise AIFieldReadOnlyError()
 
             current_field = AIField(
                 id=ai_field.id,
@@ -243,6 +257,7 @@ class AIFieldHandler:
                 row,
                 {ai_field.db_column: value},
                 model=model,
+                view=view,
                 values_already_prepared=True,
             )
         return True

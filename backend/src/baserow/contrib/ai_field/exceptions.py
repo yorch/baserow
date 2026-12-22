@@ -18,3 +18,7 @@ class AIFieldEmptyPromptError(Exception):
 
 class AIFieldPromptInvalidError(Exception):
     """Raised when the prompt of an AI field can't be resolved because it's broken."""
+
+
+class AIFieldReadOnlyError(Exception):
+    """Raised when generation is requested for an AI field that is read-only."""

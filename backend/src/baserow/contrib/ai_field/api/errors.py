@@ -10,3 +10,8 @@ ERROR_GENERATIVE_AI_DOES_NOT_SUPPORT_FILE_FIELD = (
     HTTP_400_BAD_REQUEST,
     "File field is not supported for the particular generative AI model type.",
 )
+ERROR_AI_FIELD_READ_ONLY = (
+    "ERROR_AI_FIELD_READ_ONLY",
+    HTTP_400_BAD_REQUEST,
+    "Values cannot be generated for an AI field marked as read-only.",
+)
