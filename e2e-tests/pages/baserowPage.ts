@@ -1,4 +1,4 @@
-import { Locator, Page, expect } from "@playwright/test";
+import { Locator, Page, Response, expect } from "@playwright/test";
 import { baserowConfig } from "../playwright.config";
 import { User, getBrowserRefreshToken } from "../fixtures/user";
 
