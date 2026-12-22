@@ -1,5 +1,4 @@
 import { existsSync } from 'node:fs'
-import path from 'path'
 import {
   defineNuxtModule,
   addPlugin,
@@ -21,7 +20,11 @@ export default defineNuxtModule({
 
     // The teams page is one more tab of the workspace settings of core.
     extendPages((pages) => {
-      const settings = pages.find((page) => page.name === 'settings')
+      // The settings route lives inside the root route's children.
+      const rootRoute = pages.find((page) => page.name === 'root')
+      const settings =
+        pages.find((page) => page.name === 'settings') ||
+        rootRoute?.children?.find((page) => page.name === 'settings')
       if (!settings) {
         return
       }
@@ -30,7 +33,7 @@ export default defineNuxtModule({
         settings.children.push({
           name: 'settings-teams',
           path: 'teams',
-          file: path.resolve(__dirname, 'pages/settings/teams.vue'),
+          file: resolve('./pages/settings/teams.vue'),
         })
       }
     })
