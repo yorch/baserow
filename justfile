@@ -1031,7 +1031,7 @@ build target="" tag="latest" *ARGS:
             $BUILD_CMD "${BUILD_ARGS[@]}" -f deploy/all-in-one/Dockerfile --target prod-lite -t $NAME_ARG .
             ;;
         "heroku")
-            NAME_ARG="baserow/heroku:{{ tag }}"
+            NAME_ARG="ghcr.io/yorch/baserow/heroku:{{ tag }}"
             $BUILD_CMD "${BUILD_ARGS[@]}" -f heroku.Dockerfile -t $NAME_ARG .
             ;;
         "cloudron")
@@ -1039,15 +1039,15 @@ build target="" tag="latest" *ARGS:
             $BUILD_CMD "${BUILD_ARGS[@]}" -f deploy/cloudron/Dockerfile -t $NAME_ARG .
             ;;
         "render")
-            NAME_ARG="baserow/render:{{ tag }}"
+            NAME_ARG="ghcr.io/yorch/baserow/render:{{ tag }}"
             $BUILD_CMD "${BUILD_ARGS[@]}" -f deploy/render/Dockerfile -t $NAME_ARG .
             ;;
         "apache")
-            NAME_ARG="baserow/apache:{{ tag }}"
+            NAME_ARG="ghcr.io/yorch/baserow/apache:{{ tag }}"
             $BUILD_CMD "${BUILD_ARGS[@]}" -f deploy/apache/recommended/Dockerfile -t  $NAME_ARG deploy/apache/recommended/
             ;;
         "apache-no-caddy")
-            NAME_ARG="baserow/apache-no-caddy:{{ tag }}"
+            NAME_ARG="ghcr.io/yorch/baserow/apache-no-caddy:{{ tag }}"
             $BUILD_CMD "${BUILD_ARGS[@]}" -f deploy/apache/no-caddy/Dockerfile -t $NAME_ARG deploy/apache/no-caddy/
             ;;
         *)

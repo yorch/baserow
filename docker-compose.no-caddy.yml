@@ -318,7 +318,7 @@ x-backend-variables:
 
 services:
   backend:
-    image: ${BASEROW_IMAGE_REGISTRY:-ghcr.io/yorch/baserow}/backend:3.0.0
+    image: ${BASEROW_IMAGE_REGISTRY:-ghcr.io/yorch/baserow}/backend:${BASEROW_VERSION:-3.0.0}
     restart: unless-stopped
     ports:
       - "${HOST_PUBLISH_IP:-127.0.0.1}:8000:8000"
@@ -333,7 +333,7 @@ services:
       local:
 
   web-frontend:
-    image: ${BASEROW_IMAGE_REGISTRY:-ghcr.io/yorch/baserow}/web-frontend:3.0.0
+    image: ${BASEROW_IMAGE_REGISTRY:-ghcr.io/yorch/baserow}/web-frontend:${BASEROW_VERSION:-3.0.0}
     restart: unless-stopped
     ports:
       - "${HOST_PUBLISH_IP:-127.0.0.1}:3000:3000"
@@ -401,7 +401,7 @@ services:
       local:
 
   celery:
-    image: ${BASEROW_IMAGE_REGISTRY:-ghcr.io/yorch/baserow}/backend:3.0.0
+    image: ${BASEROW_IMAGE_REGISTRY:-ghcr.io/yorch/baserow}/backend:${BASEROW_VERSION:-3.0.0}
     restart: unless-stopped
     environment:
       <<: *backend-variables
@@ -422,7 +422,7 @@ services:
       local:
 
   celery-export-worker:
-    image: ${BASEROW_IMAGE_REGISTRY:-ghcr.io/yorch/baserow}/backend:3.0.0
+    image: ${BASEROW_IMAGE_REGISTRY:-ghcr.io/yorch/baserow}/backend:${BASEROW_VERSION:-3.0.0}
     restart: unless-stopped
     command: celery-exportworker
     # Lets Celery's warm shutdown finish most Kuma runs before the container is killed.
@@ -445,7 +445,7 @@ services:
       local:
 
   celery-beat-worker:
-    image: ${BASEROW_IMAGE_REGISTRY:-ghcr.io/yorch/baserow}/backend:3.0.0
+    image: ${BASEROW_IMAGE_REGISTRY:-ghcr.io/yorch/baserow}/backend:${BASEROW_VERSION:-3.0.0}
     restart: unless-stopped
     command: celery-beat
     environment:
@@ -475,7 +475,7 @@ services:
   # BASEROW_INBOUND_EMAIL_HOST_PUBLISH_IP=0.0.0.0 to publish only this port on all
   # interfaces without also exposing the backend and web-frontend ports.
   email-receiver:
-    image: ${BASEROW_IMAGE_REGISTRY:-ghcr.io/yorch/baserow}/backend:3.0.0
+    image: ${BASEROW_IMAGE_REGISTRY:-ghcr.io/yorch/baserow}/backend:${BASEROW_VERSION:-3.0.0}
     profiles: ["inbound-email"]
     restart: unless-stopped
     user: root

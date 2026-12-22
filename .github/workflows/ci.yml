@@ -1140,12 +1140,17 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Create and push develop-latest image on GHCR
+      - name: Create and push rolling image tags on GHCR
         run: |
-          SOURCE=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/backend:ci-tested-${{ env.REAL_GITHUB_SHA }}
-          TARGET=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/backend:develop-latest
-          echo "Publishing $SOURCE → $TARGET"
-          docker buildx imagetools create -t $TARGET $SOURCE
+          IMAGE=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/backend
+          SOURCE=${IMAGE}:ci-tested-${{ env.REAL_GITHUB_SHA }}
+          TAG_ARGS=(-t "${IMAGE}:develop-latest")
+          # main is the fork's default branch, so it also moves latest.
+          if [[ "${{ github.ref_name }}" == "main" ]]; then
+            TAG_ARGS+=(-t "${IMAGE}:latest")
+          fi
+          echo "Publishing $SOURCE → ${TAG_ARGS[*]}"
+          docker buildx imagetools create "${TAG_ARGS[@]}" "$SOURCE"
 
   publish-webfrontend-develop-latest-image:
     name: Publish develop-latest web-frontend image
@@ -1156,7 +1161,7 @@ jobs:
       - check-build-and-publish
     permissions:
       contents: read
-      packages: read
+      packages: write
     steps:
       - name: Lowercase image repository
         run: echo "IMAGE_REPO=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
@@ -1171,12 +1176,17 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Create and push develop-latest image on GHCR
+      - name: Create and push rolling image tags on GHCR
         run: |
-          SOURCE=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/web-frontend:ci-tested-${{ env.REAL_GITHUB_SHA }}
-          TARGET=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/web-frontend:develop-latest
-          echo "Publishing $SOURCE → $TARGET"
-          docker buildx imagetools create -t $TARGET $SOURCE
+          IMAGE=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/web-frontend
+          SOURCE=${IMAGE}:ci-tested-${{ env.REAL_GITHUB_SHA }}
+          TAG_ARGS=(-t "${IMAGE}:develop-latest")
+          # main is the fork's default branch, so it also moves latest.
+          if [[ "${{ github.ref_name }}" == "main" ]]; then
+            TAG_ARGS+=(-t "${IMAGE}:latest")
+          fi
+          echo "Publishing $SOURCE → ${TAG_ARGS[*]}"
+          docker buildx imagetools create "${TAG_ARGS[@]}" "$SOURCE"
 
   publish-all-in-one-develop-latest-image:
     name: Publish develop-latest all-in-one image
@@ -1187,7 +1197,7 @@ jobs:
       - check-build-and-publish
     permissions:
       contents: read
-      packages: read
+      packages: write
     steps:
       - name: Lowercase image repository
         run: echo "IMAGE_REPO=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
@@ -1202,12 +1212,17 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Create and push develop-latest image on GHCR
+      - name: Create and push rolling image tags on GHCR
         run: |
-          SOURCE=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/baserow:ci-tested-${{ env.REAL_GITHUB_SHA }}
-          TARGET=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/baserow:develop-latest
-          echo "Publishing $SOURCE → $TARGET"
-          docker buildx imagetools create -t $TARGET $SOURCE
+          IMAGE=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/baserow
+          SOURCE=${IMAGE}:ci-tested-${{ env.REAL_GITHUB_SHA }}
+          TAG_ARGS=(-t "${IMAGE}:develop-latest")
+          # main is the fork's default branch, so it also moves latest.
+          if [[ "${{ github.ref_name }}" == "main" ]]; then
+            TAG_ARGS+=(-t "${IMAGE}:latest")
+          fi
+          echo "Publishing $SOURCE → ${TAG_ARGS[*]}"
+          docker buildx imagetools create "${TAG_ARGS[@]}" "$SOURCE"
 
   publish-cloudron-develop-latest-image:
     name: Publish develop-latest Cloudron image
@@ -1218,7 +1233,7 @@ jobs:
       - check-build-and-publish
     permissions:
       contents: read
-      packages: read
+      packages: write
     steps:
       - name: Lowercase image repository
         run: echo "IMAGE_REPO=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
@@ -1233,12 +1248,17 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Create and push develop-latest image on GHCR
+      - name: Create and push rolling image tags on GHCR
         run: |
-          SOURCE=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/cloudron:ci-tested-${{ env.REAL_GITHUB_SHA }}
-          TARGET=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/cloudron:develop-latest
-          echo "Publishing $SOURCE → $TARGET"
-          docker buildx imagetools create -t $TARGET $SOURCE
+          IMAGE=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}/cloudron
+          SOURCE=${IMAGE}:ci-tested-${{ env.REAL_GITHUB_SHA }}
+          TAG_ARGS=(-t "${IMAGE}:develop-latest")
+          # main is the fork's default branch, so it also moves latest.
+          if [[ "${{ github.ref_name }}" == "main" ]]; then
+            TAG_ARGS+=(-t "${IMAGE}:latest")
+          fi
+          echo "Publishing $SOURCE → ${TAG_ARGS[*]}"
+          docker buildx imagetools create "${TAG_ARGS[@]}" "$SOURCE"
 
   # ==========================================================================
   # CI STATUS - Single required check for branch protection

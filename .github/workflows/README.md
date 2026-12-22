@@ -23,10 +23,20 @@ dispatch.
 - On pushes to `main`/`develop`/`master` (and manual dispatch), once tests pass, it
   builds the production images and pushes them as `<image>:ci-tested-<commit sha>`.
 - On pushes to `main` or `develop` it additionally tags the tested images as
-  `<image>:develop-latest`, the rolling tag the deploy compose files pull.
+  `<image>:develop-latest`, the rolling tag the deploy compose files pull. On `main`
+  it also tags them `<image>:latest`.
 
 Optional (non blocking) checks can be configured with the `OPTIONAL_CHECKS` repository
 variable (comma separated job names).
+
+## `publish-images.yml` - Publish Images
+
+Runs manually (`workflow_dispatch`). Builds and pushes `backend`, `web-frontend`,
+`baserow` (all-in-one) and `cloudron` for the selected ref without waiting for the
+test jobs, using the same tags as `ci.yml`: `<image>:ci-tested-<commit sha>` always,
+plus `<image>:develop-latest` on `develop`/`main` and `<image>:latest` on `main` when
+`publish_rolling` is enabled. A release can later be published from that commit with
+`publish-release-images.yml`.
 
 ## `publish-embeddings-image.yml` - Publish Embeddings Image
 
