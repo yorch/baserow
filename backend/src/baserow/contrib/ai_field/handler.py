@@ -222,7 +222,9 @@ class AIFieldHandler:
             ai_output_type=ai_field.ai_output_type,
             trashed=False,
         )
-        current_rich_text = Subquery(stored_field.values("long_text_enable_rich_text")[:1])
+        current_rich_text = Subquery(
+            stored_field.values("long_text_enable_rich_text")[:1]
+        )
         current_read_only = Subquery(stored_field.values("read_only")[:1])
         if view is not None:
             view = ViewHandler().get_view_as_user(user, view.id, table_id=table.id)

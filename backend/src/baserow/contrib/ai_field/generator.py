@@ -3,13 +3,13 @@ from typing import Any, Callable, Dict, Iterable, Optional
 
 from loguru import logger
 
+from baserow.contrib.database.views.exceptions import ViewDoesNotExist
+from baserow.core.exceptions import PermissionException
 from baserow.core.generative_ai.exceptions import (
     GenerativeAIPromptError,
     get_user_friendly_error_message,
     is_provider_fault,
 )
-from baserow.contrib.database.views.exceptions import ViewDoesNotExist
-from baserow.core.exceptions import PermissionException
 from baserow.core.generative_ai.usage import AIUsageLimitExceeded, ai_usage_context
 
 from .exceptions import (
