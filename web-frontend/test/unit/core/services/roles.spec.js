@@ -20,4 +20,9 @@ test('exposes Member as the basic invitation default', () => {
     null,
     null,
   ])
+  // The tables display the name; without it they fall back to the uid.
+  expect(data.map(({ name }) => name)).toEqual([
+    'roles.admin.name',
+    'permission.member',
+  ])
 })
