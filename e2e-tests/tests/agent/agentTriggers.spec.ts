@@ -141,7 +141,7 @@ test.describe("Agent triggers", () => {
     ]);
     await setAgentRunIdentity(
       agent,
-      await createAgentIdentity("Reader", agent.workspace)
+      await createAgentIdentity("Reader", agent.workspace, "VIEWER")
     );
     await agentPage.goto();
     const section = await agentPage.openSection(COPY.section);

@@ -1,5 +1,8 @@
 {
   "assistant": {
+    "statusThinking": "Thinking...",
+    "statusAnswering": "Answering...",
+    "statusStopping": "Stopping...",
     "disclaimer": "Kuma is powered by AI and may be wrong. Double-check anything important.",
     "runLimitReached": "Too many replies are in progress. Stop one or let it end first.",
     "runStopped": "Halted. Whatever Kuma had already changed stays in place.",
@@ -12,7 +15,7 @@
     "runErrorFailed": "The reply failed unexpectedly. Please retry."
   },
   "assistantSidebarItem": {
-    "title": "Kuma"
+    "title": "Kuma AI"
   },
   "assistantPanel": {
     "title": "Kuma",

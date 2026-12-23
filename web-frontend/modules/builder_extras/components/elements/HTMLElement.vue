@@ -1,5 +1,5 @@
 <template>
-  <div class="html-element">
+  <div class="html-element" :class="{ 'html-element__editor': isEditMode }">
     <p v-if="builder.untrusted_content" class="html-element__placeholder">
       {{ isEditMode ? $t('iframeElementForm.untrustedContent') : '' }}
     </p>
@@ -143,12 +143,16 @@ export default {
     },
     onIframeLoad() {
       const iframe = this.$refs.iframe
-      const doc = iframe?.contentDocument
-      if (!doc?.documentElement) {
+      const body = iframe?.contentDocument?.body
+      if (!body) {
         return
       }
       const update = () => {
-        const height = Math.ceil(doc.documentElement.scrollHeight)
+        // The body, not the document: the document is at least as tall as the
+        // frame, so short content would keep the frame at its previous height.
+        const height = Math.ceil(
+          Math.max(body.scrollHeight, body.getBoundingClientRect().height)
+        )
         this.iframeHeight = Math.min(
           MAX_IFRAME_HEIGHT,
           Math.max(MIN_IFRAME_HEIGHT, height)
@@ -158,7 +162,7 @@ export default {
       this.resizeObserver?.disconnect()
       if (typeof ResizeObserver !== 'undefined') {
         this.resizeObserver = new ResizeObserver(update)
-        this.resizeObserver.observe(doc.documentElement)
+        this.resizeObserver.observe(body)
       }
     },
   },
