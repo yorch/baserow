@@ -51,6 +51,24 @@ const MAX_IFRAME_HEIGHT = 600
 export default {
   name: 'HTMLElement',
   components: { ElementPreviewHint },
+  directives: {
+    // SSR renders no HTML of the element: the host gets its markup when it is
+    // mounted, so there is one insertion and one run of its scripts.
+    htmlContent: {
+      mounted(el, binding) {
+        if (binding.value !== binding.oldValue) {
+          el.innerHTML = binding.value || ''
+          binding.instance?.runScripts()
+        }
+      },
+      updated(el, binding) {
+        if (binding.value !== binding.oldValue) {
+          el.innerHTML = binding.value || ''
+          binding.instance?.runScripts()
+        }
+      },
+    },
+  },
   mixins: [element],
   props: {
     /**
@@ -87,24 +105,6 @@ export default {
     },
     srcdoc() {
       return `<!doctype html><html><head><style>${this.inheritedStyle}</style></head><body>${this.resolvedHtml}</body></html>`
-    },
-  },
-  directives: {
-    // SSR renders no HTML of the element: the host gets its markup when it is
-    // mounted, so there is one insertion and one run of its scripts.
-    htmlContent: {
-      mounted(el, binding) {
-        if (binding.value !== binding.oldValue) {
-          el.innerHTML = binding.value || ''
-          binding.instance?.runScripts()
-        }
-      },
-      updated(el, binding) {
-        if (binding.value !== binding.oldValue) {
-          el.innerHTML = binding.value || ''
-          binding.instance?.runScripts()
-        }
-      },
     },
   },
   mounted() {
