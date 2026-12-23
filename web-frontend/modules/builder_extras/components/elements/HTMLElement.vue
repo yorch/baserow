@@ -30,8 +30,12 @@
         :message="authorCodeEditorHint"
       />
     </template>
-    <!-- eslint-disable-next-line vue/no-v-html -->
-    <div v-else ref="host" class="html-element__host" v-html="resolvedHtml" />
+    <div
+      v-else
+      ref="host"
+      v-html-content="resolvedHtml"
+      class="html-element__host"
+    />
   </div>
 </template>
 
@@ -85,14 +89,26 @@ export default {
       return `<!doctype html><html><head><style>${this.inheritedStyle}</style></head><body>${this.resolvedHtml}</body></html>`
     },
   },
-  watch: {
-    resolvedHtml() {
-      this.$nextTick(this.runScripts)
+  directives: {
+    // SSR renders no HTML of the element: the host gets its markup when it is
+    // mounted, so there is one insertion and one run of its scripts.
+    htmlContent: {
+      mounted(el, binding) {
+        if (binding.value !== binding.oldValue) {
+          el.innerHTML = binding.value || ''
+          binding.instance?.runScripts()
+        }
+      },
+      updated(el, binding) {
+        if (binding.value !== binding.oldValue) {
+          el.innerHTML = binding.value || ''
+          binding.instance?.runScripts()
+        }
+      },
     },
   },
   mounted() {
     this.inheritedStyle = this.getInheritedStyle()
-    this.runScripts()
   },
   beforeUnmount() {
     this.cancelScripts()

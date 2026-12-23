@@ -82,7 +82,10 @@ export default defineNuxtPlugin({
           headers,
         })
         if (html) {
-          useRequestEvent().context.baserowBuilderHeadHtml = html
+          const event = useRequestEvent(nuxtApp)
+          if (event) {
+            event.context.baserowBuilderHeadHtml = html
+          }
         }
       })
     }

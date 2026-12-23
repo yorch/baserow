@@ -65,8 +65,11 @@ function storage() {
   }
 }
 
+/** Whether this browser had the panel open, or null when it never said. */
 export function readPanelOpen() {
-  return storage()?.getItem(PANEL_OPEN_KEY) === 'true'
+  const value = storage()?.getItem(PANEL_OPEN_KEY)
+  if (value === null || value === undefined) return null
+  return value === 'true'
 }
 
 export function writePanelOpen(open) {
@@ -85,24 +88,40 @@ export function writeLastChat(workspaceId, chatUuid) {
 let memoryTabId = null
 
 /** An id for this browser tab, so only the tab that asked follows navigation. */
+function readStoredTabId() {
+  try {
+    return window.sessionStorage.getItem(TAB_ID_KEY)
+  } catch {
+    return null
+  }
+}
+
+function writeStoredTabId(id) {
+  try {
+    if (id) {
+      window.sessionStorage.setItem(TAB_ID_KEY, id)
+    } else {
+      window.sessionStorage.removeItem(TAB_ID_KEY)
+    }
+  } catch {
+    // Without session storage, the id lives as long as the page does.
+  }
+}
+
+if (typeof window !== 'undefined') {
+  // A duplicated tab copies sessionStorage, so the id is kept in memory and only
+  // stored when this page goes away: a reload or a nav back keeps it, while a
+  // tab duplicated meanwhile starts with its own.
+  memoryTabId = readStoredTabId() || memoryTabId
+  writeStoredTabId(null)
+  window.addEventListener('pagehide', () => writeStoredTabId(memoryTabId))
+}
+
 export function getTabId() {
   if (memoryTabId) return memoryTabId
-  let id
-  try {
-    id = window.sessionStorage.getItem(TAB_ID_KEY)
-  } catch {
-    id = null
-  }
-  if (!id) {
-    id = crypto.randomUUID()
-    try {
-      window.sessionStorage.setItem(TAB_ID_KEY, id)
-    } catch {
-      // Without session storage, the id lives as long as the page does.
-    }
-  }
-  memoryTabId = id
-  return id
+  memoryTabId = readStoredTabId() || crypto.randomUUID()
+  writeStoredTabId(null)
+  return memoryTabId
 }
 
 /**

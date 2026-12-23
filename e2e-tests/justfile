@@ -267,6 +267,7 @@ up: _ensure-images
             -e BASEROW_INTEGRATIONS_ALLOW_PRIVATE_ADDRESS=true \
             -e BASEROW_INTEGRATIONS_SLACK_API_URL=http://e2e-slack-stub:8080/api \
             -e BASEROW_ENTERPRISE_ASSISTANT_LLM_MODEL=openai/kuma-e2e \
+            -e BASEROW_ASSISTANT_ALLOW_WRITE_TOOLS=true \
             -e OPENAI_BASE_URL=http://e2e-kuma-model:8080/v1 \
             -e EMAIL_SMTP=yes \
             -e BASEROW_MAX_EMAILS_PER_MINUTE=600 \
@@ -299,6 +300,7 @@ up: _ensure-images
             -e BASEROW_INTEGRATIONS_ALLOW_PRIVATE_ADDRESS=true \
             -e BASEROW_INTEGRATIONS_SLACK_API_URL=http://e2e-slack-stub:8080/api \
             -e BASEROW_ENTERPRISE_ASSISTANT_LLM_MODEL=openai/kuma-e2e \
+            -e BASEROW_ASSISTANT_ALLOW_WRITE_TOOLS=true \
             -e OPENAI_BASE_URL=http://e2e-kuma-model:8080/v1 \
             -e EMAIL_SMTP=yes \
             -e BASEROW_MAX_EMAILS_PER_MINUTE=600 \

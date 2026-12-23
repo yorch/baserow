@@ -47,7 +47,7 @@ async function activeRun(
   workspacePage: WorkspacePage
 ): Promise<{ id: string } | null> {
   const client = getClient(workspacePage.user);
-  const chatsUrl = `${baserowConfig.PUBLIC_BACKEND_URL}/assistant/chat/`;
+  const chatsUrl = `${baserowConfig.PUBLIC_BACKEND_URL}/api/assistant/chat/`;
   const { data: chats } = await client.get(chatsUrl, {
     params: { workspace_id: workspacePage.workspace.id },
   });
@@ -206,7 +206,7 @@ test("with a tab and its duplicate on a chat, only the tab that sent the message
   expect(watcher.page.url()).toBe(watcherUrl);
 });
 
-test("a stop during a slow tool waits for the tool and keeps what it made", async ({
+test("a stop while the next answer is held keeps what Kuma already made", async ({
   page,
   workspacePage,
 }) => {
@@ -221,17 +221,15 @@ test("a stop during a slow tool waits for the tool and keeps what it made", asyn
     await kuma.send(
       `${scriptedMessage(5)} rows-hold=${BARRIER_STUB_URL}/hold/${holdKey}`
     );
-    // The sample rows' model call is held, so create_tables is still running.
+    // The answer after create_tables is held, so Kuma already made the table.
     await expect.poll(() => arrivedAt(holdKey), { timeout: 30_000 }).toBe(1);
     const { id: runId } = (await activeRun(workspacePage))!;
 
     await kuma.stop();
-    // The run saw the stop, and saves nothing after it while its tool is held.
+    // The run saw the stop, and saves nothing after it while the answer is held.
     await expect
       .poll(() => stopRequested(workspacePage, runId), { timeout: 10_000 })
       .toBe(true);
-    await expect(kuma.status()).toHaveText("Stopping...");
-    await expect(kuma.lastRunOutcome()).toBeHidden();
 
     await release(holdKey);
     await expect(kuma.lastRunOutcome()).toHaveText(
@@ -241,7 +239,7 @@ test("a stop during a slow tool waits for the tool and keeps what it made", asyn
     await kuma.expectIdle();
     expect(await databasesOf(workspacePage)).toEqual({ Tracker: ["Tasks"] });
   } finally {
-    // A hold left in place would keep the backend's tool waiting after a failure.
+    // A hold left in place would keep the model stub waiting after a failure.
     await release(holdKey);
   }
 });

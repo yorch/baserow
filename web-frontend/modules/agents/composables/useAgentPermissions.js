@@ -58,7 +58,8 @@ export function useAgentPermissions(agent) {
           subject_id,
         }))
       )
-      rules.value = withAllCapabilities(data)
+      // The endpoint answers the rule it saved, not every rule.
+      rules.value = withAllCapabilities({ ...rules.value, [capability]: data })
       return true
     } catch (error) {
       if (

@@ -10,7 +10,7 @@ class Migration(migrations.Migration):
     atomic = False
 
     dependencies = [
-        ("integrations", "0047_http_auth_integration"),
+        ("integrations", "0046_mcpserverintegration_enabled"),
     ]
 
     operations = [
