@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Baserow MIT fork — site styles
+   Baserow fork (unofficial) — site styles
    Technical editorial: warm paper, deep ink, electric cobalt, coral marks.
    ========================================================================== */
 
@@ -1541,6 +1541,12 @@ td code {
 
 .site-footer__bottom p {
   margin: 0;
+}
+
+.site-footer__legal {
+  flex-basis: 100%;
+  color: var(--paper-3);
+  opacity: 0.75;
 }
 
 /* --------------------------------------------------------------------------

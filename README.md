@@ -1,16 +1,20 @@
-## Baserow (MIT fork): the fully open-source no-code platform for your data, AI agents, and apps
+## Baserow fork (unofficial): the fully open-source no-code platform for your data, AI agents, and apps
 
 Baserow is an open-source no-code platform where your team and AI agents work on the
 same data. Organize your data in a shared database, then build AI agents,
 automations, applications, and dashboards on top of it, all without writing code.
 Self-host it on your own infrastructure to keep full control of your data.
 
-This repository is a fork of [Baserow](https://github.com/baserow/baserow) that is
-**100% MIT licensed**. Every feature that is a paid premium or enterprise add-on
-upstream was rebuilt as original MIT code and is **included and always on**: there are
-no editions, licence keys, seat limits or upsell screens, and **no telemetry**.
+This repository is an independent, unofficial fork of
+[Baserow](https://github.com/baserow/baserow) that is **100% MIT licensed**. Every
+feature that is a paid premium or enterprise add-on upstream was rebuilt as original
+MIT code and is **included and always on**: there are no editions, licence keys, seat
+limits or upsell screens, and **no telemetry**.
 
-Baserow has five builders that work together:
+This fork is not affiliated with or endorsed by Baserow B.V. Baserow is a trademark of
+Baserow B.V.
+
+The platform has five builders that work together:
 
 - **Databases**: a spreadsheet-like database that combines ease of use with powerful
   data organization.
@@ -170,8 +174,10 @@ policy.
 
 Distributed under the MIT license, see `LICENSE`. This fork is derived from
 [Baserow](https://github.com/baserow/baserow), created by Baserow B.V., and keeps its
-copyright notice. Components under other licenses (such as the Inter font and the
-documentation) are listed in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
+copyright notice. It is an independent, unofficial fork and is not affiliated with or
+endorsed by Baserow B.V.; Baserow is a trademark of Baserow B.V. Components under other
+licenses (such as the Inter font and the documentation) are listed in
+[THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
 
 Version: 3.0.0
 
