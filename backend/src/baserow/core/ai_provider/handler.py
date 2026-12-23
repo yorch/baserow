@@ -13,6 +13,7 @@ from baserow.core.generative_ai.capabilities import (
 from baserow.core.generative_ai.exceptions import (
     get_user_friendly_error_message,
 )
+from baserow.core.generative_ai.registries import InstanceProviderSettings
 from baserow.core.models import Workspace
 from baserow.core.psycopg import is_unique_violation_error
 
@@ -368,6 +369,7 @@ class AIProviderHandler:
             extra_settings,
             [model["model_identifier"] for model in models_data],
             require_credentials=True,
+            validate_url_address=workspace is not None,
         )
         try:
             provider = AIProviderConfig.objects.create(
@@ -408,6 +410,9 @@ class AIProviderHandler:
             extra_settings,
             model_identifiers,
             require_credentials=("api_key" in values or "extra_settings" in values),
+            validate_url_address=(
+                provider.workspace_id is not None and "extra_settings" in values
+            ),
         )
         if values.get("is_active") is False:
             cls._ensure_provider_not_in_use(provider)
@@ -1112,6 +1117,8 @@ class AIProviderHandler:
                 configured_model.model_identifier
                 for configured_model in provider.models.all()
             ]
+            if provider.workspace_id is None:
+                settings_override = InstanceProviderSettings(settings_override)
             result = cls._test_model(
                 provider.provider_type,
                 model.model_identifier,
