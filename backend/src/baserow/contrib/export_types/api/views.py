@@ -145,8 +145,15 @@ class ExportPublicViewView(APIView):
         option_data.pop("view_id", None)
 
         # Anonymous jobs have no user, the signed id is the only way to find them.
+        # Sign the job with the view the request was authorized with, so a later
+        # password or slug change stops it.
+        public_view_token = ViewHandler().encode_public_view_token(view)
         job = ExportHandler.create_and_start_new_job(
-            None, view.table, view, option_data
+            None,
+            view.table,
+            view,
+            option_data,
+            public_view_token=public_view_token,
         )
         return Response(_serialize_job_with_signed_id(job))
 
