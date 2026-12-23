@@ -215,14 +215,50 @@ class LocalBaserowTableDataSyncType(DataSyncType):
         # has to be blanked in a user template.
         return []
 
-    def prepare_values(self, user, values):
+    def prepare_values(self, user, values, instance=None, extends_sync=False):
         # The user must never be provided by the client. Whoever creates or changes
         # the source authorizes the sync with their own permissions.
-        if "authorized_user_id" in values or any(
+        values = dict(values)
+        source_changed = any(
             key in values for key in ("source_table_id", "source_table_view_id")
-        ):
-            values = dict(values)
+        )
+        if "authorized_user_id" in values or source_changed:
             values["authorized_user_id"] = user.id
+
+        # Changing the source or extending what is synced exposes more of the
+        # source table, so the acting user must be allowed to read it.
+        if source_changed or extends_sync:
+            source_table_id = values.get(
+                "source_table_id",
+                instance.source_table_id if instance is not None else None,
+            )
+            if source_table_id is not None:
+                table = (
+                    Table.objects.select_related("database__workspace")
+                    .filter(id=source_table_id)
+                    .first()
+                )
+                if table is None:
+                    raise SyncError("The source table doesn't exist.")
+                CoreHandler().check_permissions(
+                    user,
+                    ReadDatabaseRowOperationType.type,
+                    workspace=table.database.workspace,
+                    context=table,
+                )
+                view_id = values.get(
+                    "source_table_view_id",
+                    instance.source_table_view_id if instance is not None else None,
+                )
+                if view_id is not None:
+                    try:
+                        ViewHandler().get_view_as_user(
+                            user, view_id, table_id=table.id
+                        )
+                    except (ViewDoesNotExist, PermissionException):
+                        raise SyncError(
+                            f"The view with id {view_id} does not exist."
+                        )
         return values
 
     def before_sync_table(self, user, instance):

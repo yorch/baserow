@@ -42,6 +42,14 @@ export class JiraIssuesDataSyncType extends DataSyncType {
   getFormComponent() {
     return JiraIssuesDataSync
   }
+
+  getExtendingSyncCredential() {
+    const { $i18n: i18n } = this.app
+    return {
+      name: 'jira_api_token',
+      label: i18n.t('jiraIssuesDataSync.token'),
+    }
+  }
 }
 
 export class GitHubIssuesDataSyncType extends DataSyncType {
@@ -59,6 +67,14 @@ export class GitHubIssuesDataSyncType extends DataSyncType {
 
   getFormComponent() {
     return GitHubIssuesDataSync
+  }
+
+  getExtendingSyncCredential() {
+    const { $i18n: i18n } = this.app
+    return {
+      name: 'github_issues_api_token',
+      label: i18n.t('githubIssuesDataSync.token'),
+    }
   }
 }
 
@@ -78,6 +94,14 @@ export class GitLabIssuesDataSyncType extends DataSyncType {
   getFormComponent() {
     return GitLabIssuesDataSync
   }
+
+  getExtendingSyncCredential() {
+    const { $i18n: i18n } = this.app
+    return {
+      name: 'gitlab_access_token',
+      label: i18n.t('gitlabIssuesDataSync.token'),
+    }
+  }
 }
 
 export class HubSpotContactsDataSyncType extends DataSyncType {
@@ -95,6 +119,14 @@ export class HubSpotContactsDataSyncType extends DataSyncType {
 
   getFormComponent() {
     return HubSpotContactsDataSync
+  }
+
+  getExtendingSyncCredential() {
+    const { $i18n: i18n } = this.app
+    return {
+      name: 'hubspot_access_token',
+      label: i18n.t('hubspotContactsDataSync.token'),
+    }
   }
 }
 

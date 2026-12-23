@@ -68,6 +68,10 @@ class GitHubIssuesDataSyncType(DataSyncType):
     # The token is write-only, so it's not included in the response.
     serializer_field_names = ["github_issues_owner", "github_issues_repo"]
     sensitive_fields = ["github_issues_api_token"]
+    secret_field_dependencies = {
+        "github_issues_api_token": ["github_issues_owner", "github_issues_repo"]
+    }
+    extending_sync_requires_secrets = True
 
     def get_properties(self, instance) -> List[DataSyncProperty]:
         return [

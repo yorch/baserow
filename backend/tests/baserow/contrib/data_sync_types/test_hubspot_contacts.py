@@ -7,7 +7,10 @@ import responses
 from responses import matchers
 
 from baserow.contrib.data_sync_types.models import HubSpotContactsDataSync
-from baserow.contrib.database.data_sync.exceptions import SyncError
+from baserow.contrib.database.data_sync.exceptions import (
+    DataSyncCredentialRequired,
+    SyncError,
+)
 from baserow.contrib.database.data_sync.handler import DataSyncHandler
 from baserow.contrib.database.data_sync.models import DataSyncSyncedProperty
 from baserow.contrib.database.data_sync.registries import data_sync_type_registry
@@ -197,6 +200,22 @@ def test_hubspot_sync_rows_and_select_options(data_fixture):
         ],
         hubspot_access_token="token",
     )
+
+    # Syncing more properties requires the token to be provided again.
+    with pytest.raises(DataSyncCredentialRequired):
+        handler.update_data_sync_table(
+            user=user,
+            data_sync=data_sync,
+            synced_properties=[
+                "id",
+                "firstname",
+                "birthday",
+                "createdate",
+                "lifecyclestage",
+                "notes",
+            ],
+        )
+
     handler.sync_data_sync_table(user=user, data_sync=data_sync)
     data_sync.refresh_from_db()
     assert data_sync.last_error is None

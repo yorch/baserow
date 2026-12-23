@@ -15,6 +15,7 @@ from baserow.contrib.database.fields.models import (
     TextField,
 )
 from baserow.contrib.database.rows.handler import RowHandler
+from baserow.core.exceptions import PermissionException
 from baserow.core.models import Template
 from baserow.core.registries import ImportExportConfig
 
@@ -257,16 +258,20 @@ def test_local_baserow_table_deleted_source_fails_sync(data_fixture):
 def test_local_baserow_table_authorized_user_set_by_server(data_fixture):
     user = data_fixture.create_user()
     other_user = data_fixture.create_user()
+    source = _create_source(data_fixture, user)
     data_sync_type = data_sync_type_registry.get("local_baserow_table")
     values = data_sync_type.prepare_values(
-        user, {"source_table_id": 1, "authorized_user_id": other_user.id}
+        user,
+        {
+            "source_table_id": source["table"].id,
+            "authorized_user_id": other_user.id,
+        },
     )
     assert values["authorized_user_id"] == user.id
     # Not touched when the source isn't changed.
     values = data_sync_type.prepare_values(user, {"delete_unmatched_rows": False})
     assert "authorized_user_id" not in values
 
-    source = _create_source(data_fixture, user)
     handler, data_sync, _ = _create_sync(data_fixture, user, source)
     LocalBaserowTableDataSync.objects.filter(id=data_sync.id).update(
         authorized_user=None
@@ -276,6 +281,62 @@ def test_local_baserow_table_authorized_user_set_by_server(data_fixture):
     data_sync.refresh_from_db()
     assert data_sync.authorized_user_id == user.id
     assert data_sync_type.get_connection_fields() == []
+
+
+@pytest.mark.django_db
+def test_local_baserow_table_changing_source_needs_access(data_fixture):
+    owner = data_fixture.create_user()
+    editor = data_fixture.create_user()
+    source = _create_source(data_fixture, owner)
+    other_source = _create_source(data_fixture, owner)
+
+    shared_workspace = data_fixture.create_workspace(
+        custom_permissions=[(owner, "ADMIN"), (editor, "EDITOR")]
+    )
+    database = data_fixture.create_database_application(
+        user=owner, workspace=shared_workspace
+    )
+    handler = DataSyncHandler()
+    existing_properties = [
+        "id",
+        f"field_{source['text'].id}",
+        f"field_{source['number'].id}",
+    ]
+    data_sync = handler.create_data_sync_table(
+        user=owner,
+        database=database,
+        table_name="Synced",
+        type_name="local_baserow_table",
+        synced_properties=existing_properties,
+        source_table_id=source["table"].id,
+    )
+
+    # Changing the source needs access to the new source table.
+    with pytest.raises(PermissionException):
+        handler.update_data_sync_table(
+            user=editor,
+            data_sync=data_sync,
+            synced_properties=["id"],
+            source_table_id=other_source["table"].id,
+        )
+
+    # Extending what is synced also exposes more of the source, so it needs access.
+    with pytest.raises(PermissionException):
+        handler.update_data_sync_table(
+            user=editor,
+            data_sync=data_sync,
+            synced_properties=existing_properties
+            + [f"field_{source['select'].id}"],
+        )
+
+    # The owner can read the source and change it.
+    updated = handler.update_data_sync_table(
+        user=owner,
+        data_sync=data_sync,
+        synced_properties=["id"],
+        source_table_id=other_source["table"].id,
+    )
+    assert updated.source_table_id == other_source["table"].id
 
 
 @pytest.mark.django_db

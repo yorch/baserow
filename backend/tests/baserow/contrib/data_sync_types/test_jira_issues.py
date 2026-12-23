@@ -6,7 +6,10 @@ import responses
 from responses import matchers
 
 from baserow.contrib.data_sync_types.models import JiraIssuesDataSync
-from baserow.contrib.database.data_sync.exceptions import SyncError
+from baserow.contrib.database.data_sync.exceptions import (
+    DataSyncCredentialRequired,
+    SyncError,
+)
 from baserow.contrib.database.data_sync.handler import DataSyncHandler
 from baserow.contrib.database.data_sync.models import DataSyncSyncedProperty
 from baserow.contrib.database.data_sync.registries import data_sync_type_registry
@@ -244,4 +247,45 @@ def test_jira_secret_configuration():
     data_sync_type = data_sync_type_registry.get("jira_issues")
     assert "jira_api_token" not in data_sync_type.serializer_field_names
     assert data_sync_type.sensitive_fields == ["jira_api_token"]
-    assert data_sync_type.secret_field_dependencies == {"jira_api_token": ["jira_url"]}
+    assert data_sync_type.secret_field_dependencies == {
+        "jira_api_token": [
+            "jira_url",
+            "jira_project_key",
+            "jira_authentication",
+            "jira_username",
+        ]
+    }
+    assert data_sync_type.extending_sync_requires_secrets is True
+
+
+@pytest.mark.django_db
+def test_jira_changing_source_or_extending_needs_token(data_fixture):
+    user = data_fixture.create_user()
+    database = data_fixture.create_database_application(user=user)
+    handler = DataSyncHandler()
+    data_sync = handler.create_data_sync_table(
+        user=user,
+        database=database,
+        table_name="Jira",
+        type_name="jira_issues",
+        synced_properties=["jira_id", "summary"],
+        jira_url=BASE,
+        jira_project_key="P",
+        jira_authentication="API_TOKEN",
+        jira_username="me@example.com",
+        jira_api_token="token",
+    )
+
+    with pytest.raises(DataSyncCredentialRequired):
+        handler.update_data_sync_table(
+            user=user,
+            data_sync=data_sync,
+            synced_properties=["jira_id", "summary"],
+            jira_project_key="OTHER",
+        )
+    with pytest.raises(DataSyncCredentialRequired):
+        handler.update_data_sync_table(
+            user=user,
+            data_sync=data_sync,
+            synced_properties=["jira_id", "summary", "status"],
+        )

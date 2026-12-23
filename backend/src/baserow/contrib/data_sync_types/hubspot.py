@@ -188,6 +188,8 @@ class HubSpotContactsDataSyncType(DataSyncType):
     request_serializer_field_names = ["hubspot_access_token"]
     serializer_field_names = []
     sensitive_fields = ["hubspot_access_token"]
+    secret_field_dependencies = {"hubspot_access_token": []}
+    extending_sync_requires_secrets = True
 
     @staticmethod
     def _headers(instance) -> dict:

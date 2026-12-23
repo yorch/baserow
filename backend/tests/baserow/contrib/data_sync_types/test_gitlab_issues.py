@@ -167,11 +167,26 @@ def test_gitlab_token_secret_handling(data_fixture):
     )
     assert exported["gitlab_access_token"] is None
 
-    # Changing the URL requires the token to be provided again.
+    # Changing the URL or the project requires the token to be provided again.
     with pytest.raises(DataSyncCredentialRequired):
         handler.update_data_sync_table(
             user=user,
             data_sync=data_sync,
             synced_properties=["id"],
             gitlab_url="https://other.example.com",
+        )
+    with pytest.raises(DataSyncCredentialRequired):
+        handler.update_data_sync_table(
+            user=user,
+            data_sync=data_sync,
+            synced_properties=["id"],
+            gitlab_project_id="2",
+        )
+
+    # Syncing more properties requires the token to be provided again too.
+    with pytest.raises(DataSyncCredentialRequired):
+        handler.update_data_sync_table(
+            user=user,
+            data_sync=data_sync,
+            synced_properties=["id", "title"],
         )
