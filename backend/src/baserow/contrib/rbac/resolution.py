@@ -174,6 +174,28 @@ class WorkspaceRoles:
                 roles = [*roles, read_only]
         return roles
 
+    def get_roles_for_field_chain(
+        self, chain: List[ScopeKey]
+    ) -> List[List[CachedRole]]:
+        """
+        The role sets that apply to a field of a table: the roles of the usual
+        table chain and the roles this actor has on restricted views of that
+        table. A restricted view role lets the actor write the fields of the
+        view while editing its rows, without a table-level role.
+        """
+
+        role_sets = [self.get_roles_for_chain(chain)]
+        table_key = next((key for key in chain if key[0] == "database_table"), None)
+        if table_key is not None:
+            for key, entry in self.entries.items():
+                if (
+                    key[0] == "database_view"
+                    and entry.has_access
+                    and table_key in entry.ancestors
+                ):
+                    role_sets.append(entry.roles)
+        return role_sets
+
 
 def _resolve_alias(uid: Optional[str]) -> str:
     if uid is None:

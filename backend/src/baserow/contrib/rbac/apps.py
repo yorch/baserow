@@ -21,6 +21,12 @@ class RbacConfig(AppConfig):
         from baserow.api.workspaces.invitations.registries import (
             invitation_data_registry,
         )
+        from baserow.contrib.database.views.registries import (
+            view_ownership_type_registry,
+        )
+        from baserow.contrib.database.ws.views.rows.registries import (
+            view_realtime_rows_registry,
+        )
         from baserow.core.action.registries import (
             action_scope_registry,
             action_type_registry,
@@ -37,6 +43,7 @@ class RbacConfig(AppConfig):
             subject_type_registry,
         )
         from baserow.core.trash.registries import trash_item_type_registry
+        from baserow.ws.registries import page_registry
 
         from . import receivers  # noqa: F401
         from .actions import ROLE_ACTION_TYPES, TEAM_ACTION_TYPES, TeamsActionScopeType
@@ -62,8 +69,16 @@ class RbacConfig(AppConfig):
         from .serialization import RoleAssignmentSerializationProcessorType
         from .subjects import TeamSubjectType
         from .trash_types import TeamTrashableItemType
+        from .view_ownership_types import RestrictedViewOwnershipType
+        from .ws.pages import RestrictedViewPageType
+        from .ws.realtime_rows import RestrictedViewRealtimeRowsType
 
         plugin_registry.register(RbacPlugin())
+        view_ownership_type_registry.register(RestrictedViewOwnershipType())
+        page_registry.register(RestrictedViewPageType())
+        view_realtime_rows_registry.register(RestrictedViewRealtimeRowsType())
+        # Imported for its side effect: connecting the restricted view ws receivers.
+        from .ws import signals  # noqa: F401
 
         for operation_type in (*ROLE_OPERATION_TYPES, *TEAM_OPERATION_TYPES):
             operation_type_registry.register(operation_type())

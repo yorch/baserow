@@ -66,6 +66,7 @@ def _get_rbac_role_levels(
     )
 
     table = getattr(context, "table", None) or context
+    is_field = getattr(context, "table", None) is not None
     try:
         chain = get_context_chain(table)
     except Exception:  # noqa: BLE001
@@ -75,8 +76,15 @@ def _get_rbac_role_levels(
     result = {}
     for actor in actors:
         levels: Set[str] = set()
-        for role in loaded[actor.id][workspace.id].get_roles_for_chain(chain):
-            levels |= _get_role_levels(role)
+        workspace_roles = loaded[actor.id][workspace.id]
+        role_sets = (
+            workspace_roles.get_roles_for_field_chain(chain)
+            if is_field
+            else [workspace_roles.get_roles_for_chain(chain)]
+        )
+        for roles in role_sets:
+            for role in roles:
+                levels |= _get_role_levels(role)
         result[actor.id] = levels
     return result
 

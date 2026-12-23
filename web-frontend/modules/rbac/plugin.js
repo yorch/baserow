@@ -20,6 +20,7 @@ import {
   RbacIdentityTeamsSettingsType,
 } from '@baserow/modules/rbac/identityTypes'
 import { RbacPlugin } from '@baserow/modules/rbac/plugins'
+import { RestrictedViewOwnershipType } from '@baserow/modules/rbac/viewOwnershipTypes'
 
 export default defineNuxtPlugin({
   name: 'rbac',
@@ -29,6 +30,10 @@ export default defineNuxtPlugin({
     const { $registry } = nuxtApp
 
     $registry.register('plugin', new RbacPlugin(context))
+    $registry.register(
+      'viewOwnershipType',
+      new RestrictedViewOwnershipType(context)
+    )
     $registry.register(
       'permissionManager',
       new RolePermissionManagerType(context)

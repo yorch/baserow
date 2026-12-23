@@ -41,6 +41,10 @@ class UpdateRoleViewOperationType(ViewOperationType):
     type = "database.table.view.update_role"
 
 
+class ListenToAllRestrictedViewEventsOperationType(ViewOperationType):
+    type = "database.table.view.listen_to_all_restricted_view"
+
+
 class TeamsWorkspaceOperationType(OperationType, ABC):
     context_scope_name = "workspace"
 
@@ -104,6 +108,7 @@ ROLE_OPERATION_TYPES = [
     UpdateRoleTableOperationType,
     ReadRoleViewOperationType,
     UpdateRoleViewOperationType,
+    ListenToAllRestrictedViewEventsOperationType,
 ]
 
 TEAM_OPERATION_TYPES = [
