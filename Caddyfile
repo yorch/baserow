@@ -6,6 +6,7 @@
     # Caddy's 16 KiB default rejects API URLs the backend accepts (~64 KiB); the rest is room for other headers.
     servers {
         max_header_size 128KiB
+        {$BASEROW_CADDY_SERVERS_CONF}
     }
 
     {$BASEROW_CADDY_GLOBAL_CONF}
