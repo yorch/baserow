@@ -17,6 +17,7 @@ from baserow.contrib.automation.history.handler import AutomationHistoryHandler
 from baserow.contrib.automation.history.models import AutomationWorkflowHistory
 from baserow.contrib.automation.workflows.handler import AutomationWorkflowHandler
 from baserow.contrib.builder.elements.registries import element_type_registry
+from baserow.contrib.builder.pages.models import Page
 from baserow.contrib.builder.preview import (
     BuilderPreviewActor,
     BuilderPreviewGrantHandler,
