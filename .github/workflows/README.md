@@ -60,6 +60,13 @@ Tag mapping (a leading `v` is stripped):
 | `v1.2.3`    | `1.2.3`, `1.2`, `latest` |
 | `1.2.3-rc1` | `1.2.3-rc1` only         |
 
+## `pages.yml` - Deploy GitHub Pages
+
+Publishes the static site in `site/` to GitHub Pages on pushes to `main` that touch
+`site/`, or manually. There is no build step: the folder is uploaded as the Pages
+artifact and deployed with `actions/deploy-pages`. The site's repository settings must
+use **GitHub Actions** as the Pages source.
+
 ## `daily-backend-tests.yml`, `run-backend-tests.yml`, `build-backend-ci-image.yml`
 
 Reusable building blocks: `build-backend-ci-image.yml` builds the backend CI image,

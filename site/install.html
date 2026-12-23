@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Install — Baserow MIT fork</title>
+  <meta name="description" content="Run the Baserow MIT fork with Docker in one command, or deploy with Docker Compose, Helm and standalone images. Images are published to ghcr.io/yorch/baserow.">
+  <meta name="theme-color" content="#f2eee3">
+  <link rel="canonical" href="https://yorch.github.io/baserow/install.html">
+  <meta property="og:title" content="Install — Baserow MIT fork">
+  <meta property="og:description" content="Run the Baserow MIT fork with Docker in one command, or deploy with Docker Compose, Helm and standalone images. Images are published to ghcr.io/yorch/baserow.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yorch.github.io/baserow/install.html">
+  <meta property="og:image" content="https://yorch.github.io/baserow/assets/img/database.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/instrument-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="index.html">
+      <img src="assets/img/mark.svg" alt="" width="32" height="32">
+      <span class="brand__name">Baserow</span>
+      <span class="brand__tag">MIT fork</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="nav" id="site-nav" aria-label="Main">
+        <a class="nav__link" href="index.html">Overview</a>
+        <a class="nav__link" href="features.html">Features</a>
+        <a class="nav__link is-active" href="install.html" aria-current="page">Install</a>
+        <a class="nav__link" href="mcp.html">MCP &amp; AI</a>
+        <a class="nav__link" href="ci-cd.html">CI/CD</a>
+        <a class="nav__link nav__link--ext" href="https://github.com/yorch/baserow" rel="noopener">GitHub <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12L12 4M12 4H5.5M12 4v6.5"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="eyebrow">Install</p>
+      <h1 class="display">Up and running in <em>one command.</em></h1>
+      <p class="lede">The all-in-one image runs Baserow behind Caddy with embedded PostgreSQL and Redis. For production, point it at external PostgreSQL and Redis or use the separate backend and web-frontend images.</p>
+      <p class="page-hero__meta">Docker 19.03+ · amd64 and arm64 · images on GHCR</p>
+    </div>
+  </section>
+
+  <div class="wrap doc">
+    <aside class="doc__toc">
+      <p class="doc__toc-title">On this page</p>
+      <ul>
+        <li><a href="#docker">Docker quick start</a></li>
+        <li><a href="#https">HTTPS and domains</a></li>
+        <li><a href="#compose">Docker Compose</a></li>
+        <li><a href="#standalone">Standalone images</a></li>
+        <li><a href="#k8s">Helm and Kubernetes</a></li>
+        <li><a href="#config">Configuration</a></li>
+        <li><a href="#upgrades">Backups and upgrades</a></li>
+        <li><a href="#fresh-installs">Fresh installs only</a></li>
+      </ul>
+    </aside>
+    <div class="doc__body">
+      <section class="doc__section" id="docker">
+        <h2>Docker quick start</h2>
+        <p>Run the command below and Baserow is available at <code>http://localhost</code>. The first account you register becomes the instance admin.</p>
+        <div class="codeblock">
+  <div class="codeblock__bar">
+    <span>bash — all-in-one image</span>
+    <button class="copy" type="button" data-copy="#install-cmd" aria-label="Copy command"><span class="copy__label">Copy</span></button>
+  </div>
+  <pre id="install-cmd"><code>docker run \
+  -d \
+  --name baserow \
+  -e BASEROW_PUBLIC_URL=http://localhost \
+  -v baserow_data:/baserow/data \
+  -p 80:80 \
+  -p 443:443 \
+  --restart unless-stopped \
+  ghcr.io/yorch/baserow/baserow:3.0.0</code></pre>
+</div>
+        <p>The image runs the web frontend, API, workers, Caddy, PostgreSQL and Redis in one container. All data lives in <code>/baserow/data</code>, mounted as the <code>baserow_data</code> volume.</p>
+        <div class="note"><strong>Firewall note</strong>Docker publishes ports on <code>0.0.0.0</code> and bypasses ufw rules. To keep Baserow local, publish <code>-p 127.0.0.1:80:80 -p 127.0.0.1:443:443</code> instead.</div>
+      </section>
+
+      <section class="doc__section" id="https">
+        <h2>HTTPS and domains</h2>
+        <p>Set <code>BASEROW_PUBLIC_URL</code> to the address in the browser bar and add <code>BASEROW_CADDY_ADDRESSES=:443</code>. Caddy requests and renews the certificate, storing it in <code>/baserow/data/caddy</code>.</p>
+        <div class="codeblock">
+  <div class="codeblock__bar">
+    <span>bash — automatic HTTPS</span>
+    <button class="copy" type="button" data-copy="#install-https" aria-label="Copy command"><span class="copy__label">Copy</span></button>
+  </div>
+  <pre id="install-https"><code>docker run -d --name baserow \
+  -e BASEROW_PUBLIC_URL=https://baserow.example.com \
+  -e BASEROW_CADDY_ADDRESSES=:443 \
+  -v baserow_data:/baserow/data \
+  -p 80:80 -p 443:443 \
+  --restart unless-stopped \
+  ghcr.io/yorch/baserow/baserow:3.0.0</code></pre>
+</div>
+        <p>Behind another reverse proxy, see the <a href="https://github.com/yorch/baserow/blob/main/docs/installation/install-with-traefik.md" rel="noopener">Traefik</a>, <a href="https://github.com/yorch/baserow/blob/main/docs/installation/install-behind-nginx.md" rel="noopener">Nginx</a> and <a href="https://github.com/yorch/baserow/blob/main/docs/installation/install-behind-apache.md" rel="noopener">Apache</a> guides.</p>
+      </section>
+
+      <section class="doc__section" id="compose">
+        <h2>Docker Compose</h2>
+        <p>Use external PostgreSQL (with pgvector) and Redis when you want separate services, easier scaling and direct database access. The all-in-one image connects to them when <code>DISABLE_EMBEDDED_PSQL</code> and <code>DISABLE_EMBEDDED_REDIS</code> are set.</p>
+        <div class="codeblock">
+  <div class="codeblock__bar">
+    <span>yaml — compose excerpt</span>
+    <button class="copy" type="button" data-copy="#install-compose" aria-label="Copy command"><span class="copy__label">Copy</span></button>
+  </div>
+  <pre id="install-compose"><code>services:
+  baserow:
+    image: ghcr.io/yorch/baserow/baserow:3.0.0
+    restart: unless-stopped
+    environment:
+      BASEROW_PUBLIC_URL: http://localhost:3080
+      SECRET_KEY: ${SECRET_KEY}
+      BASEROW_JWT_SIGNING_KEY: ${BASEROW_JWT_SIGNING_KEY}
+      DATABASE_HOST: db
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      DISABLE_EMBEDDED_PSQL: "true"
+      DISABLE_EMBEDDED_REDIS: "true"
+    volumes:
+      - ./data/baserow:/baserow/data
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy</code></pre>
+</div>
+        <p>A complete Compose stack with <code>db</code>, <code>redis</code>, <code>backend</code>, <code>web-frontend</code>, <code>celery</code> and Caddy lives in <a href="https://github.com/yorch/baserow/blob/main/docker-compose.yml" rel="noopener">docker-compose.yml</a>.</p>
+      </section>
+
+      <section class="doc__section" id="standalone">
+        <h2>Standalone images</h2>
+        <p>For Kubernetes or your own orchestrator, deploy the backend and web-frontend images separately and run the workers as extra containers from the backend image.</p>
+        <div class="codeblock">
+  <div class="codeblock__bar">
+    <span>bash — separate services</span>
+    <button class="copy" type="button" data-copy="#install-standalone" aria-label="Copy command"><span class="copy__label">Copy</span></button>
+  </div>
+  <pre id="install-standalone"><code># Backend services (API, workers, beat)
+docker run -d --name baserow-backend \
+  -e BASEROW_PUBLIC_URL=https://baserow.example.com \
+  -e DATABASE_HOST=db -e DATABASE_PASSWORD=... \
+  -e REDIS_HOST=redis -e REDIS_PASSWORD=... \
+  ghcr.io/yorch/baserow/backend:3.0.0
+
+# Web frontend
+docker run -d --name baserow-frontend \
+  -e BASEROW_PUBLIC_URL=https://baserow.example.com \
+  ghcr.io/yorch/baserow/web-frontend:3.0.0</code></pre>
+</div>
+        <p>See <a href="https://github.com/yorch/baserow/blob/main/docs/installation/install-using-standalone-images.md" rel="noopener">standalone images</a> for every process and its healthcheck.</p>
+      </section>
+
+      <section class="doc__section" id="k8s">
+        <h2>Helm and Kubernetes</h2>
+        <p>The Helm chart lives in <code>deploy/helm/baserow</code> and defaults to <code>ghcr.io/yorch/baserow</code> images. Set <code>global.baserow.image.tag</code> and the ingress domains in your values file.</p>
+        <ul>
+          <li><a href="https://github.com/yorch/baserow/blob/main/docs/installation/install-with-helm.md" rel="noopener">Install with Helm</a></li>
+          <li><a href="https://github.com/yorch/baserow/blob/main/docs/installation/install-with-k8s.md" rel="noopener">Production Kubernetes example</a></li>
+        </ul>
+        <div class="cards">
+          <div class="card"><span class="card__kicker">Cloudron</span><h3>Cloudron package</h3><p>The <code>ghcr.io/yorch/baserow/cloudron</code> image is published with the rest.</p></div>
+          <div class="card"><span class="card__kicker">Platforms</span><h3>Heroku, Render, AWS, DigitalOcean, Railway</h3><p>Guides for each platform are in <code>docs/installation</code>.</p></div>
+        </div>
+      </section>
+
+      <section class="doc__section" id="config">
+        <h2>Configuration</h2>
+        <p>Everything is configured with environment variables. The ones you are most likely to set:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Variable</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>BASEROW_PUBLIC_URL</code></td><td>The public address in the browser, for example <code>https://baserow.example.com</code>.</td></tr>
+              <tr><td><code>BASEROW_CADDY_ADDRESSES</code></td><td>Set to <code>:443</code> to enable automatic HTTPS in the all-in-one image.</td></tr>
+              <tr><td><code>SECRET_KEY</code></td><td>Django secret key. Generated on first start when omitted; set it explicitly in production.</td></tr>
+              <tr><td><code>BASEROW_JWT_SIGNING_KEY</code></td><td>Signs login tokens. Defaults to the secret key; set it separately.</td></tr>
+              <tr><td><code>DATABASE_*</code> / <code>DATABASE_URL</code></td><td>External PostgreSQL connection; disables the embedded database.</td></tr>
+              <tr><td><code>REDIS_*</code> / <code>REDIS_URL</code></td><td>External Redis connection; disables the embedded Redis.</td></tr>
+              <tr><td><code>BASEROW_ENCRYPTION_KEY</code></td><td>Encrypts stored credentials (MCP clients, integrations). Back it up separately.</td></tr>
+              <tr><td><code>EMAIL_SMTP*</code></td><td>SMTP settings for invitations, password resets and notifications.</td></tr>
+              <tr><td><code>BASEROW_OTEL_*</code></td><td>OpenTelemetry exporter settings. Off unless configured.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The full list, including AI providers, MCP limits and feature settings, is in the <a href="https://github.com/yorch/baserow/blob/main/docs/installation/configuration.md" rel="noopener">configuration reference</a>.</p>
+      </section>
+
+      <section class="doc__section" id="upgrades">
+        <h2>Backups and upgrades</h2>
+        <p>Back up the database and the data volume together, then change the image tag and start a new container. Migrations run on startup.</p>
+        <ul>
+          <li><strong>Database</strong>: <code>pg_dump</code> the Baserow database before every upgrade.</li>
+          <li><strong>Files</strong>: archive the <code>baserow_data</code> volume (uploads, Caddy certificates, generated keys).</li>
+          <li><strong>Upgrade</strong>: bump the tag, start the new container, follow the logs until <code>Baserow is now available</code>.</li>
+        </ul>
+        <p>Release tags publish multi-arch images as <code>X.Y.Z</code>, <code>X.Y</code> and <code>latest</code>; the rolling <code>develop-latest</code> tag follows <code>main</code>. See <a href="ci-cd.html">CI/CD</a>.</p>
+      </section>
+
+      <section class="doc__section" id="fresh-installs">
+        <h2>Fresh installs only</h2>
+        <div class="note"><strong>Important</strong>This fork cannot upgrade a database created by an upstream Baserow installation that used the premium or enterprise plugins, because the rebuilt features use their own tables. Start from a fresh database and import your data.</div>
+        <p>The <a href="https://github.com/yorch/baserow/blob/main/docs/installation/fresh-installs-only.md" rel="noopener">fresh installs guide</a> explains how to export from upstream and import into this fork.</p>
+      </section>
+
+      <div class="next-links">
+        <a class="next-link" href="features.html"><span>Deep dive</span><strong>Everything included</strong></a>
+        <a class="next-link" href="mcp.html"><span>Next</span><strong>MCP &amp; AI</strong></a>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <div class="site-footer__top">
+      <div>
+        <p class="site-footer__statement">The whole platform.<br><em>MIT. Always on.</em></p>
+        <p class="site-footer__note">A 100% MIT fork of Baserow with every premium and enterprise feature rebuilt as original open-source code.</p>
+      </div>
+      <div class="site-footer__cols">
+        <div>
+          <h3>Product</h3>
+          <ul>
+            <li><a href="features.html">Features</a></li>
+            <li><a href="install.html">Install</a></li>
+            <li><a href="mcp.html">MCP &amp; AI</a></li>
+            <li><a href="ci-cd.html">CI/CD</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Source</h3>
+          <ul>
+            <li><a href="https://github.com/yorch/baserow" rel="noopener">GitHub repository</a></li>
+            <li><a href="https://github.com/yorch/baserow/tree/main/docs" rel="noopener">Documentation</a></li>
+            <li><a href="https://github.com/yorch/baserow/blob/main/LICENSE" rel="noopener">MIT license</a></li>
+            <li><a href="https://github.com/yorch/baserow/issues" rel="noopener">Issues</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Credits</h3>
+          <ul>
+            <li><a href="https://baserow.io/" rel="noopener">Upstream Baserow</a></li>
+            <li><a href="https://github.com/baserow/baserow" rel="noopener">baserow/baserow</a></li>
+            <li><a href="https://github.com/yorch/baserow/blob/main/THIRD_PARTY_NOTICES.md" rel="noopener">Third-party notices</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="site-footer__bottom">
+      <p>MIT licensed · No telemetry · Self-hosted</p>
+      <p>Fork of Baserow, created by Baserow B.V. · Version 3.0.0</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

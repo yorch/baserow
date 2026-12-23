@@ -115,6 +115,8 @@ in. Details are in [docs/development/ci-cd.md](docs/development/ci-cd.md).
 
 ## Documentation
 
+The public website is at <https://yorch.github.io/baserow/> (sources in [`site/`](./site), deployed by `.github/workflows/pages.yml`).
+
 The documentation is inside the repository, start at [docs/index.md](./docs/index.md).
 Useful entry points: the [feature overview](docs/features.md), the
 [configuration reference](docs/installation/configuration.md), the

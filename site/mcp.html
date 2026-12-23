@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MCP & AI — Baserow MIT fork</title>
+  <meta name="description" content="Connect Claude, ChatGPT, Cursor or VS Code to Baserow over MCP: OAuth or endpoint keys, workspace and staff-admin scopes, tool groups, limits and undo.">
+  <meta name="theme-color" content="#f2eee3">
+  <link rel="canonical" href="https://yorch.github.io/baserow/mcp.html">
+  <meta property="og:title" content="MCP & AI — Baserow MIT fork">
+  <meta property="og:description" content="Connect Claude, ChatGPT, Cursor or VS Code to Baserow over MCP: OAuth or endpoint keys, workspace and staff-admin scopes, tool groups, limits and undo.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yorch.github.io/baserow/mcp.html">
+  <meta property="og:image" content="https://yorch.github.io/baserow/assets/img/database.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/instrument-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="index.html">
+      <img src="assets/img/mark.svg" alt="" width="32" height="32">
+      <span class="brand__name">Baserow</span>
+      <span class="brand__tag">MIT fork</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="nav" id="site-nav" aria-label="Main">
+        <a class="nav__link" href="index.html">Overview</a>
+        <a class="nav__link" href="features.html">Features</a>
+        <a class="nav__link" href="install.html">Install</a>
+        <a class="nav__link is-active" href="mcp.html" aria-current="page">MCP &amp; AI</a>
+        <a class="nav__link" href="ci-cd.html">CI/CD</a>
+        <a class="nav__link nav__link--ext" href="https://github.com/yorch/baserow" rel="noopener">GitHub <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12L12 4M12 4H5.5M12 4v6.5"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="eyebrow">MCP &amp; AI</p>
+      <h1 class="display">Your data, <em>your agents.</em></h1>
+      <p class="lede">Baserow has a built-in Model Context Protocol server, always on and with no licence needed. Whatever you can do in the UI should be possible through MCP: rows and tables, databases, automations, dashboards, applications, the workspace and the whole instance.</p>
+      <p class="page-hero__meta">Endpoint · /mcp · OAuth or endpoint key</p>
+    </div>
+  </section>
+
+  <div class="wrap doc">
+    <aside class="doc__toc">
+      <p class="doc__toc-title">On this page</p>
+      <ul>
+        <li><a href="#connecting">Connecting</a></li>
+        <li><a href="#scopes">Scopes</a></li>
+        <li><a href="#groups">Tool groups</a></li>
+        <li><a href="#limits">Limits</a></li>
+        <li><a href="#undo">Undo and audit</a></li>
+        <li><a href="#not-available">Not available over MCP</a></li>
+        <li><a href="#kuma">Kuma and agents</a></li>
+      </ul>
+    </aside>
+    <div class="doc__body">
+      <section class="doc__section" id="connecting">
+        <h2>Connecting</h2>
+        <p>Clients connect to <code>&lt;PUBLIC_BACKEND_URL&gt;/mcp</code>. There are two ways to authenticate:</p>
+        <div class="cards">
+          <div class="card">
+            <span class="card__kicker">Clients</span>
+            <h3>OAuth sign-in</h3>
+            <p>Claude, ChatGPT, Cursor, VS Code and others sign the user in. The user picks the tool groups on the consent page.</p>
+          </div>
+          <div class="card">
+            <span class="card__kicker">Keys</span>
+            <h3>Endpoint key</h3>
+            <p>Create one under <strong>My settings → MCP server</strong> and send it as <code>Authorization: Bearer &lt;key&gt;</code>.</p>
+          </div>
+        </div>
+        <p><strong>My settings → MCP server</strong> shows copy-ready setup instructions with your own URL.</p>
+        <div class="codeblock">
+  <div class="codeblock__bar">
+    <span>json — generic MCP client config</span>
+    <button class="copy" type="button" data-copy="#mcp-client" aria-label="Copy command"><span class="copy__label">Copy</span></button>
+  </div>
+  <pre id="mcp-client"><code>{
+  &quot;mcpServers&quot;: {
+    &quot;baserow&quot;: {
+      &quot;url&quot;: &quot;https://baserow.example.com/mcp&quot;,
+      &quot;headers&quot;: {
+        &quot;Authorization&quot;: &quot;Bearer &lt;endpoint-key&gt;&quot;
+      }
+    }
+  }
+}</code></pre>
+</div>
+      </section>
+
+      <section class="doc__section" id="scopes">
+        <h2>Scopes</h2>
+        <p>An endpoint has one of two scopes. Tools of the two scopes are never mixed.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Scope</th><th>Bound to</th><th>Who can create it</th><th>Tools</th></tr></thead>
+            <tbody>
+              <tr><td><code>workspace</code></td><td>One user and one workspace</td><td>Any workspace member</td><td>The workspace tool groups</td></tr>
+              <tr><td><code>admin</code></td><td>One staff user, no workspace</td><td>Instance staff (<code>is_staff</code>)</td><td>The <code>admin_*</code> groups</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>The admin scope</h3>
+        <ul>
+          <li>Only staff users can create or grant one, and only staff users are offered the admin tools.</li>
+          <li><code>is_staff</code>, <code>is_active</code> and the scheduled-for-deletion flag are re-checked from the database on <strong>every request and every tool call</strong>, so removing the staff flag revokes access immediately, also for unexpired OAuth tokens.</li>
+          <li>Secrets are never returned: AI provider keys are masked, webhook header values are not listed and API tokens only show a hint of the key.</li>
+          <li>Admin tools are marked “open world”, and destructive ones carry the destructive hint so clients ask for confirmation.</li>
+        </ul>
+      </section>
+
+      <section class="doc__section" id="groups">
+        <h2>Tool groups</h2>
+        <p>Tools are turned on per group. A connection stores the tool names that were allowed when it was made, so tools added to a group later stay off until the user edits the connection. A read-only preset turns on the safe groups.</p>
+        <div class="cards">
+          <div class="card"><span class="card__kicker">Workspace</span><h3>Read and search</h3><p><code>workspace_read</code>, <code>workspace_undo</code>, <code>trash_read</code>, <code>trash_edit</code>.</p></div>
+          <div class="card"><span class="card__kicker">Databases</span><h3>Tables, fields and rows</h3><p><code>database_read</code>, <code>database_edit</code>, <code>database_delete</code>: schema, rows, views, comments, exports, AI fields, semantic search.</p></div>
+          <div class="card"><span class="card__kicker">Automations</span><h3>Workflows and nodes</h3><p><code>automation_read</code>, <code>automation_edit</code>, <code>automation_delete</code>: build, publish, pause and test workflows.</p></div>
+          <div class="card"><span class="card__kicker">Dashboards</span><h3>Widgets and data</h3><p><code>dashboard_read</code>, <code>dashboard_edit</code>, <code>dashboard_delete</code>.</p></div>
+          <div class="card"><span class="card__kicker">Applications</span><h3>Pages and elements</h3><p><code>builder_read</code>, <code>builder_edit</code>, <code>builder_delete</code>, plus data source filters.</p></div>
+          <div class="card"><span class="card__kicker">Agents</span><h3>Channels and rules</h3><p><code>agent_channels_read</code>, <code>agent_channels_edit</code>, <code>agent_channels_delete</code>.</p></div>
+          <div class="card"><span class="card__kicker">Workspace</span><h3>Members, roles and settings</h3><p><code>workspace_management_read</code>, <code>_edit</code>, <code>_delete</code>: members, teams, roles, snapshots, webhooks, API tokens, integrations.</p></div>
+          <div class="card"><span class="card__kicker">Admin</span><h3>Instance administration</h3><p><code>admin_read</code>, <code>admin_edit</code>, <code>admin_delete</code>: users, workspaces, settings, AI providers, templates, audit log, auth providers, data scans.</p></div>
+        </div>
+        <p>The <a href="https://github.com/yorch/baserow/blob/main/docs/mcp/index.md" rel="noopener">MCP documentation</a> lists every tool in each group.</p>
+      </section>
+
+      <section class="doc__section" id="limits">
+        <h2>Limits</h2>
+        <ul>
+          <li><strong>Rate limit</strong>: <code>POST /mcp</code> is limited per endpoint with a fixed window counter in Redis. <code>BASEROW_MCP_RATE_LIMITS</code> sets it (default <code>300/m,6000/h</code>). Over the limit the server answers <code>429</code> with a <code>Retry-After</code> header.</li>
+          <li><strong>Response size</strong>: tool results are cut to <code>BASEROW_MCP_MAX_RESPONSE_CHARS</code> characters so a large table cannot flood the client's context.</li>
+          <li>The OAuth endpoints have their own limits and CIMD options, see the configuration reference.</li>
+        </ul>
+      </section>
+
+      <section class="doc__section" id="undo">
+        <h2>Undo and audit</h2>
+        <p>Writes made through MCP are action types, so they are audit-logged, and the <code>undo</code> and <code>redo</code> tools (group <code>workspace_undo</code>) revert the latest change made through the same endpoint, everything one tool call changed at once.</p>
+      </section>
+
+      <section class="doc__section" id="not-available">
+        <h2>Not available over MCP</h2>
+        <ul>
+          <li>Impersonating a user, managing authentication providers, and importing an application from an uploaded file.</li>
+          <li>File uploads.</li>
+        </ul>
+      </section>
+
+      <section class="doc__section" id="kuma">
+        <h2>Kuma and agents</h2>
+        <ul>
+          <li><strong>Kuma</strong> is the built-in AI assistant. It creates and edits databases, applications, automations and dashboards using the same tools as the MCP server.</li>
+          <li><strong>Agents</strong> can be given tools, triggers and channels, with participation rules for who may chat, approve tool calls or continue a run.</li>
+          <li>Bring your own model provider; see the <a href="https://github.com/yorch/baserow/blob/main/docs/installation/ai-providers.md" rel="noopener">AI providers guide</a>.</li>
+        </ul>
+      </section>
+
+      <div class="next-links">
+        <a class="next-link" href="install.html"><span>Back</span><strong>Install Baserow</strong></a>
+        <a class="next-link" href="ci-cd.html"><span>Next</span><strong>CI/CD and images</strong></a>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <div class="site-footer__top">
+      <div>
+        <p class="site-footer__statement">The whole platform.<br><em>MIT. Always on.</em></p>
+        <p class="site-footer__note">A 100% MIT fork of Baserow with every premium and enterprise feature rebuilt as original open-source code.</p>
+      </div>
+      <div class="site-footer__cols">
+        <div>
+          <h3>Product</h3>
+          <ul>
+            <li><a href="features.html">Features</a></li>
+            <li><a href="install.html">Install</a></li>
+            <li><a href="mcp.html">MCP &amp; AI</a></li>
+            <li><a href="ci-cd.html">CI/CD</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Source</h3>
+          <ul>
+            <li><a href="https://github.com/yorch/baserow" rel="noopener">GitHub repository</a></li>
+            <li><a href="https://github.com/yorch/baserow/tree/main/docs" rel="noopener">Documentation</a></li>
+            <li><a href="https://github.com/yorch/baserow/blob/main/LICENSE" rel="noopener">MIT license</a></li>
+            <li><a href="https://github.com/yorch/baserow/issues" rel="noopener">Issues</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Credits</h3>
+          <ul>
+            <li><a href="https://baserow.io/" rel="noopener">Upstream Baserow</a></li>
+            <li><a href="https://github.com/baserow/baserow" rel="noopener">baserow/baserow</a></li>
+            <li><a href="https://github.com/yorch/baserow/blob/main/THIRD_PARTY_NOTICES.md" rel="noopener">Third-party notices</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="site-footer__bottom">
+      <p>MIT licensed · No telemetry · Self-hosted</p>
+      <p>Fork of Baserow, created by Baserow B.V. · Version 3.0.0</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

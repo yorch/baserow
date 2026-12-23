@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://yorch.github.io/baserow/sitemap.xml
