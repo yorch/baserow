@@ -19,7 +19,10 @@ from baserow.api.jobs.serializers import JobSerializer
 from baserow.api.schemas import get_error_schema
 from baserow.contrib.ai_field.actions import GenerateFormulaWithAIActionType
 from baserow.contrib.ai_field.constants import GENERATE_AI_VALUES_JOB_TYPE
-from baserow.contrib.ai_field.exceptions import AIFieldPromptInvalidError
+from baserow.contrib.ai_field.exceptions import (
+    AIFieldPromptInvalidError,
+    AIFieldReadOnlyError,
+)
 from baserow.contrib.ai_field.models import AIField
 from baserow.contrib.database.api.fields.errors import ERROR_FIELD_DOES_NOT_EXIST
 from baserow.contrib.database.api.rows.errors import ERROR_ROW_DOES_NOT_EXIST
@@ -43,7 +46,7 @@ from baserow.core.jobs.handler import JobHandler
 from baserow.core.jobs.registries import job_type_registry
 
 from ..permissions import check_can_generate_ai_values
-from .errors import ERROR_AI_FIELD_PROMPT_INVALID
+from .errors import ERROR_AI_FIELD_PROMPT_INVALID, ERROR_AI_FIELD_READ_ONLY
 from .serializers import (
     GenerateAIFieldValuesSerializer,
     GenerateAIFormulaResponseSerializer,
@@ -77,6 +80,7 @@ class GenerateAIFieldValuesView(APIView):
                     "ERROR_GENERATIVE_AI_DOES_NOT_EXIST",
                     "ERROR_MODEL_DOES_NOT_BELONG_TO_TYPE",
                     "ERROR_AI_FIELD_PROMPT_INVALID",
+                    "ERROR_AI_FIELD_READ_ONLY",
                     "ERROR_USER_NOT_IN_GROUP",
                     "ERROR_REQUEST_BODY_VALIDATION",
                     "ERROR_MAX_JOB_COUNT_EXCEEDED",
@@ -102,6 +106,7 @@ class GenerateAIFieldValuesView(APIView):
             GenerativeAITypeDoesNotExist: ERROR_GENERATIVE_AI_DOES_NOT_EXIST,
             ModelDoesNotBelongToType: ERROR_MODEL_DOES_NOT_BELONG_TO_TYPE,
             AIFieldPromptInvalidError: ERROR_AI_FIELD_PROMPT_INVALID,
+            AIFieldReadOnlyError: ERROR_AI_FIELD_READ_ONLY,
         }
     )
     @validate_body(GenerateAIFieldValuesSerializer)
@@ -115,7 +120,7 @@ class GenerateAIFieldValuesView(APIView):
         except AIField.DoesNotExist:
             raise FieldDoesNotExist(field_id)
 
-        check_can_generate_ai_values(request.user, field.table)
+        check_can_generate_ai_values(request.user, field)
 
         job = JobHandler().create_and_start_job(
             request.user,

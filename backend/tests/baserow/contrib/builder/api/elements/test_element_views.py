@@ -435,7 +435,17 @@ def test_create_element_bad_request_for_invalid_runtime_formula(
     )
 
     assert response.status_code == HTTP_400_BAD_REQUEST
-    assert response.json()["error"] == "ERROR_ELEMENT_INVALID_FORMULA"
+    assert response.json() == {
+        "error": "ERROR_REQUEST_BODY_VALIDATION",
+        "detail": {
+            "value": [
+                {
+                    "error": "Unsupported function 'unsupported_function'.",
+                    "code": "invalid_formula_argument",
+                }
+            ]
+        },
+    }
 
 
 @pytest.mark.django_db
@@ -554,7 +564,17 @@ def test_update_element_bad_request_for_invalid_runtime_formula(
     )
 
     assert response.status_code == HTTP_400_BAD_REQUEST
-    assert response.json()["error"] == "ERROR_ELEMENT_INVALID_FORMULA"
+    assert response.json() == {
+        "error": "ERROR_REQUEST_BODY_VALIDATION",
+        "detail": {
+            "value": [
+                {
+                    "error": "Unsupported function 'unsupported_function'.",
+                    "code": "invalid_formula_argument",
+                }
+            ]
+        },
+    }
 
 
 @pytest.mark.django_db

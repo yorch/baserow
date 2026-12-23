@@ -7,7 +7,11 @@ from django.utils import timezone
 
 from rest_framework import serializers
 
-from baserow.api.errors import ERROR_GROUP_DOES_NOT_EXIST, ERROR_USER_NOT_IN_GROUP
+from baserow.api.errors import (
+    ERROR_GROUP_DOES_NOT_EXIST,
+    ERROR_PERMISSION_DENIED,
+    ERROR_USER_NOT_IN_GROUP,
+)
 from baserow.api.generative_ai.errors import (
     ERROR_GENERATIVE_AI_DOES_NOT_EXIST,
     ERROR_MODEL_DOES_NOT_BELONG_TO_TYPE,
@@ -26,7 +30,11 @@ from baserow.core.ai_provider.resolution import (
     clear_ai_provider_state_cache,
     get_ai_provider_state,
 )
-from baserow.core.exceptions import UserNotInWorkspace, WorkspaceDoesNotExist
+from baserow.core.exceptions import (
+    PermissionException,
+    UserNotInWorkspace,
+    WorkspaceDoesNotExist,
+)
 from baserow.core.generative_ai.exceptions import (
     GenerativeAITypeDoesNotExist,
     ModelDoesNotBelongToType,
@@ -42,14 +50,18 @@ from baserow.core.jobs.exceptions import MaxJobCountExceeded
 from baserow.core.jobs.models import JobQuerySet
 from baserow.core.jobs.registries import JobType
 
-from .api.errors import ERROR_AI_FIELD_PROMPT_INVALID
+from .api.errors import ERROR_AI_FIELD_PROMPT_INVALID, ERROR_AI_FIELD_READ_ONLY
 from .api.serializers import GenerateAIValuesJobFiltersSerializer
 from .constants import (
     AI_FIELD_USAGE_FEATURE,
     GENERATE_AI_VALUES_JOB_TYPE,
     GENERATE_AI_VALUES_JOB_USAGE_REFERENCE_TYPE,
 )
-from .exceptions import AIFieldPromptInvalidError, AIFieldProviderError
+from .exceptions import (
+    AIFieldPromptInvalidError,
+    AIFieldProviderError,
+    AIFieldReadOnlyError,
+)
 from .generator import AIValueGenerator
 from .handler import AIFieldHandler
 from .models import AIField, AIFieldScheduledUpdate, GenerateAIValuesJob
@@ -95,11 +107,15 @@ class GenerateAIValuesJobType(JobType):
         GenerativeAITypeDoesNotExist: ERROR_GENERATIVE_AI_DOES_NOT_EXIST,
         ModelDoesNotBelongToType: ERROR_MODEL_DOES_NOT_BELONG_TO_TYPE,
         AIFieldPromptInvalidError: ERROR_AI_FIELD_PROMPT_INVALID,
+        AIFieldReadOnlyError: ERROR_AI_FIELD_READ_ONLY,
     }
     # The messages of these are meant for the user, the other ones are generic.
     job_exceptions_map = {
         AIUsageLimitExceeded: "{e}",
         AIFieldProviderError: "{e}",
+        PermissionException: ERROR_PERMISSION_DENIED[2],
+        AIFieldReadOnlyError: ERROR_AI_FIELD_READ_ONLY[2],
+        ViewDoesNotExist: ERROR_VIEW_DOES_NOT_EXIST[2],
     }
 
     request_serializer_field_names = ["field_id", "row_ids", "view_id", "only_empty"]
@@ -196,7 +212,7 @@ class GenerateAIValuesJobType(JobType):
             view = ViewHandler().get_view_as_user(
                 user, values["view_id"], table_id=table.id
             )
-        check_can_generate_ai_values(user, table, view)
+        check_can_generate_ai_values(user, field, view)
 
         # The model check comes before the prompt check, because an unavailable model
         # is something the user can't fix in the prompt.
@@ -275,7 +291,7 @@ class GenerateAIValuesJobType(JobType):
         view = None
         if job.mode == GenerateAIValuesJob.MODE_VIEW:
             view = ViewHandler().get_view_as_user(user, job.view_id, table_id=table.id)
-        check_can_generate_ai_values(user, table, view)
+        check_can_generate_ai_values(user, field, view)
 
         try:
             AIFieldHandler.get_supported_generative_model(
@@ -312,7 +328,6 @@ class GenerateAIValuesJobType(JobType):
             )
 
         def on_result(row, started_at, value, skip) -> bool:
-            child_progress.increment()
             if is_auto_update:
                 deleted, _ = AIFieldScheduledUpdate.objects.filter(
                     field_id=field.id, row_id=row.id, updated_on__lte=started_at
@@ -323,15 +338,22 @@ class GenerateAIValuesJobType(JobType):
                     from .tasks import schedule_ai_field_generation
 
                     schedule_ai_field_generation.delay(field.id, [row.id])
+                    child_progress.increment()
                     return True
             if skip:
+                child_progress.increment()
                 return True
             try:
-                return AIFieldHandler.update_generated_value(
-                    user, field, row.id, value, model
+                accepted = AIFieldHandler.update_generated_value(
+                    user, field, row.id, value, model, view=view
                 )
             except RowDoesNotExist:
-                return True
+                accepted = True
+            # Count the row only once the value was accepted. A refusal (permission,
+            # read only, view) propagates to the generator, which reports it through
+            # on_error that increments the progress itself.
+            child_progress.increment()
+            return accepted
 
         def on_error(row, error: Exception):
             child_progress.increment()
