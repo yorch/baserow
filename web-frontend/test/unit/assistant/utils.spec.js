@@ -126,16 +126,16 @@ describe('assistant navigation', () => {
     expect(getAssistantRoute(null)).toBeNull()
   })
 
-  test('pushes only known routes', () => {
+  test('pushes only known routes', async () => {
     const router = { push: vi.fn() }
     expect(
-      openAssistantLocation(router, {
+      await openAssistantLocation(router, {
         type: 'database-dashboard',
         dashboard_id: 5,
       })
     ).toBe(true)
     expect(router.push).toHaveBeenCalledOnce()
-    expect(openAssistantLocation(router, { type: 'x' })).toBe(false)
+    expect(await openAssistantLocation(router, { type: 'x' })).toBe(false)
     expect(router.push).toHaveBeenCalledOnce()
   })
 })

@@ -16,9 +16,11 @@ const MODEL_CHECK_TOOL = "baserow_model_compatibility_test";
 const ASK_PERSON_SCRIPT = "E2E ask a person";
 const ASK_PERSON_TOOL = "ask_person";
 const NOBODY_TO_ASK_ANSWER = "Nobody to ask.";
-const BUILDERS_RESULT = /"(created|reused)_builders"/;
+const BUILDERS_RESULT = /"(created|reused)_database"/;
 const TABLES_RESULT = /"(created|reused)_tables"/;
 const USAGE = { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 };
+// What the assistant's navigate tool answers after it showed the object.
+const NAVIGATED = "The user's screen now shows it.";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -44,6 +46,39 @@ function toolCall(name, args) {
     id: `call_${name}`,
     type: "function",
     function: { name, arguments: JSON.stringify(args) },
+  };
+}
+
+/** The text of a Responses API content value, which is a string or content parts. */
+function inputText(content) {
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return "";
+  return content.map((part) => part.text ?? part.refusal ?? "").join("");
+}
+
+/** The Responses API input items as the chat messages `nextAnswer` reads. */
+function responsesMessages(input) {
+  const messages = [];
+  for (const item of input ?? []) {
+    if (item.type === "function_call_output") {
+      messages.push({ role: "tool", content: inputText(item.output) });
+    } else if (item.type === "function_call") {
+      continue;
+    } else if (item.role) {
+      const role = item.role === "developer" ? "system" : item.role;
+      messages.push({ role, content: inputText(item.content) });
+    }
+  }
+  return messages;
+}
+
+/** Wraps a Responses API request body as the chat body `nextAnswer` reads. */
+function responsesChatBody(body) {
+  return {
+    messages: responsesMessages(body.input),
+    tools: (body.tools ?? [])
+      .filter((tool) => tool.type === "function")
+      .map((tool) => ({ function: { name: tool.name } })),
   };
 }
 
@@ -89,10 +124,6 @@ function nextAnswer(body) {
   }
   const script = prompt.match(SCRIPT);
   const rowsHold = prompt.match(ROWS_HOLD);
-  if (rowsHold && !script) {
-    // Only the sample rows' prompt carries the hold without the script.
-    return { text: "No sample rows.", holdUrl: rowsHold[1] };
-  }
   if (tools.length === 0 || !script) {
     return { text: UNSCRIPTED_ANSWER };
   }
@@ -103,21 +134,26 @@ function nextAnswer(body) {
     .map(textOf);
   const builders = results.find((result) => BUILDERS_RESULT.test(result));
   if (!builders) {
+    return { toolCall: toolCall("create_database", { name: databaseName }) };
+  }
+  const tables = results.find((result) => TABLES_RESULT.test(result));
+  if (!tables) {
     return {
-      toolCall: toolCall("create_database", {
-        name: databaseName,
-        thought: "Create the database",
+      toolCall: toolCall("create_tables", {
+        database_id: idAfter(builders, "created_database"),
+        tables: [{ name: "Tasks", primary_field_name: "Name", fields: [] }],
       }),
     };
   }
-  if (!results.some((result) => TABLES_RESULT.test(result))) {
+  if (
+    tools.includes("navigate") &&
+    !results.some((result) => result.includes(NAVIGATED))
+  ) {
     return {
-      toolCall: toolCall("create_tables", {
-        database_id: Number(builders.match(/"id":\s*(\d+)/)[1]),
-        tables: [{ name: "Tasks", primary_field_name: "Name", fields: [] }],
-        // Sample rows cost a sub-agent call, which only a held scenario needs.
-        add_sample_rows: rowsHold ? `kuma-e2e ${rowsHold[0]}` : false,
-        thought: "Add the Tasks table",
+      toolCall: toolCall("navigate", {
+        type: "database-table",
+        database_id: idAfter(builders, "created_database"),
+        table_id: idAfter(tables, "created_tables"),
       }),
     };
   }
@@ -126,7 +162,16 @@ function nextAnswer(body) {
       { length: Number(wordCount) },
       (_, index) => `word${index + 1}`
     ),
+    ...(rowsHold ? { holdUrl: rowsHold[1] } : {}),
   };
+}
+
+/** The first "id" inside the JSON field named `key` of a tool result. */
+function idAfter(result, key) {
+  const start = result.indexOf(`"${key}"`);
+  if (start === -1) return null;
+  const match = result.slice(start).match(/"id":\s*(\d+)/);
+  return match ? Number(match[1]) : null;
 }
 
 /** Waits until the barrier releases the hold at `url`; a failed hold answers at once. */
@@ -203,10 +248,171 @@ function respond(res, answer) {
   );
 }
 
+const RESPONSE_USAGE = {
+  input_tokens: USAGE.prompt_tokens,
+  input_tokens_details: { cache_write_tokens: 0, cached_tokens: 0 },
+  output_tokens: USAGE.completion_tokens,
+  output_tokens_details: { reasoning_tokens: 0 },
+  total_tokens: USAGE.total_tokens,
+};
+
+function responseObject(status, output, usage = null) {
+  return {
+    id: "resp_e2e",
+    object: "response",
+    created_at: Math.floor(Date.now() / 1000),
+    status,
+    model: MODEL,
+    output,
+    parallel_tool_calls: true,
+    tool_choice: "auto",
+    tools: [],
+    usage,
+  };
+}
+
+/** Streams an answer as OpenAI Responses API events. */
+async function streamResponses(res, answer) {
+  res.writeHead(200, {
+    "Content-Type": "text/event-stream",
+    "Cache-Control": "no-cache",
+  });
+  let sequence = 0;
+  const send = (type, fields) =>
+    res.write(
+      `event: ${type}\ndata: ${JSON.stringify({
+        type,
+        sequence_number: sequence++,
+        ...fields,
+      })}\n\n`
+    );
+  send("response.created", { response: responseObject("in_progress", []) });
+  if (answer.toolCall) {
+    const item = {
+      id: `fc_${answer.toolCall.id}`,
+      type: "function_call",
+      call_id: answer.toolCall.id,
+      name: answer.toolCall.function.name,
+      arguments: "",
+      status: "in_progress",
+    };
+    send("response.output_item.added", { output_index: 0, item });
+    send("response.function_call_arguments.delta", {
+      item_id: item.id,
+      output_index: 0,
+      delta: answer.toolCall.function.arguments,
+    });
+    send("response.function_call_arguments.done", {
+      item_id: item.id,
+      output_index: 0,
+      arguments: answer.toolCall.function.arguments,
+    });
+    const done = {
+      ...item,
+      arguments: answer.toolCall.function.arguments,
+      status: "completed",
+    };
+    send("response.output_item.done", { output_index: 0, item: done });
+    send("response.completed", {
+      response: responseObject("completed", [done], RESPONSE_USAGE),
+    });
+    res.end();
+    return;
+  }
+  const parts = answer.words ?? [answer.text];
+  const text = parts.join(" ");
+  const item = {
+    id: "msg_e2e",
+    type: "message",
+    role: "assistant",
+    status: "in_progress",
+    content: [],
+  };
+  send("response.output_item.added", { output_index: 0, item });
+  send("response.content_part.added", {
+    item_id: item.id,
+    output_index: 0,
+    content_index: 0,
+    part: { type: "output_text", text: "", annotations: [] },
+  });
+  for (const [index, part] of parts.entries()) {
+    if (res.destroyed) return;
+    send("response.output_text.delta", {
+      item_id: item.id,
+      output_index: 0,
+      content_index: 0,
+      delta: index === 0 ? part : ` ${part}`,
+      logprobs: [],
+    });
+    if (answer.words) await sleep(WORD_DELAY_MS);
+  }
+  send("response.output_text.done", {
+    item_id: item.id,
+    output_index: 0,
+    content_index: 0,
+    text,
+    logprobs: [],
+  });
+  send("response.content_part.done", {
+    item_id: item.id,
+    output_index: 0,
+    content_index: 0,
+    part: { type: "output_text", text, annotations: [] },
+  });
+  const done = {
+    ...item,
+    status: "completed",
+    content: [{ type: "output_text", text, annotations: [] }],
+  };
+  send("response.output_item.done", { output_index: 0, item: done });
+  send("response.completed", {
+    response: responseObject("completed", [done], RESPONSE_USAGE),
+  });
+  res.end();
+}
+
+function respondResponses(res, answer) {
+  let output;
+  if (answer.toolCall) {
+    output = [
+      {
+        id: `fc_${answer.toolCall.id}`,
+        type: "function_call",
+        call_id: answer.toolCall.id,
+        name: answer.toolCall.function.name,
+        arguments: answer.toolCall.function.arguments,
+        status: "completed",
+      },
+    ];
+  } else {
+    output = [
+      {
+        id: "msg_e2e",
+        type: "message",
+        role: "assistant",
+        status: "completed",
+        content: [
+          {
+            type: "output_text",
+            text: answer.words ? answer.words.join(" ") : answer.text,
+            annotations: [],
+          },
+        ],
+      },
+    ];
+  }
+  res.writeHead(200, { "Content-Type": "application/json" });
+  res.end(JSON.stringify(responseObject("completed", output, RESPONSE_USAGE)));
+}
+
 const server = http.createServer(async (req, res) => {
   // A run that stops closes its stream early; that must not crash the stub.
   res.on("error", () => {});
-  if (req.method !== "POST" || !req.url.endsWith("/chat/completions")) {
+  const isResponses = req.url.endsWith("/responses");
+  if (
+    req.method !== "POST" ||
+    (!isResponses && !req.url.endsWith("/chat/completions"))
+  ) {
     res.writeHead(404, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ error: { message: `No stub for ${req.url}` } }));
     return;
@@ -221,11 +427,17 @@ const server = http.createServer(async (req, res) => {
     res.end();
     return;
   }
-  const answer = nextAnswer(body);
+  const answer = nextAnswer(isResponses ? responsesChatBody(body) : body);
   if (answer.holdUrl) {
     await hold(answer.holdUrl);
   }
-  if (body.stream) {
+  if (isResponses) {
+    if (body.stream) {
+      await streamResponses(res, answer);
+    } else {
+      respondResponses(res, answer);
+    }
+  } else if (body.stream) {
     await stream(res, answer);
   } else {
     respond(res, answer);

@@ -84,7 +84,7 @@ const props = defineProps({
 const store = useStore()
 const router = useRouter()
 const { t } = useI18n()
-const { $bus } = useNuxtApp()
+const { $bus, $client } = useNuxtApp()
 
 const body = ref(null)
 const view = ref('chat')
@@ -132,9 +132,9 @@ watch(pendingPrompt, (prompt) => {
   store.dispatch('assistant/setPendingPrompt', '')
 })
 
-watch(uiLocation, (location) => {
+watch(uiLocation, async (location) => {
   if (!location) return
-  openAssistantLocation(router, location)
+  await openAssistantLocation(router, location, { store, client: $client })
   store.dispatch('assistant/clearLocation')
 })
 
