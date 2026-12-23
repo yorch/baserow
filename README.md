@@ -148,6 +148,22 @@ Baserow is open source and can be self-hosted. That gives you **full data owners
 offer. Start with your data in a simple spreadsheet-like interface, and build your
 AI agents, automations, apps, and dashboards from there.
 
+## Licensing and upstream contributions
+
+This fork is distributed under the MIT license (see `LICENSE`) and is derived from
+[Baserow](https://github.com/baserow/baserow). Written content in `docs/` is CC BY-SA
+4.0 and third-party components keep their own licenses
+([THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)).
+
+Upstream Baserow's `premium/` and `enterprise/` directories are **proprietary, not
+open source**; no code from them is copied or adapted here. Every former paid feature
+in this repository is an original MIT reimplementation built from the behavioural
+specs in `docs/reimplementation/specs/` (see `MEMORY.md` for the history).
+Contributors porting upstream fixes must only take MIT-licensed upstream code outside
+`premium/`, `enterprise/` and `docs/`, and must never bring edition code or tests into
+this repository. See [AGENTS.md](./AGENTS.md#licensing--upstream-porting) for the full
+policy.
+
 ## Meta
 
 Distributed under the MIT license, see `LICENSE`. This fork is derived from

@@ -43,6 +43,34 @@ Examples: `just b test tests/path/`, `just b test-coverage`, `just f test -- --c
 
 Recent history favors short, imperative subjects, often with Conventional Commit prefixes such as `fix:`, `feat:`, and `chore(deps):`. Branch from `develop`, keep PRs focused, and link the related issue or discussion. Include a clear summary, note schema or env changes, attach screenshots for UI work, add a changelog entry when required, and make sure the relevant lint and test commands pass before opening the PR.
 
+## Licensing & Upstream Porting
+
+This fork is **MIT-only** (see `LICENSE`): every feature that upstream sold as an
+edition was rebuilt as original MIT code inside the regular modules. Two exceptions
+keep their own licenses: content under `docs/` is CC BY-SA 4.0, and third-party
+components (dependencies, fonts) keep their licenses (`THIRD_PARTY_NOTICES.md`).
+
+Upstream `baserow/baserow` is **not fully MIT**: its `premium/` and `enterprise/`
+directories are proprietary (Baserow Premium Edition / Enterprise Edition licenses,
+which forbid copying, merging, publishing, distributing, sublicensing or selling that
+code), `docs/` is CC BY-SA 4.0, and only the Baserow Open Source Edition source outside
+those directories is MIT Expat.
+
+- Never copy, adapt, translate or port code, tests, migrations, fixtures, assets or UI
+  strings from upstream `premium/` or `enterprise/` (or any other non-MIT source) into
+  this repository; never recreate `premium/` or `enterprise/` directories.
+- When porting upstream changes, take only the MIT-licensed OSE files and drop hunks
+  in `premium/`/`enterprise/` paths. When the behaviour of an edition change is
+  wanted, reimplement it in the fork's own modules and wording from the clean-room
+  specs in `docs/reimplementation/specs/` (or the public behaviour description); do
+  not paraphrase edition code. Record provenance with
+  `Upstream: <sha> (baserow/baserow#NNNN)` in the commit message.
+- Treat additions to `docs/` as CC BY-SA 4.0: prefer fresh text; copying upstream
+  docs keeps that license and requires attribution.
+- Before pushing, verify that no non-MIT path slips in:
+  `git diff --name-only origin/main..HEAD | grep -E '^(premium|enterprise)/'` must
+  print nothing.
+
 ## Project Skills
 
 Reusable skills live in `.agents/skills/`. Each subdirectory is a self-contained skill with a `SKILL.md` that describes when and how to apply it. Use these instead of re-deriving the same workflow from scratch.
