@@ -73,6 +73,14 @@ class LocalBaserowPasswordAppAuthProviderType(AppAuthProviderType):
             help_text="Whether the password field has been selected.",
         ),
     }
+    # The public serializer only exposes `is_configured`, so it must not declare
+    # the fields that are left out of `public_serializer_field_names`.
+    public_serializer_field_overrides = {
+        "is_configured": serializers.BooleanField(
+            read_only=True,
+            help_text="Whether the password field has been selected.",
+        ),
+    }
     request_serializer_field_overrides = {
         "password_field_id": serializers.IntegerField(
             required=False,
@@ -292,6 +300,7 @@ class SamlAppAuthProviderType(AppAuthProviderType):
     ]
 
     serializer_field_overrides = saml_serializer_overrides(request=False)
+    public_serializer_field_overrides = {}
     request_serializer_field_overrides = {
         **saml_serializer_overrides(request=True),
         # An application with a single provider doesn't need a domain.

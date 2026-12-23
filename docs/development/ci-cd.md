@@ -27,11 +27,20 @@ path.
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Pull request                         | `ci.yml` builds the CI images and runs the lint and test jobs the changed paths need. Pull requests from forks never push to GHCR, images travel as artifacts.        |
 | Push to `develop`, `master`, `main`  | The same, followed by the production images pushed as `<image>:ci-tested-<commit sha>`.                                                                               |
-| Push to `develop` or `main`          | The tested images are also tagged `<image>:develop-latest`.                                                                                                           |
+| Push to `develop` or `main`          | The tested images are also tagged `<image>:develop-latest`. On `main` they are tagged `<image>:latest` too.                                                            |
+| Manual `Publish Images` run          | Builds and publishes the production images without waiting for the tests, using the same tags (see below).                                                            |
 | Git tag pushed (for example `3.0.1`) | `publish-release-images.yml` checks that `ci-tested-<sha>` exists for the tagged commit, builds the arm64 variants and publishes multi-arch release tags (see below). |
 | Nightly                              | `daily-backend-tests.yml` runs the whole backend suite, including tests marked as once per day.                                                                       |
 
 `CI Status` is the single required status check of `ci.yml`.
+
+## Publishing images without the full pipeline
+
+`publish-images.yml` builds and publishes `backend`, `web-frontend`, `baserow` and
+`cloudron` from the selected ref with `workflow_dispatch`. It skips the test jobs, so it is
+the way to get images while CI is not green or to republish the rolling tags. It always
+pushes `<image>:ci-tested-<commit sha>`; with `publish_rolling` enabled it also moves
+`<image>:develop-latest` on `develop` and `main`, and `<image>:latest` on `main`.
 
 ## Release tags
 

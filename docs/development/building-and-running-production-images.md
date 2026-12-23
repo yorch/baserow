@@ -110,11 +110,11 @@ This uses `docker-compose.yml` + `docker-compose.build.yml` to build the `prod` 
 
 | Command | Resulting Tag |
 |---------|---------------|
-| `just build backend` | `baserow/backend:latest` |
-| `just build backend 2.0.0` | `baserow/backend:2.0.0` |
-| `just build all-in-one` | `baserow/baserow:latest` |
-| `just build all-in-one 2.0.0` | `baserow/baserow:2.0.0` |
-| `just build all-in-one-lite` | `baserow/baserow:lite-latest` |
+| `just build backend` | `ghcr.io/yorch/baserow/backend:latest` |
+| `just build backend 2.0.0` | `ghcr.io/yorch/baserow/backend:2.0.0` |
+| `just build all-in-one` | `ghcr.io/yorch/baserow/baserow:latest` |
+| `just build all-in-one 2.0.0` | `ghcr.io/yorch/baserow/baserow:2.0.0` |
+| `just build all-in-one-lite` | `ghcr.io/yorch/baserow/baserow:lite-latest` |
 
 ## Running Production Images
 
@@ -195,7 +195,7 @@ docker run -d \
   -e REDIS_URL=redis://host:6379 \
   -e BASEROW_PUBLIC_URL=https://baserow.example.com \
   -p 80:80 \
-  baserow/baserow:lite-latest
+  ghcr.io/yorch/baserow/baserow:lite-latest
 ```
 
 #### Platform-Specific Deployments
@@ -268,7 +268,7 @@ docker buildx build \
   --platform linux/amd64,linux/arm64 \
   -f backend/Dockerfile \
   --target prod \
-  -t baserow/backend:latest \
+  -t ghcr.io/yorch/baserow/backend:latest \
   --push \
   .
 ```
@@ -279,10 +279,10 @@ Typical production image sizes:
 
 | Image | Approximate Size |
 |-------|------------------|
-| `baserow/backend:latest` | ~500MB |
-| `baserow/web-frontend:latest` | ~400MB |
-| `baserow/baserow:latest` (all-in-one) | ~1.5GB |
-| `baserow/baserow:lite-latest` | ~1GB |
+| `ghcr.io/yorch/baserow/backend:latest` | ~500MB |
+| `ghcr.io/yorch/baserow/web-frontend:latest` | ~400MB |
+| `ghcr.io/yorch/baserow/baserow:latest` (all-in-one) | ~1.5GB |
+| `ghcr.io/yorch/baserow/baserow:lite-latest` | ~1GB |
 
 ## Dockerfile Targets
 
@@ -340,7 +340,7 @@ just dc-prod ps
 docker ps -a
 
 # Run with interactive shell to debug
-docker run -it --entrypoint bash baserow/backend:latest
+docker run -it --entrypoint bash ghcr.io/yorch/baserow/backend:latest
 ```
 
 ### Database Connection Issues
@@ -359,13 +359,13 @@ If images are unexpectedly large:
 
 ```bash
 # Check image layers
-docker history baserow/backend:latest
+docker history ghcr.io/yorch/baserow/backend:latest
 
 # Inspect image
-docker inspect baserow/backend:latest
+docker inspect ghcr.io/yorch/baserow/backend:latest
 
 # Check what's inside
-docker run --rm -it baserow/backend:latest du -sh /*
+docker run --rm -it ghcr.io/yorch/baserow/backend:latest du -sh /*
 ```
 
 ## Exporting Images
@@ -374,7 +374,7 @@ To transfer images without a registry:
 
 ```bash
 # Save to tar.gz
-docker save baserow/backend:latest | gzip > baserow-backend.tar.gz
+docker save ghcr.io/yorch/baserow/backend:latest | gzip > baserow-backend.tar.gz
 
 # Load on another machine
 docker load < baserow-backend.tar.gz

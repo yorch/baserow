@@ -5,6 +5,9 @@ from rest_framework.exceptions import AuthenticationFailed
 from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.status import HTTP_200_OK, HTTP_400_BAD_REQUEST
 
+from baserow.contrib.builder.api.domains.serializers import (
+    PolymorphicPublicUserSourceSerializer,
+)
 from baserow.contrib.sso.models import (
     LocalBaserowPasswordAppAuthProvider,
     OpenIdConnectAppAuthProviderModel,
@@ -349,3 +352,27 @@ def test_user_source_serializes_the_providers_with_their_public_fields(
     providers = {p["type"]: p for p in response.json()[0]["auth_providers"]}
     assert set(providers) == {"local_baserow_password", "openid_connect"}
     assert providers["openid_connect"]["secret"] == "very-secret"
+
+
+@pytest.mark.django_db
+def test_public_serializer_exposes_only_the_public_provider_fields(data_fixture):
+    data = setup_user_source(data_fixture)
+    SamlAppAuthProviderModel.objects.create(
+        user_source=data["user_source"],
+        domain="example.com",
+        metadata="<EntityDescriptor/>",
+    )
+
+    serialized = PolymorphicPublicUserSourceSerializer(data["user_source"]).data
+    providers = {
+        provider["type"]: provider for provider in serialized["auth_providers"]
+    }
+
+    assert set(providers) == {"local_baserow_password", "saml"}
+    password = providers["local_baserow_password"]
+    assert password["is_configured"] is True
+    assert "password_field_id" not in password
+    saml = providers["saml"]
+    assert saml["domain"] == "example.com"
+    assert "metadata" not in saml
+    assert "is_verified" not in saml
