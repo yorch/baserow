@@ -267,9 +267,9 @@ class Plugin(APIUrlsInstanceMixin, Instance):
     def user_created(
         self,
         user: "AbstractUser",
-        workspace: "Workspace" = None,
-        workspace_invitation: "WorkspaceInvitation" = None,
-        template: "Template" = None,
+        workspace: Optional["Workspace"] = None,
+        workspace_invitation: Optional["WorkspaceInvitation"] = None,
+        template: Optional["Template"] = None,
     ):
         """
         A hook that is called after a new user has been created. This is the place to

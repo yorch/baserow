@@ -465,6 +465,7 @@ def test_patch_workflow_actions(api_client, data_fixture, element_type):
     user, token = data_fixture.create_user_and_token()
     page = data_fixture.create_builder_page(user=user)
     action_kwargs = {"page": page}
+    element = None
     if element_type is not None:
         element = data_fixture.create_builder_element(
             type(element_type_registry.get(element_type)), page=page
@@ -489,6 +490,7 @@ def test_patch_workflow_actions(api_client, data_fixture, element_type):
     workflow_action.refresh_from_db()
     assert workflow_action.description["formula"] == "'hello'"
     if element_type is not None:
+        assert element is not None
         assert response_json["event"] == "click"
         assert response_json["element_id"] == element.id
 

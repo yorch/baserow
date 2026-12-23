@@ -182,6 +182,7 @@ def test_departed_author_cannot_recover_private_history_with_request_uuids(
     data_fixture.create_user_workspace(user=other, workspace=agent.workspace)
     service = AgentService()
     created = service.create_conversation(owner, agent.pk, uuid4(), uuid4(), "Hello")
+    assert created is not None
     created.conversation.participants.add(other)
     service.leave_conversation(owner, agent.pk, created.conversation.uuid)
     with pytest.raises(AgentConversationDoesNotExist):
@@ -192,6 +193,7 @@ def test_departed_author_cannot_recover_private_history_with_request_uuids(
         service.create_message(
             owner, agent.pk, created.conversation.uuid, created.message.uuid, "Hello"
         )
+    assert created.reply is not None
     with pytest.raises(PermissionDenied):
         service.prepare_reply(created.reply.pk)
 

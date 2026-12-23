@@ -1,7 +1,7 @@
 import hashlib
 import hmac as hmac_module
 from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, Optional, Tuple, cast
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -90,7 +90,7 @@ from .utils import (
     normalize_email_address,
 )
 
-User = get_user_model()
+User: Any = get_user_model()
 
 tracer = trace.get_tracer(__name__)
 
@@ -198,7 +198,7 @@ class UserHandler:
         password: str,
         language: Optional[str] = None,
         workspace_invitation_token: Optional[str] = None,
-        template: Template = None,
+        template: Optional[Template] = None,
         auth_provider: Optional[AuthProviderModel] = None,
         email_verified: bool = False,
         workspace_invitation_link_slug: Optional[str] = None,
@@ -320,6 +320,7 @@ class UserHandler:
 
         # If we have an invitation to a workspace, then accept it.
         if workspace_invitation_token:
+            assert workspace_invitation is not None
             workspace_user = core_handler.accept_workspace_invitation(
                 user, workspace_invitation, token=workspace_invitation_token
             )
@@ -803,7 +804,7 @@ class UserHandler:
 
         now = datetime.now(tz=timezone.utc)
         if user.last_login is None or (now - user.last_login) > LAST_LOGIN_UPDATE_DELAY:
-            update_last_login(None, user)
+            update_last_login(cast(Any, None), user)
 
     def user_signed_in(self, user: AbstractUser):
         """
@@ -929,6 +930,8 @@ class UserHandler:
                 timedelta(days=core_settings.account_deletion_grace_delay),
             )
 
+        if not isinstance(grace_delay, timedelta):
+            raise TypeError("grace_delay must be a timedelta")
         limit_date = datetime.now(tz=timezone.utc) - grace_delay
 
         users_to_delete = User.objects.filter(
@@ -1062,7 +1065,7 @@ class UserHandler:
 
         BlacklistedToken.objects.get_or_create(
             hashed_token=get_refresh_token_session_hash(refresh_token),
-            defaults={"expires_at": datetime_from_epoch(refresh_token["exp"])},
+            defaults={"expires_at": datetime_from_epoch(float(refresh_token["exp"]))},
         )
         self.revoke_session_access_tokens(refresh_token)
 
@@ -1090,13 +1093,13 @@ class UserHandler:
         :return: The new refresh token.
         """
 
-        token = RefreshToken(refresh_token)
+        token = RefreshToken(cast(Any, refresh_token))
         if self.refresh_token_session_is_revoked(token):
             raise RefreshTokenAlreadyBlacklisted
 
         blacklisted, created = BlacklistedToken.objects.get_or_create(
             hashed_token=generate_hash(refresh_token),
-            defaults={"expires_at": datetime_from_epoch(token["exp"])},
+            defaults={"expires_at": datetime_from_epoch(float(token["exp"]))},
         )
         if (
             not created
@@ -1113,7 +1116,7 @@ class UserHandler:
     def _get_email_verification_signer(self) -> URLSafeSerializer:
         return URLSafeSerializer(settings.SECRET_KEY, "verify-email")
 
-    def create_email_verification_token(self, user: User) -> str:
+    def create_email_verification_token(self, user: AbstractUser) -> str:
         """
         Creates email verification token for the provided user
         based on the current user's email address.
@@ -1131,7 +1134,7 @@ class UserHandler:
             }
         )
 
-    def verify_email_address(self, token: str) -> User:
+    def verify_email_address(self, token: str) -> AbstractUser:
         """
         Marks the user's email address as verified if the
         provided token is a valid token that confirms the user's
@@ -1184,7 +1187,7 @@ class UserHandler:
         )
         return user
 
-    def send_email_pending_verification(self, user: User) -> bool:
+    def send_email_pending_verification(self, user: AbstractUser) -> bool:
         """
         Sends out a pending verification email to the user.
 

@@ -392,19 +392,20 @@ def to_path(path):
     if path[0] == ".":
         result.append("")
 
-    def replace(match):
+    def replace(match: re.Match) -> str:
         expression, *rest = match.groups()
         key = match.group(0)
         if expression:
             key = expression
 
         result.append(key.strip())
+        return key
 
     RE_PROP_NAME.sub(replace, path)
     return result
 
 
-def get_value_at_path(obj: Any, path: Union[str | List[str]], default=None) -> Any:
+def get_value_at_path(obj: Any, path: Union[str, List[str]], default=None) -> Any:
     """Get the value at `path` of `obj`, similar to Lodash `get` function.
 
     Example:
@@ -616,11 +617,10 @@ def get_model_reference_field_name(lookup_model, target_model):
     # the model is a child of View because that doesn't work with models, so we need
     # to create a tuple of parent classes and check if the `target_model` is in them.
     for field in lookup_model._meta.get_fields():
-        if isinstance(field, ForeignKey) and field.related_model:
-            classes = tuple(field.related_model._meta.parents.keys()) + (
-                field.related_model,
-            )
-            if any([target_model == c for c in classes]):
+        related_model = getattr(field, "related_model", None)
+        if isinstance(field, ForeignKey) and isinstance(related_model, type):
+            classes = tuple(related_model._meta.parents.keys()) + (related_model,)
+            if any(target_model == c for c in classes):
                 return field.name
 
     return None
@@ -646,7 +646,7 @@ def remove_invalid_surrogate_characters(
     """
 
     if encoding is None:
-        encoding = guess_json_utf(content)
+        encoding = guess_json_utf(content) or "utf-8"
 
     decoded_content = content.decode(encoding, "ignore")
     decoded_content = decoded_content.replace("\x00", "")
@@ -745,9 +745,9 @@ def split_ending_number(name: str) -> Tuple[str, str]:
 
 
 def find_unused_name(
-    variants_to_try: Iterable[str],
+    variants_to_try: Sequence[str],
     existing_names: Iterable[str],
-    max_length: int = None,
+    max_length: Optional[int] = None,
     suffix: str = " {0}",
     reserved_names: Optional[Set] = None,
 ):
@@ -831,8 +831,8 @@ def grouper(n: int, iterable: Iterable):
 
 
 def unique_dicts_in_list(
-    list_of_dicts: List[Dict[str, any]], unique_fields: List["str"] = None
-) -> Tuple[List[Dict[str, any]], List[Dict[str, any]]]:
+    list_of_dicts: List[Dict[str, Any]], unique_fields: Optional[List[str]] = None
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
     """
     This function provides you with a list of unique dicts within a list, and also
     tells you what dicts are duplicates.
@@ -851,7 +851,7 @@ def unique_dicts_in_list(
         return [], []
 
     if unique_fields is None:
-        unique_fields = list_of_dicts[0].keys()
+        unique_fields = list(list_of_dicts[0].keys())
 
     duplicates = []
     unique_items_map = {}
@@ -928,9 +928,9 @@ class Progress:
             progress can be increment `total` times before reaching 100%.
         """
 
-        self.total = total
-        self._progress = 0
-        self._last_progress = 0
+        self.total: int = total
+        self._progress: Any = 0
+        self._last_progress: Any = 0
         self._last_state = None
         self.updated_events = []
         self.parent = parent
@@ -956,7 +956,7 @@ class Progress:
 
         self.updated_events.append(event)
 
-    def increment(self, by: Optional[int] = 1, state: Optional[str] = None):
+    def increment(self, by: Any = 1, state: Optional[str] = None):
         """
         Increments the progress with a given amount.
 
@@ -967,9 +967,10 @@ class Progress:
             "Downloading files."
         """
 
-        self.set_progress(self._progress + by, state)
+        if by is not None:
+            self.set_progress(self._progress + by, state)
 
-    def set_progress(self, progress: int, state: Optional[str] = None):
+    def set_progress(self, progress: Any, state: Optional[str] = None):
         """
         Manually set the progress value.
 
@@ -996,7 +997,7 @@ class Progress:
 
         if self.parent is not None:
             last_parent_progress = self.last_parent_progress
-            new_parent_progress = new_progress_ratio * self.represents_progress
+            new_parent_progress = new_progress_ratio * (self.represents_progress or 0)
             diff = new_parent_progress - last_parent_progress
             if diff > 0 or state != last_state:
                 self.last_parent_progress = new_parent_progress
@@ -1345,7 +1346,7 @@ def get_all_ips(hostname: str) -> List[str]:
 
     try:
         addr_info = socket.getaddrinfo(hostname, None)
-        return list(dict.fromkeys(info[4][0] for info in addr_info))
+        return list(dict.fromkeys(str(info[4][0]) for info in addr_info))
     except socket.gaierror:
         return []
 

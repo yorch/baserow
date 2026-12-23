@@ -104,6 +104,7 @@ class DjangoChannelsSseServerTransport:
         ](0)
 
         channel_layer = get_channel_layer()
+        assert channel_layer is not None
         group_name = f"mcp_sse_{session_id.hex}"
         # Process-local, so sessions share one Redis connection instead of one each.
         channel_name = await channel_layer.new_channel()
@@ -203,8 +204,9 @@ class DjangoChannelsSseServerTransport:
                 f"Client disconnected before sending the full body: {session_id}"
             )
             return
-        logger.debug(f"Received JSON: {body}")
+        logger.debug("Received JSON: %r", body)
         channel_layer = get_channel_layer()
+        assert channel_layer is not None
 
         try:
             message = types.JSONRPCMessage.model_validate_json(body)
