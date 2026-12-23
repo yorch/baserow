@@ -361,3 +361,8 @@ PR #2 (merged) shipped the already-ported batch; the remaining conflicted upstre
 - frontend `canGenerateAIFieldValues` gating for AI field generate actions
 
 Each port must stay MIT-only per the policy in `AGENTS.md` (only OSE MIT paths; never premium/enterprise code).
+
+### Unofficial fork branding (2026-12-23)
+
+- Public branding is now "Baserow fork (unofficial)" / "unofficial MIT fork of Baserow": the site header badge, titles, descriptions and footer plus the README heading say unofficial fork and carry a "not affiliated with or endorsed by Baserow B.V.; Baserow is a trademark of Baserow B.V." disclaimer.
+- Code identifiers stay as they are (`baserow.*` packages, `BASEROW_*` env vars, `ghcr.io/yorch/baserow/*` images) because MIT covers the code but not the name, and renaming internals would be huge churn for no legal gain.
