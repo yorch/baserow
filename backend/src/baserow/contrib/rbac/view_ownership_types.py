@@ -208,13 +208,15 @@ class RestrictedViewOwnershipType(ViewOwnershipType):
         if not row_ids:
             return True
 
+        # The API views pass the row id from the URL as a string.
+        requested_row_ids = {int(row_id) for row_id in row_ids}
         model = view.table.get_model()
         visible_row_ids = set(
             ViewHandler()
-            .apply_filters(view, model.objects.filter(id__in=row_ids))
+            .apply_filters(view, model.objects.filter(id__in=requested_row_ids))
             .values_list("id", flat=True)
         )
-        return set(row_ids).issubset(visible_row_ids)
+        return requested_row_ids.issubset(visible_row_ids)
 
     def get_users_to_notify_for_row_comment(
         self,

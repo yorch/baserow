@@ -16,6 +16,7 @@ from baserow.contrib.database.views.registries import (
     view_ownership_type_registry,
     view_type_registry,
 )
+from baserow.contrib.rbac.permission_manager import RolePermissionManagerType
 from baserow.contrib.rbac.ws.pages import RestrictedViewPageType
 from baserow.contrib.rbac.ws.realtime_rows import RestrictedViewRealtimeRowsType
 from baserow.core.exceptions import PermissionDenied
@@ -159,6 +160,16 @@ def test_restricted_view_permissions_filters_hidden_fields_and_serialization(
     assert restricted.can_modify_rows(view, [scene["visible_row"].id]) is True
     assert restricted.can_modify_rows(view, [scene["hidden_row"].id]) is False
 
+    # The permissions object offers the editor the fields of the restricted view
+    # too, otherwise the grid would render them read-only.
+    permissions = RolePermissionManagerType().get_permissions_object(editor, workspace)
+    assert permissions is not None
+    write_fields = permissions["database.table.field.write_values"]
+    assert write_fields["default"] is False
+    assert {scene["text"].id, scene["status"].id} <= set(write_fields["exceptions"])
+    read_fields = permissions["database.table.field.read"]
+    assert {scene["text"].id, scene["status"].id} <= set(read_fields["exceptions"])
+
     # The editor receives the view without its filters, without sorts on hidden
     # fields and without decorations.
     views = list(
@@ -294,6 +305,28 @@ def test_restricted_view_editor_api_access(data_fixture, api_client):
     assert [row["id"] for row in rows_response.json()["results"]] == [
         scene["visible_row"].id
     ]
+
+    # The row edit modal fetches a single row in the context of the view.
+    row_response = api_client.get(
+        reverse(
+            "api:database:rows:item",
+            kwargs={"table_id": table.id, "row_id": scene["visible_row"].id},
+        )
+        + f"?view={view.id}&include=metadata",
+        **headers,
+    )
+    assert row_response.status_code == HTTP_200_OK, row_response.json()
+
+    # A row outside the view filters cannot be read through the view.
+    hidden_row_response = api_client.get(
+        reverse(
+            "api:database:rows:item",
+            kwargs={"table_id": table.id, "row_id": scene["hidden_row"].id},
+        )
+        + f"?view={view.id}",
+        **headers,
+    )
+    assert hidden_row_response.status_code == HTTP_401_UNAUTHORIZED
 
 
 @pytest.mark.django_db
