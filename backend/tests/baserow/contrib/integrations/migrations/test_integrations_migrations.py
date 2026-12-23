@@ -2,8 +2,8 @@ from datetime import datetime, timezone
 
 from django.db import connection
 
-from freezegun import freeze_time
 import pytest
+from freezegun import freeze_time
 
 
 @pytest.mark.once_per_day_in_ci
@@ -163,9 +163,9 @@ def test_0026_backfill_coreperiodicservice_next_run_at_forwards(
         service = NewCorePeriodicService.objects.get(id=service_id)
         expected_next_run = expected_data["next_run_at"]
 
-        assert (
-            service.next_run_at == expected_next_run
-        ), f"Service {service_id} ({expected_data['interval']}): expected {expected_next_run}, got {service.next_run_at}"
+        assert service.next_run_at == expected_next_run, (
+            f"Service {service_id} ({expected_data['interval']}): expected {expected_next_run}, got {service.next_run_at}"
+        )
 
 
 @pytest.mark.once_per_day_in_ci
