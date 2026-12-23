@@ -230,3 +230,9 @@ pythonpath = [
 venvPath = ".."
 venv = ".venv"
 extraPaths = ["src", "tests"]
+# Django model fields are created at runtime and the mypy plugin that teaches the
+# type checkers about them does not exist for pyright, so it cannot know the
+# attributes (such as `id`, foreign keys or reverse relations) of models.
+reportAttributeAccessIssue = "none"
+# Celery tasks are functions with a dynamically added .delay/.apply_async.
+reportFunctionMemberAccess = "none"

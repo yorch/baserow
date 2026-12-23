@@ -1,5 +1,5 @@
 import contextvars
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
 from asgiref.sync import sync_to_async
 from loguru import logger
@@ -16,8 +16,8 @@ if TYPE_CHECKING:
 current_key: contextvars.ContextVar[str] = contextvars.ContextVar("current_key")
 # Set by `/mcp` to the endpoint its bearer resolved to, membership already checked.
 # Takes precedence over `current_key`, which the SSE transport uses.
-current_endpoint: contextvars.ContextVar["MCPEndpoint"] = contextvars.ContextVar(
-    "current_endpoint"
+current_endpoint: contextvars.ContextVar[Optional["MCPEndpoint"]] = (
+    contextvars.ContextVar("current_endpoint")
 )
 
 
@@ -301,6 +301,7 @@ class BaserowMCPServer:
                         )
                         await response(scope, receive, send)
                         return
+                    assert endpoint is not None
 
                     retry_after = await sync_to_async(check_rate_limit)(endpoint.id)
                     if retry_after is not None:

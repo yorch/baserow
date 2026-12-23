@@ -1,5 +1,5 @@
 from copy import deepcopy
-from typing import List, Optional
+from typing import Any, List, Optional
 
 from django.contrib.auth.models import AbstractUser
 from django.core.cache import cache
@@ -145,7 +145,7 @@ class DataSyncHandler:
         type_name: str,
         synced_properties: List[str],
         table_name: str,
-        **kwargs: dict,
+        **kwargs: Any,
     ) -> DataSync:
         """
         Creates a new data sync, the related table, the synced fields, and will
@@ -277,7 +277,7 @@ class DataSyncHandler:
         user: AbstractUser,
         data_sync: DataSync,
         synced_properties: List[str],
-        **kwargs: dict,
+        **kwargs: Any,
     ) -> DataSync:
         """
         Updates the synced properties and data sync properties.

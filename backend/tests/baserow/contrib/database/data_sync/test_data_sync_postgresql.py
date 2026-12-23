@@ -1208,6 +1208,7 @@ def test_create_data_sync_with_negative_int_and_positive_baserow_number_field(
     )
 
     job = SyncDataSyncTableJob.objects.all().first()
+    assert job is not None
 
     response = api_client.get(
         reverse(

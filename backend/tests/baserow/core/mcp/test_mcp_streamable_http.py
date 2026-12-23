@@ -266,7 +266,8 @@ def test_token_bound_to_endpoint_after_refresh(client, api_client, data_fixture)
     )
     assert response.status_code == 200
     endpoint, error = async_to_sync(resolve_bearer)(response.json()["access_token"])
-    assert error is None and endpoint.id == tokens["endpoint_id"]
+    assert error is None and endpoint is not None
+    assert endpoint.id == tokens["endpoint_id"]
 
 
 @pytest.mark.django_db(transaction=True)
@@ -529,8 +530,11 @@ def test_get_endpoint_resolves_grants_by_id_only(data_fixture):
 
     get = async_to_sync(lookup)
     assert grant.key is None
-    assert get(current_key, manual.key).id == manual.id
-    assert get(current_endpoint, grant).id == grant.id
+    manual_endpoint = get(current_key, manual.key)
+    grant_endpoint = get(current_endpoint, grant)
+    assert manual_endpoint is not None and grant_endpoint is not None
+    assert manual_endpoint.id == manual.id
+    assert grant_endpoint.id == grant.id
 
 
 @pytest.mark.django_db(transaction=True)
