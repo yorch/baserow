@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Features — Baserow MIT fork</title>
+  <meta name="description" content="Views, data, dashboards, applications, access and security, AI agents, Kuma and the MCP server: every feature in the Baserow MIT fork, always on.">
+  <meta name="theme-color" content="#f2eee3">
+  <link rel="canonical" href="https://yorch.github.io/baserow/features.html">
+  <meta property="og:title" content="Features — Baserow MIT fork">
+  <meta property="og:description" content="Views, data, dashboards, applications, access and security, AI agents, Kuma and the MCP server: every feature in the Baserow MIT fork, always on.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yorch.github.io/baserow/features.html">
+  <meta property="og:image" content="https://yorch.github.io/baserow/assets/img/database.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/instrument-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="index.html">
+      <img src="assets/img/mark.svg" alt="" width="32" height="32">
+      <span class="brand__name">Baserow</span>
+      <span class="brand__tag">MIT fork</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="nav" id="site-nav" aria-label="Main">
+        <a class="nav__link" href="index.html">Overview</a>
+        <a class="nav__link is-active" href="features.html" aria-current="page">Features</a>
+        <a class="nav__link" href="install.html">Install</a>
+        <a class="nav__link" href="mcp.html">MCP &amp; AI</a>
+        <a class="nav__link" href="ci-cd.html">CI/CD</a>
+        <a class="nav__link nav__link--ext" href="https://github.com/yorch/baserow" rel="noopener">GitHub <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12L12 4M12 4H5.5M12 4v6.5"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="eyebrow">Features</p>
+      <h1 class="display">Everything included. <em>Nothing gated.</em></h1>
+      <p class="lede">Every feature below is part of the regular code base and always on. Features that are paid add-ons in upstream Baserow were rebuilt from scratch as original MIT code.</p>
+      <p class="page-hero__meta">Source of truth · docs/features.md</p>
+    </div>
+  </section>
+
+  <div class="wrap doc">
+    <aside class="doc__toc">
+      <p class="doc__toc-title">On this page</p>
+      <ul>
+        <li><a href="#views">Views and data</a></li>
+        <li><a href="#apps">Dashboards and apps</a></li>
+        <li><a href="#security">Access and security</a></li>
+        <li><a href="#ai">AI and MCP</a></li>
+        <li><a href="#privacy">Privacy</a></li>
+        <li><a href="#layout">Where it lives</a></li>
+      </ul>
+    </aside>
+    <div class="doc__body">
+      <section class="doc__section" id="views">
+        <h2>Views and data</h2>
+        <div class="cards">
+          <div class="card">
+            <span class="card__kicker">Views</span>
+            <h3>More than a grid</h3>
+            <p>Grid, gallery and form views, plus <strong>kanban</strong>, <strong>calendar</strong> with an iCal feed and <strong>timeline</strong>.</p>
+          </div>
+          <div class="card">
+            <span class="card__kicker">Personal views</span>
+            <h3>Your view, your filters</h3>
+            <p>Views only their creator can see and use, without changing what the team sees.</p>
+          </div>
+          <div class="card">
+            <span class="card__kicker">Forms</span>
+            <h3>Survey mode</h3>
+            <p>Show one question at a time and let people answer at their own pace.</p>
+          </div>
+          <div class="card">
+            <span class="card__kicker">Row coloring</span>
+            <h3>Color by rules</h3>
+            <p>Color rows by a single select field or by conditions you define.</p>
+          </div>
+        </div>
+        <h3>Data</h3>
+        <ul>
+          <li><strong>Export types</strong>: besides CSV, export tables and views as <strong>JSON</strong>, <strong>XML</strong> or <strong>Excel</strong>.</li>
+          <li><strong>Row comments</strong>: threaded discussion on rows, with <code>@</code> mentions and notifications.</li>
+          <li><strong>AI field</strong>: generate cell values with a language model, with optional automatic updates.</li>
+          <li><strong>Date dependencies</strong>: link date ranges so moving one row reschedules the ones that depend on it.</li>
+          <li><strong>Data sync types</strong>: keep a table in sync with Jira, GitHub, GitLab, HubSpot, another Baserow table or a PostgreSQL table (two-way), periodically.</li>
+          <li><strong>Semantic search</strong>: search the meaning of your data, powered by embeddings.</li>
+          <li><strong>Snapshots</strong>: manual and automatic (scheduled) snapshots of applications.</li>
+          <li><strong>Data scanner</strong>: instance admins can scan the data for patterns such as personal data.</li>
+        </ul>
+      </section>
+
+      <section class="doc__section" id="apps">
+        <h2>Dashboards and applications</h2>
+        <ul>
+          <li><strong>Dashboard charts</strong>: bar, line and pie chart widgets on top of grouped aggregations. The Baserow logo can be hidden on dashboards.</li>
+          <li><strong>Builder extras</strong>: custom CSS, JavaScript and HTML in applications, extra elements, and the sandboxed <strong>code runner</strong> to run JavaScript in application workflow actions and automation nodes.</li>
+          <li><strong>Application user sources</strong>: let visitors of an application sign in with a local Baserow table or through SAML and OpenID Connect.</li>
+        </ul>
+        <div class="note"><strong>Automations</strong>Triggers on rows, schedules, webhooks and comments, actions across integrations, AI and HTTP, with retries, wait nodes and run history.</div>
+      </section>
+
+      <section class="doc__section" id="security">
+        <h2>Access and security</h2>
+        <div class="cards">
+          <div class="card">
+            <span class="card__kicker">RBAC</span>
+            <h3>Roles and teams</h3>
+            <p>Workspace, database and table roles (Admin, Builder, Editor, Commenter, Viewer and more) assigned to users and teams.</p>
+          </div>
+          <div class="card">
+            <span class="card__kicker">SSO</span>
+            <h3>SAML, OIDC and OAuth2</h3>
+            <p>Single sign-on providers (Google, GitHub, Facebook, GitLab and generic) managed by instance admins.</p>
+          </div>
+          <div class="card">
+            <span class="card__kicker">Audit</span>
+            <h3>Audit log</h3>
+            <p>Who did what, for workspace admins and instance admins, with export and retention settings.</p>
+          </div>
+          <div class="card">
+            <span class="card__kicker">Files</span>
+            <h3>Field permissions and secure files</h3>
+            <p>Restrict who can edit a field and serve user files through the backend, only to users with access.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc__section" id="ai">
+        <h2>AI and MCP</h2>
+        <ul>
+          <li><strong>Kuma, the AI assistant</strong>: a chat that builds and edits databases, applications, automations and dashboards. It uses the same tools as the MCP server, so both stay in step.</li>
+          <li><strong>Agents</strong>: AI agents with channels, including a <strong>public chat</strong> and an embeddable <strong>website widget</strong>, and participation rules that decide who may chat with, approve or continue an agent run.</li>
+          <li><strong>MCP server</strong>: connect Claude, ChatGPT and other MCP clients to your workspace, or to the whole instance with a staff-scoped admin endpoint. <a href="mcp.html">Read the MCP overview</a>.</li>
+        </ul>
+      </section>
+
+      <section class="doc__section" id="privacy">
+        <h2>Privacy</h2>
+        <ul>
+          <li><strong>No telemetry</strong>: this fork does not phone home. PostHog, Sentry, chat widgets and calls to baserow.io were removed.</li>
+          <li><strong>OpenTelemetry</strong> is supported, and is off unless you configure an exporter yourself.</li>
+          <li>There is no licence server, no seat counting and no upsell UI.</li>
+        </ul>
+        <div class="note"><strong>Licensing</strong>This fork is released under the MIT license. Upstream Baserow, created by Baserow B.V., is credited in the <code>LICENSE</code> file and <code>THIRD_PARTY_NOTICES.md</code>.</div>
+      </section>
+
+      <section class="doc__section" id="layout">
+        <h2>Where it lives</h2>
+        <p>Each feature group lives in its own Django app and Nuxt module, which keeps them easy to find.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Feature group</th><th>Backend app</th><th>Frontend module</th></tr></thead>
+            <tbody>
+              <tr><td>Kanban, calendar and timeline views</td><td><code>extra_views</code></td><td><code>extra_views</code></td></tr>
+              <tr><td>Personal views, survey mode, row coloring</td><td><code>view_features</code></td><td><code>view_features</code></td></tr>
+              <tr><td>JSON, XML and Excel export</td><td><code>export_types</code></td><td><code>export_types</code></td></tr>
+              <tr><td>Row comments and mentions</td><td><code>row_comments</code></td><td><code>row_comments</code></td></tr>
+              <tr><td>AI field</td><td><code>ai_field</code></td><td><code>ai_field</code></td></tr>
+              <tr><td>Dashboard charts</td><td><code>dashboard_charts</code></td><td><code>dashboard_charts</code></td></tr>
+              <tr><td>Data sync types</td><td><code>data_sync_types</code></td><td><code>data_sync_types</code></td></tr>
+              <tr><td>Semantic search</td><td><code>semantic_search</code></td><td><code>semantic_search</code></td></tr>
+              <tr><td>Roles and teams</td><td><code>rbac</code></td><td><code>rbac</code></td></tr>
+              <tr><td>SSO and application user sources</td><td><code>sso</code></td><td><code>sso</code></td></tr>
+              <tr><td>Audit log, field permissions, secure files</td><td><code>access_security</code></td><td><code>access_security</code></td></tr>
+              <tr><td>Automatic snapshots, data scanner</td><td><code>workspace_automation</code></td><td><code>workspace_automation</code></td></tr>
+              <tr><td>Date dependencies</td><td><code>date_dependency</code></td><td><code>date_dependency</code></td></tr>
+              <tr><td>Code runner, builder extras</td><td><code>builder_extras</code></td><td><code>builder_extras</code></td></tr>
+              <tr><td>Agents: public chat, widget, participation</td><td><code>agents</code></td><td><code>agents</code></td></tr>
+              <tr><td>AI assistant (Kuma)</td><td><code>assistant</code></td><td><code>assistant</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The full documentation lives in the repository: <a href="https://github.com/yorch/baserow/blob/main/docs/features.md" rel="noopener">docs/features.md</a>.</p>
+      </section>
+
+      <div class="next-links">
+        <a class="next-link" href="install.html"><span>Next</span><strong>Install Baserow</strong></a>
+        <a class="next-link" href="mcp.html"><span>Deep dive</span><strong>MCP &amp; AI</strong></a>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <div class="site-footer__top">
+      <div>
+        <p class="site-footer__statement">The whole platform.<br><em>MIT. Always on.</em></p>
+        <p class="site-footer__note">A 100% MIT fork of Baserow with every premium and enterprise feature rebuilt as original open-source code.</p>
+      </div>
+      <div class="site-footer__cols">
+        <div>
+          <h3>Product</h3>
+          <ul>
+            <li><a href="features.html">Features</a></li>
+            <li><a href="install.html">Install</a></li>
+            <li><a href="mcp.html">MCP &amp; AI</a></li>
+            <li><a href="ci-cd.html">CI/CD</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Source</h3>
+          <ul>
+            <li><a href="https://github.com/yorch/baserow" rel="noopener">GitHub repository</a></li>
+            <li><a href="https://github.com/yorch/baserow/tree/main/docs" rel="noopener">Documentation</a></li>
+            <li><a href="https://github.com/yorch/baserow/blob/main/LICENSE" rel="noopener">MIT license</a></li>
+            <li><a href="https://github.com/yorch/baserow/issues" rel="noopener">Issues</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Credits</h3>
+          <ul>
+            <li><a href="https://baserow.io/" rel="noopener">Upstream Baserow</a></li>
+            <li><a href="https://github.com/baserow/baserow" rel="noopener">baserow/baserow</a></li>
+            <li><a href="https://github.com/yorch/baserow/blob/main/THIRD_PARTY_NOTICES.md" rel="noopener">Third-party notices</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="site-footer__bottom">
+      <p>MIT licensed · No telemetry · Self-hosted</p>
+      <p>Fork of Baserow, created by Baserow B.V. · Version 3.0.0</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

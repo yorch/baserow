@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Baserow MIT fork — the whole platform, MIT, always on</title>
+  <meta name="description" content="A 100% MIT fork of Baserow: databases, AI agents, automations, applications, dashboards, Kuma and an MCP server. No editions, no licence keys, no telemetry.">
+  <meta name="theme-color" content="#f2eee3">
+  <link rel="canonical" href="https://yorch.github.io/baserow/">
+  <meta property="og:title" content="Baserow MIT fork — the whole platform, MIT, always on">
+  <meta property="og:description" content="A 100% MIT fork of Baserow: databases, AI agents, automations, applications, dashboards, Kuma and an MCP server. No editions, no licence keys, no telemetry.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yorch.github.io/baserow/">
+  <meta property="og:image" content="https://yorch.github.io/baserow/assets/img/database.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/instrument-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="index.html">
+      <img src="assets/img/mark.svg" alt="" width="32" height="32">
+      <span class="brand__name">Baserow</span>
+      <span class="brand__tag">MIT fork</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="nav" id="site-nav" aria-label="Main">
+        <a class="nav__link is-active" href="index.html" aria-current="page">Overview</a>
+        <a class="nav__link" href="features.html">Features</a>
+        <a class="nav__link" href="install.html">Install</a>
+        <a class="nav__link" href="mcp.html">MCP &amp; AI</a>
+        <a class="nav__link" href="ci-cd.html">CI/CD</a>
+        <a class="nav__link nav__link--ext" href="https://github.com/yorch/baserow" rel="noopener">GitHub <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12L12 4M12 4H5.5M12 4v6.5"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow">MIT fork of Baserow · v3.0.0</p>
+        <h1 class="display">The whole platform. <em>MIT.</em> Always on.</h1>
+        <p class="lede">Baserow is the open-source no-code platform where your team and AI agents work on the same data. This fork rebuilds every paid feature as original MIT code — no editions, no licence keys, no seat limits, no telemetry.</p>
+        <div class="actions">
+          <a class="btn" href="install.html">Install in one command <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12L12 4M12 4H5.5M12 4v6.5"/></svg></a>
+          <a class="btn btn--ghost" href="features.html">Explore features</a>
+        </div>
+        <ul class="hero__meta">
+          <li>100% MIT</li>
+          <li>No telemetry</li>
+          <li>Self-hosted</li>
+          <li>MCP built in</li>
+        </ul>
+      </div>
+      <div class="hero__visual">
+        <figure class="shot shot--back">
+          <img src="assets/img/kuma.png" alt="Kuma, the built-in AI assistant, working on a database" width="1200" height="750" loading="eager">
+          <figcaption><span>Kuma / AI assistant</span><span>02</span></figcaption>
+        </figure>
+        <figure class="shot shot--main">
+          <img src="assets/img/database.png" alt="Baserow database grid with tables, views and fields" width="1200" height="750" loading="eager">
+          <figcaption><span>Database / grid view</span><span>01</span></figcaption>
+        </figure>
+        <div class="hero__terminal" aria-label="Quick start command">
+          <div class="hero__terminal-bar">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>bash — quick start</span>
+            <button class="copy" type="button" data-copy="#hero-cmd" aria-label="Copy command"><span class="copy__label">Copy</span></button>
+          </div>
+          <pre id="hero-cmd"><code><span class="prompt">$</span> docker run -d --name baserow \
+  <span class="flag">-e</span> BASEROW_PUBLIC_URL=<span class="str">http://localhost</span> \
+  <span class="flag">-v</span> baserow_data:/baserow/data \
+  <span class="flag">-p</span> 80:80 <span class="flag">-p</span> 443:443 \
+  --restart unless-stopped \
+  ghcr.io/yorch/baserow/baserow:3.0.0</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker__track">
+      <div class="ticker__group">
+        <span>Databases</span><span>AI agents</span><span>Automations</span><span>Applications</span><span>Dashboards</span><span>MCP server</span><span>Kuma assistant</span><span>Kanban</span><span>Calendar</span><span>Timeline</span><span>SSO</span><span>RBAC</span>
+      </div>
+      <div class="ticker__group">
+        <span>Databases</span><span>AI agents</span><span>Automations</span><span>Applications</span><span>Dashboards</span><span>MCP server</span><span>Kuma assistant</span><span>Kanban</span><span>Calendar</span><span>Timeline</span><span>SSO</span><span>RBAC</span>
+      </div>
+    </div>
+  </div>
+
+  <section class="section section--dark" id="included">
+    <div class="wrap">
+      <div class="section__head reveal">
+        <div>
+          <p class="eyebrow eyebrow--light">01 / The fork</p>
+          <h2 class="h2">What upstream sells,<br>this fork ships for free.</h2>
+        </div>
+        <p class="lede">Every premium and enterprise add-on was rebuilt from scratch as original MIT code. There is one edition, it is always on, and nothing calls home.</p>
+      </div>
+      <div class="ledger reveal">
+        <div class="ledger__col ledger__col--upstream">
+          <p class="ledger__title">Upstream paid add-ons</p>
+          <ul class="ledger__list">
+            <li>Kanban, calendar and timeline views</li>
+            <li>Row comments and mentions</li>
+            <li>JSON, XML and Excel export</li>
+            <li>AI field and semantic search</li>
+            <li>Dashboard charts</li>
+            <li>Roles, teams and field permissions</li>
+            <li>SSO (SAML, OpenID Connect, OAuth2)</li>
+            <li>Audit log and data scanner</li>
+            <li>Agents, public chat and website widget</li>
+            <li>Kuma AI assistant</li>
+            <li>Data sync types and code runner</li>
+          </ul>
+        </div>
+        <div class="ledger__col">
+          <p class="ledger__title">This fork, always on</p>
+          <ul class="ledger__list">
+            <li>Every one of them, in the MIT code base</li>
+            <li>No licence keys, seat limits or editions</li>
+            <li>No upsell screens or paywalls</li>
+            <li>No telemetry: PostHog, Sentry and phone-home removed</li>
+            <li>OpenTelemetry only if you configure it</li>
+            <li>MCP server and admin endpoint built in</li>
+            <li>One repository, one license, no add-on repos</li>
+          </ul>
+          <div class="actions">
+            <a class="btn btn--light" href="features.html">See the full feature list <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12L12 4M12 4H5.5M12 4v6.5"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="builders">
+    <div class="wrap">
+      <div class="section__head reveal">
+        <div>
+          <p class="eyebrow">02 / What you get</p>
+          <h2 class="h2">Five builders, one database, zero add-ons.</h2>
+        </div>
+        <p class="lede">A spreadsheet-like database at the core, with agents, automations, applications and dashboards built on top of the same data.</p>
+      </div>
+      <div class="features">
+        <article class="feature reveal">
+          <div class="feature__top"><span class="feature__num">01 / DATABASE</span><span class="feature__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M15 9v11"/></svg></span></div>
+          <h3 class="h3">Databases</h3>
+          <p>Grid, gallery, form, kanban, calendar and timeline views with fields, filters, sorts and groupings.</p>
+        </article>
+        <article class="feature reveal" style="--delay:.05s">
+          <div class="feature__top"><span class="feature__num">02 / VIEWS</span><span class="feature__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="9" rx="1.5"/><rect x="14" y="17" width="7" height="3" rx="1.5"/></svg></span></div>
+          <h3 class="h3">Views that fit the work</h3>
+          <p>Kanban, calendar with iCal feed, timeline, personal views, form survey mode and conditional row coloring.</p>
+        </article>
+        <article class="feature reveal" style="--delay:.1s">
+          <div class="feature__top"><span class="feature__num">03 / AGENTS</span><span class="feature__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span></div>
+          <h3 class="h3">AI agents</h3>
+          <p>Give agents tasks on your data, with a public chat, an embeddable website widget and participation rules.</p>
+        </article>
+        <article class="feature reveal">
+          <div class="feature__top"><span class="feature__num">04 / KUMA</span><span class="feature__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5z"/><path d="M8 10h8M8 13h5"/></svg></span></div>
+          <h3 class="h3">Kuma, the AI assistant</h3>
+          <p>A built-in chat that builds and edits databases, applications, automations and dashboards for you.</p>
+        </article>
+        <article class="feature reveal" style="--delay:.05s">
+          <div class="feature__top"><span class="feature__num">05 / AUTOMATIONS</span><span class="feature__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 7h6l3 5h5M5 17h6l3-5"/><circle cx="19" cy="12" r="1.6"/></svg></span></div>
+          <h3 class="h3">Automations</h3>
+          <p>Trigger workflows from rows, schedules, webhooks or forms, with retries, wait nodes and run history.</p>
+        </article>
+        <article class="feature reveal" style="--delay:.1s">
+          <div class="feature__top"><span class="feature__num">06 / APPS</span><span class="feature__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 9v11"/></svg></span></div>
+          <h3 class="h3">Applications</h3>
+          <p>Build portals on your data and publish them on your own domain, with custom code and user sources.</p>
+        </article>
+        <article class="feature reveal">
+          <div class="feature__top"><span class="feature__num">07 / DASHBOARDS</span><span class="feature__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span></div>
+          <h3 class="h3">Dashboards</h3>
+          <p>Bar, line and pie charts on grouped aggregations, with public sharing and the logo out of the way.</p>
+        </article>
+        <article class="feature reveal" style="--delay:.05s">
+          <div class="feature__top"><span class="feature__num">08 / SECURITY</span><span class="feature__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-2.8 7.6-7 9-4.2-1.4-7-4.8-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span></div>
+          <h3 class="h3">Access and security</h3>
+          <p>Roles and teams, SSO with SAML, OIDC and OAuth2, audit log, field level permissions and secure files.</p>
+        </article>
+        <article class="feature feature--accent reveal" style="--delay:.1s">
+          <div class="feature__top"><span class="feature__num">09 / MCP</span><span class="feature__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6M13 4l-2 16"/></svg></span></div>
+          <h3 class="h3">MCP server, always on</h3>
+          <p>Connect Claude, ChatGPT, Cursor or VS Code to a workspace, or to the whole instance with a staff-scoped admin endpoint.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" id="showcase">
+    <div class="wrap">
+      <div class="section__head reveal">
+        <div>
+          <p class="eyebrow">03 / A look inside</p>
+          <h2 class="h2">One workspace for the whole team.</h2>
+        </div>
+        <p class="lede">Databases, agents, automations, applications and dashboards share the same data, the same permissions and the same API.</p>
+      </div>
+      <div class="showcase">
+        <div class="showcase__row reveal">
+          <figure class="shot">
+            <img src="assets/img/database.png" alt="Baserow database grid view" width="1200" height="750" loading="lazy">
+            <figcaption><span>Database / grid view</span><span>01</span></figcaption>
+          </figure>
+          <div class="showcase__copy">
+            <p class="eyebrow">Databases</p>
+            <h3>Spreadsheet ease, database power.</h3>
+            <p>Organize anything in a grid your team already knows how to use, then switch views as the work changes.</p>
+            <ul>
+              <li>Kanban, calendar, timeline, gallery and form views</li>
+              <li>Formulas, lookups, link rows and file fields</li>
+              <li>Row comments, row history and personal views</li>
+            </ul>
+          </div>
+        </div>
+        <div class="showcase__row showcase__row--flip reveal">
+          <div class="showcase__copy">
+            <p class="eyebrow">Kuma</p>
+            <h3>Describe it. Kuma builds it.</h3>
+            <p>The AI assistant creates and edits databases, applications, automations and dashboards, using the same tools as the MCP server.</p>
+            <ul>
+              <li>Streamed answers that keep working in the background</li>
+              <li>Every change is an undoable action</li>
+              <li>Bring your own model provider</li>
+            </ul>
+          </div>
+          <figure class="shot">
+            <img src="assets/img/kuma.png" alt="Kuma AI assistant building a database in a chat panel" width="1200" height="750" loading="lazy">
+            <figcaption><span>Kuma / AI assistant</span><span>02</span></figcaption>
+          </figure>
+        </div>
+        <div class="showcase__row reveal">
+          <figure class="shot">
+            <img src="assets/img/agent-builder.png" alt="AI agent configuration with tools, triggers and channels" width="1200" height="750" loading="lazy">
+            <figcaption><span>Agents / builder</span><span>03</span></figcaption>
+          </figure>
+          <div class="showcase__copy">
+            <p class="eyebrow">Agents</p>
+            <h3>Agents that work alongside your team.</h3>
+            <p>Configure an agent with instructions, tools and a run identity, then decide who can chat with it, approve its tool calls or continue its runs.</p>
+            <ul>
+              <li>Public chat pages and a website widget</li>
+              <li>Rows, schedule, webhook and comment triggers</li>
+              <li>Participation rules with roles, people and teams</li>
+            </ul>
+          </div>
+        </div>
+        <div class="showcase__row showcase__row--flip reveal">
+          <div class="showcase__copy">
+            <p class="eyebrow">Automations</p>
+            <h3>Work that runs itself.</h3>
+            <p>Wire triggers to actions across your database, integrations and AI services, and see every run in the history.</p>
+            <ul>
+              <li>Triggers on rows, schedules, webhooks and forms</li>
+              <li>HTTP, email, integrations and the code runner</li>
+              <li>Retries, wait nodes and per-node history</li>
+            </ul>
+          </div>
+          <figure class="shot">
+            <img src="assets/img/automation-builder.png" alt="Automation workflow builder with connected nodes" width="1200" height="750" loading="lazy">
+            <figcaption><span>Automations / builder</span><span>04</span></figcaption>
+          </figure>
+        </div>
+        <div class="showcase__row reveal">
+          <figure class="shot">
+            <img src="assets/img/application-builder.png" alt="Application builder editing a page on top of Baserow data" width="1200" height="750" loading="lazy">
+            <figcaption><span>Applications / builder</span><span>05</span></figcaption>
+          </figure>
+          <div class="showcase__copy">
+            <p class="eyebrow">Applications</p>
+            <h3>Turn data into a portal.</h3>
+            <p>Build pages on top of your tables and publish them on your own domain, with themes, custom code and user sign-in.</p>
+            <ul>
+              <li>Drag-and-drop pages, forms and collections</li>
+              <li>Custom CSS, JavaScript and head HTML</li>
+              <li>Local table, SAML and OpenID Connect user sources</li>
+            </ul>
+          </div>
+        </div>
+        <div class="showcase__row showcase__row--flip reveal">
+          <div class="showcase__copy">
+            <p class="eyebrow">Dashboards</p>
+            <h3>Numbers that tell the story.</h3>
+            <p>Put bar, line and pie charts on top of grouped aggregations and share a dashboard publicly when the audience is outside your team.</p>
+            <ul>
+              <li>Charts on grouped aggregate rows</li>
+              <li>Public sharing per dashboard</li>
+              <li>Hide the logo when it is your own brand</li>
+            </ul>
+          </div>
+          <figure class="shot">
+            <img src="assets/img/dashboard-builder.png" alt="Dashboard with charts built on Baserow data" width="1200" height="750" loading="lazy">
+            <figcaption><span>Dashboards / builder</span><span>06</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--dark" id="quickstart">
+    <div class="wrap quickstart">
+      <div class="reveal">
+        <p class="eyebrow eyebrow--light">04 / Quick start</p>
+        <h2 class="h2">Up and running in one command.</h2>
+        <p class="lede" style="margin-top:1rem">The all-in-one image runs the backend, frontend, workers, Caddy, PostgreSQL and Redis in a single container. Point it at a domain and Caddy gets the HTTPS certificate for you.</p>
+        <div class="actions">
+          <a class="btn btn--light" href="install.html">Full install guide <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12L12 4M12 4H5.5M12 4v6.5"/></svg></a>
+          <a class="btn btn--outline-light" href="https://github.com/yorch/baserow/blob/main/docs/installation/configuration.md" rel="noopener">Configuration reference</a>
+        </div>
+        <ol class="steps" style="margin-top:2.2rem">
+          <li>
+            <h3>Run the image</h3>
+            <p>Data lives in the <code>baserow_data</code> volume, so upgrades keep everything.</p>
+          </li>
+          <li>
+            <h3>Open it and register</h3>
+            <p>The first account becomes the instance admin. Turn off new sign-ups in <strong>Admin → Settings</strong> afterwards.</p>
+          </li>
+          <li>
+            <h3>Point it at your domain</h3>
+            <p>Set <code>BASEROW_PUBLIC_URL</code> and <code>BASEROW_CADDY_ADDRESSES=:443</code> to enable automatic HTTPS.</p>
+          </li>
+        </ol>
+      </div>
+      <div class="reveal" style="--delay:.1s">
+        <div class="codeblock">
+  <div class="codeblock__bar">
+    <span>bash — all-in-one image</span>
+    <button class="copy" type="button" data-copy="#quickstart-cmd" aria-label="Copy command"><span class="copy__label">Copy</span></button>
+  </div>
+  <pre id="quickstart-cmd"><code>docker run -d \
+  --name baserow \
+  -e BASEROW_PUBLIC_URL=http://localhost \
+  -v baserow_data:/baserow/data \
+  -p 80:80 \
+  -p 443:443 \
+  --restart unless-stopped \
+  ghcr.io/yorch/baserow/baserow:3.0.0</code></pre>
+</div>
+        <p style="margin-top:1rem;color:var(--paper-3);font-size:.9rem">Fresh installs only: this fork cannot upgrade a database created by an upstream premium or enterprise install. <a href="install.html#fresh-installs">How to move your data</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="mcp">
+    <div class="wrap mcp">
+      <div class="reveal">
+        <p class="eyebrow">05 / MCP &amp; AI</p>
+        <h2 class="h2">Your data, your agents, your tools.</h2>
+        <p class="lede" style="margin-top:1rem">Baserow ships a built-in Model Context Protocol server. Connect Claude, ChatGPT, Cursor or VS Code to a workspace, or administer the whole instance with a staff-scoped endpoint. Kuma uses the same tools, so the assistant and your MCP clients stay in step.</p>
+        <div class="pill-row">
+          <span class="pill">OAuth sign-in</span>
+          <span class="pill">Endpoint keys</span>
+          <span class="pill">Tool groups</span>
+          <span class="pill">Workspace scope</span>
+          <span class="pill">Admin scope</span>
+          <span class="pill">Undo / redo</span>
+        </div>
+        <div class="actions">
+          <a class="btn" href="mcp.html">MCP &amp; AI details <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12L12 4M12 4H5.5M12 4v6.5"/></svg></a>
+        </div>
+      </div>
+      <div class="reveal" style="--delay:.1s">
+        <div class="codeblock">
+  <div class="codeblock__bar">
+    <span>json — MCP client config</span>
+    <button class="copy" type="button" data-copy="#mcp-config" aria-label="Copy command"><span class="copy__label">Copy</span></button>
+  </div>
+  <pre id="mcp-config"><code>{
+  &quot;mcpServers&quot;: {
+    &quot;baserow&quot;: {
+      &quot;url&quot;: &quot;https://baserow.example.com/mcp&quot;,
+      &quot;headers&quot;: {
+        &quot;Authorization&quot;: &quot;Bearer &lt;endpoint-key&gt;&quot;
+      }
+    }
+  }
+}</code></pre>
+</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" id="deploy">
+    <div class="wrap">
+      <div class="section__head reveal">
+        <div>
+          <p class="eyebrow">06 / Deploy your way</p>
+          <h2 class="h2">Self-host it anywhere.</h2>
+        </div>
+        <p class="lede">One image to try it, separate services to scale it, a Helm chart for Kubernetes and guides for the usual platforms.</p>
+      </div>
+      <div class="cards reveal">
+        <div class="card">
+          <span class="card__kicker">Single server</span>
+          <h3>Docker all-in-one</h3>
+          <p>Everything in one container with embedded PostgreSQL, Redis and Caddy. The quickest path from zero to a running instance.</p>
+        </div>
+        <div class="card">
+          <span class="card__kicker">Horizontal scale</span>
+          <h3>Docker Compose</h3>
+          <p>Separate <code>backend</code> and <code>web-frontend</code> images with external PostgreSQL and Redis, ready for workers and replicas.</p>
+        </div>
+        <div class="card">
+          <span class="card__kicker">Kubernetes</span>
+          <h3>Helm chart</h3>
+          <p>Deploy the whole stack with the chart in <code>deploy/helm/baserow</code>, images pulled from GHCR.</p>
+        </div>
+        <div class="card">
+          <span class="card__kicker">Platforms</span>
+          <h3>Cloudron, Heroku, Render, AWS</h3>
+          <p>Guides for the platforms people actually deploy on, plus reverse proxy notes for Traefik, Nginx and Apache.</p>
+        </div>
+      </div>
+      <div class="reveal">
+            <nav class="next-links" aria-label="More pages">
+      <a class="next-link" href="install.html"><span>Next</span><strong>Install Baserow</strong></a>
+      <a class="next-link" href="features.html"><span>Deep dive</span><strong>Everything included</strong></a>
+    </nav>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <div class="site-footer__top">
+      <div>
+        <p class="site-footer__statement">The whole platform.<br><em>MIT. Always on.</em></p>
+        <p class="site-footer__note">A 100% MIT fork of Baserow with every premium and enterprise feature rebuilt as original open-source code.</p>
+      </div>
+      <div class="site-footer__cols">
+        <div>
+          <h3>Product</h3>
+          <ul>
+            <li><a href="features.html">Features</a></li>
+            <li><a href="install.html">Install</a></li>
+            <li><a href="mcp.html">MCP &amp; AI</a></li>
+            <li><a href="ci-cd.html">CI/CD</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Source</h3>
+          <ul>
+            <li><a href="https://github.com/yorch/baserow" rel="noopener">GitHub repository</a></li>
+            <li><a href="https://github.com/yorch/baserow/tree/main/docs" rel="noopener">Documentation</a></li>
+            <li><a href="https://github.com/yorch/baserow/blob/main/LICENSE" rel="noopener">MIT license</a></li>
+            <li><a href="https://github.com/yorch/baserow/issues" rel="noopener">Issues</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Credits</h3>
+          <ul>
+            <li><a href="https://baserow.io/" rel="noopener">Upstream Baserow</a></li>
+            <li><a href="https://github.com/baserow/baserow" rel="noopener">baserow/baserow</a></li>
+            <li><a href="https://github.com/yorch/baserow/blob/main/THIRD_PARTY_NOTICES.md" rel="noopener">Third-party notices</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="site-footer__bottom">
+      <p>MIT licensed · No telemetry · Self-hosted</p>
+      <p>Fork of Baserow, created by Baserow B.V. · Version 3.0.0</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

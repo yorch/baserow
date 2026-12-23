@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CI/CD — Baserow MIT fork</title>
+  <meta name="description" content="How the Baserow MIT fork builds, tests and publishes images to ghcr.io/yorch/baserow: tags, rolling releases, manual publishing and release tags.">
+  <meta name="theme-color" content="#f2eee3">
+  <link rel="canonical" href="https://yorch.github.io/baserow/ci-cd.html">
+  <meta property="og:title" content="CI/CD — Baserow MIT fork">
+  <meta property="og:description" content="How the Baserow MIT fork builds, tests and publishes images to ghcr.io/yorch/baserow: tags, rolling releases, manual publishing and release tags.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yorch.github.io/baserow/ci-cd.html">
+  <meta property="og:image" content="https://yorch.github.io/baserow/assets/img/database.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/instrument-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="index.html">
+      <img src="assets/img/mark.svg" alt="" width="32" height="32">
+      <span class="brand__name">Baserow</span>
+      <span class="brand__tag">MIT fork</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="nav" id="site-nav" aria-label="Main">
+        <a class="nav__link" href="index.html">Overview</a>
+        <a class="nav__link" href="features.html">Features</a>
+        <a class="nav__link" href="install.html">Install</a>
+        <a class="nav__link" href="mcp.html">MCP &amp; AI</a>
+        <a class="nav__link is-active" href="ci-cd.html" aria-current="page">CI/CD</a>
+        <a class="nav__link nav__link--ext" href="https://github.com/yorch/baserow" rel="noopener">GitHub <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12L12 4M12 4H5.5M12 4v6.5"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="eyebrow">CI/CD</p>
+      <h1 class="display">Built, tested and <em>published by CI.</em></h1>
+      <p class="lede">GitHub Actions builds, tests and publishes every image to the GitHub Container Registry using only the built-in token. There is no Docker Hub account, no extra secret and no hosted service.</p>
+      <p class="page-hero__meta">Registry · ghcr.io/yorch/baserow/&lt;image&gt;</p>
+    </div>
+  </section>
+
+  <div class="wrap doc">
+    <aside class="doc__toc">
+      <p class="doc__toc-title">On this page</p>
+      <ul>
+        <li><a href="#images">Images</a></li>
+        <li><a href="#tags">Tags</a></li>
+        <li><a href="#runs">What runs when</a></li>
+        <li><a href="#manual">Publishing on demand</a></li>
+        <li><a href="#releases">Release tags</a></li>
+        <li><a href="#pulling">Pulling the images</a></li>
+      </ul>
+    </aside>
+    <div class="doc__body">
+      <section class="doc__section" id="images">
+        <h2>Images</h2>
+        <p>Images are pushed to GHCR as <code>ghcr.io/&lt;owner&gt;/&lt;repo&gt;/&lt;image&gt;</code>, in lowercase. For this repository:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Image</th><th>Contents</th></tr></thead>
+            <tbody>
+              <tr><td><code>ghcr.io/yorch/baserow/baserow</code></td><td>All-in-one image (backend, frontend, Caddy)</td></tr>
+              <tr><td><code>ghcr.io/yorch/baserow/backend</code></td><td>Backend service image (gunicorn, celery, ...)</td></tr>
+              <tr><td><code>ghcr.io/yorch/baserow/web-frontend</code></td><td>Web-frontend (Nuxt) image</td></tr>
+              <tr><td><code>ghcr.io/yorch/baserow/cloudron</code></td><td>Cloudron image</td></tr>
+              <tr><td><code>ghcr.io/yorch/baserow/embeddings</code></td><td>Embeddings service, versioned separately</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="doc__section" id="tags">
+        <h2>Tags</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tag</th><th>Moved when</th><th>Use it for</th></tr></thead>
+            <tbody>
+              <tr><td><code>ci-tested-&lt;sha&gt;</code></td><td>A commit on <code>main</code>/<code>develop</code>/<code>master</code> passes CI, or a manual publish runs</td><td>Pinning an exact commit</td></tr>
+              <tr><td><code>develop-latest</code></td><td>A push to <code>main</code> or <code>develop</code> passes CI</td><td>Following the default branch</td></tr>
+              <tr><td><code>latest</code></td><td>A push to <code>main</code> passes CI, or a release tag is pushed</td><td>Stable releases</td></tr>
+              <tr><td><code>X.Y.Z</code>, <code>X.Y</code></td><td>A git tag is pushed</td><td>Pinned releases</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="doc__section" id="runs">
+        <h2>What runs when</h2>
+        <ul>
+          <li><strong>Pull request</strong>: builds the CI images and runs the lint and test jobs the changed paths need. Pull requests from forks never push to GHCR; images travel as artifacts.</li>
+          <li><strong>Push to <code>main</code>, <code>develop</code> or <code>master</code></strong>: the same, then the production images are pushed as <code>&lt;image&gt;:ci-tested-&lt;sha&gt;</code> once the tests pass.</li>
+          <li><strong>Push to <code>main</code> or <code>develop</code></strong>: the tested images are also tagged <code>develop-latest</code>; on <code>main</code> they are tagged <code>latest</code> too.</li>
+          <li><strong>Manual <code>Publish Images</code> run</strong>: builds and publishes the four production images without waiting for the tests, using the same tags.</li>
+          <li><strong>Git tag pushed</strong>: verifies the commit has <code>ci-tested-&lt;sha&gt;</code> images, builds the arm64 variants and publishes multi-arch release tags.</li>
+          <li><strong>Nightly</strong>: the whole backend suite, including tests marked once per day.</li>
+        </ul>
+        <p><code>CI Status</code> is the single required status check of the pipeline.</p>
+      </section>
+
+      <section class="doc__section" id="manual">
+        <h2>Publishing on demand</h2>
+        <p><code>publish-images.yml</code> builds and publishes <code>backend</code>, <code>web-frontend</code>, <code>baserow</code> and <code>cloudron</code> from the selected ref with <code>workflow_dispatch</code>. It skips the test jobs, so it is the way to get images while CI is not green or to republish the rolling tags.</p>
+        <ul>
+          <li>Always pushes <code>&lt;image&gt;:ci-tested-&lt;sha&gt;</code>.</li>
+          <li>With <code>publish_rolling</code> enabled it also moves <code>develop-latest</code> on <code>develop</code> and <code>main</code>, and <code>latest</code> on <code>main</code>.</li>
+        </ul>
+      </section>
+
+      <section class="doc__section" id="releases">
+        <h2>Release tags</h2>
+        <p>A leading <code>v</code> is stripped from the git tag.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Git tag</th><th>Image tags</th></tr></thead>
+            <tbody>
+              <tr><td><code>1.2.3</code></td><td><code>1.2.3</code>, <code>1.2</code>, <code>latest</code></td></tr>
+              <tr><td><code>v1.2.3</code></td><td><code>1.2.3</code>, <code>1.2</code>, <code>latest</code></td></tr>
+              <tr><td><code>1.2.3-rc1</code></td><td><code>1.2.3-rc1</code> only</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>To release a new version, merge to the default branch, wait for <code>CI Pipeline</code> to be green for the commit and push a tag on that exact commit. A tag on a commit that did not pass CI fails early with a clear message.</p>
+      </section>
+
+      <section class="doc__section" id="pulling">
+        <h2>Pulling the images</h2>
+        <p>GHCR packages are private after the first publish. Make each package public in its package settings (<strong>Change visibility</strong>) so anyone can pull without logging in, and make sure the package grants this repository Actions write access so <code>GITHUB_TOKEN</code> can push to it.</p>
+        <p>While a package is private, log in first:</p>
+        <div class="codeblock">
+          <div class="codeblock__bar"><span>bash — log in to GHCR</span></div>
+          <pre><code>docker login ghcr.io
+docker pull ghcr.io/yorch/baserow/baserow:develop-latest</code></pre>
+        </div>
+        <p>More detail: <a href="https://github.com/yorch/baserow/blob/main/docs/development/ci-cd.md" rel="noopener">docs/development/ci-cd.md</a> and <a href="https://github.com/yorch/baserow/blob/main/.github/workflows/README.md" rel="noopener">.github/workflows/README.md</a>.</p>
+      </section>
+
+      <div class="next-links">
+        <a class="next-link" href="mcp.html"><span>Back</span><strong>MCP &amp; AI</strong></a>
+        <a class="next-link" href="index.html"><span>Overview</span><strong>Back to the start</strong></a>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <div class="site-footer__top">
+      <div>
+        <p class="site-footer__statement">The whole platform.<br><em>MIT. Always on.</em></p>
+        <p class="site-footer__note">A 100% MIT fork of Baserow with every premium and enterprise feature rebuilt as original open-source code.</p>
+      </div>
+      <div class="site-footer__cols">
+        <div>
+          <h3>Product</h3>
+          <ul>
+            <li><a href="features.html">Features</a></li>
+            <li><a href="install.html">Install</a></li>
+            <li><a href="mcp.html">MCP &amp; AI</a></li>
+            <li><a href="ci-cd.html">CI/CD</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Source</h3>
+          <ul>
+            <li><a href="https://github.com/yorch/baserow" rel="noopener">GitHub repository</a></li>
+            <li><a href="https://github.com/yorch/baserow/tree/main/docs" rel="noopener">Documentation</a></li>
+            <li><a href="https://github.com/yorch/baserow/blob/main/LICENSE" rel="noopener">MIT license</a></li>
+            <li><a href="https://github.com/yorch/baserow/issues" rel="noopener">Issues</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Credits</h3>
+          <ul>
+            <li><a href="https://baserow.io/" rel="noopener">Upstream Baserow</a></li>
+            <li><a href="https://github.com/baserow/baserow" rel="noopener">baserow/baserow</a></li>
+            <li><a href="https://github.com/yorch/baserow/blob/main/THIRD_PARTY_NOTICES.md" rel="noopener">Third-party notices</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="site-footer__bottom">
+      <p>MIT licensed · No telemetry · Self-hosted</p>
+      <p>Fork of Baserow, created by Baserow B.V. · Version 3.0.0</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
