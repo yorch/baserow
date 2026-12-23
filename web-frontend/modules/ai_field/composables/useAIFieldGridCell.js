@@ -4,6 +4,7 @@ import { useNuxtApp } from '#app'
 
 import { getEnabledModelsForAIProviderFeature } from '@baserow/modules/core/aiProviderModelFeatureTypes'
 import { useGenerateAIValues } from '@baserow/modules/ai_field/composables/useGenerateAIValues'
+import { canGenerateAIFieldValues } from '@baserow/modules/ai_field/utils/aiField'
 
 const DEFAULT_OUTPUT_TYPE = 'text'
 
@@ -34,7 +35,7 @@ function isEmptyValue(value) {
  *   type, given that field type.
  */
 export function useAIFieldGridCell(props, getOutputComponent) {
-  const { $registry } = useNuxtApp()
+  const { $registry, $hasPermission } = useNuxtApp()
   const store = useStore()
   const attrs = useAttrs()
 
@@ -108,9 +109,19 @@ export function useAIFieldGridCell(props, getOutputComponent) {
     return Array.isArray(enabled) ? enabled.includes(model) : true
   })
 
+  const hasPermissionToGenerate = computed(() =>
+    canGenerateAIFieldValues(
+      { $hasPermission, $registry },
+      props.field,
+      { id: props.field.table_id },
+      props.workspaceId
+    )
+  )
+
   const canGenerate = computed(
     () =>
       !props.readOnly &&
+      hasPermissionToGenerate.value &&
       !props.field.error &&
       modelAvailable.value &&
       !running.value &&
@@ -121,6 +132,7 @@ export function useAIFieldGridCell(props, getOutputComponent) {
   const showAction = computed(
     () =>
       !props.readOnly &&
+      hasPermissionToGenerate.value &&
       (isEmpty.value || running.value || pending.value || editing.value)
   )
 

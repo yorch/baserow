@@ -101,7 +101,15 @@ class JiraIssuesDataSyncType(DataSyncType):
         "jira_username",
     ]
     sensitive_fields = ["jira_api_token"]
-    secret_field_dependencies = {"jira_api_token": ["jira_url"]}
+    secret_field_dependencies = {
+        "jira_api_token": [
+            "jira_url",
+            "jira_project_key",
+            "jira_authentication",
+            "jira_username",
+        ]
+    }
+    extending_sync_requires_secrets = True
 
     def get_properties(self, instance) -> List[DataSyncProperty]:
         return [

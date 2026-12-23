@@ -75,6 +75,25 @@
           {{ $t('createDataSync.twoWaySyncLabel') }}
         </SwitchInput>
       </FormGroup>
+      <FormGroup
+        v-if="credentialRequired"
+        small-label
+        required
+        class="margin-top-2"
+        :error="v$.credential.$error"
+      >
+        <template #label>{{ extendingSyncCredential.label }}</template>
+        <FormInput
+          v-model="credential"
+          type="password"
+          size="large"
+          :disabled="updateLoading"
+          :error="v$.credential.$error"
+          @input="completed = false"
+          @blur="v$.credential.$touch()"
+        ></FormInput>
+        <template #error>{{ v$.credential.$errors[0]?.$message }}</template>
+      </FormGroup>
       <Error :error="error"></Error>
       <div class="modal-progress__actions margin-top-2">
         <ProgressBar
@@ -116,6 +135,9 @@
 </template>
 
 <script>
+import { useVuelidate } from '@vuelidate/core'
+import { helpers, requiredIf } from '@vuelidate/validators'
+
 import dataSync from '@baserow/modules/database/mixins/dataSync'
 
 export default {
@@ -132,6 +154,9 @@ export default {
     },
   },
   emits: ['hide'],
+  setup() {
+    return { v$: useVuelidate({ $lazy: true }) }
+  },
   data() {
     return {
       completed: false,
@@ -139,11 +164,27 @@ export default {
       autoAddNewProperties: false,
       deleteUnmatchedRows: true,
       twoWayDataSync: false,
+      credential: '',
     }
   },
   computed: {
     dataSyncType() {
       return this.$registry.get('dataSync', this.table.data_sync.type)
+    },
+    extendingSyncCredential() {
+      return this.dataSyncType.getExtendingSyncCredential()
+    },
+    credentialRequired() {
+      if (!this.extendingSyncCredential) {
+        return false
+      }
+      const saved = this.table.data_sync
+      const savedKeys = saved.synced_properties.map((p) => p.key)
+      return (
+        this.syncedProperties.some((key) => !savedKeys.includes(key)) ||
+        (this.autoAddNewProperties && !saved.auto_add_new_properties) ||
+        (this.twoWayDataSync && !saved.two_way_sync)
+      )
     },
     twoWaySyncStrategy() {
       const strategy = this.dataSyncType.getTwoWayDataSyncStrategy()
@@ -166,21 +207,40 @@ export default {
       : false
     this.fetchExistingProperties(this.table)
   },
+  validations() {
+    return {
+      credential: {
+        required: helpers.withMessage(
+          this.$t('error.requiredField'),
+          requiredIf(() => this.credentialRequired)
+        ),
+      },
+    }
+  },
   methods: {
     onJobFinished() {
       this.completed = true
     },
     async submit() {
-      await this.update(
-        this.table,
-        {
-          synced_properties: this.syncedProperties,
-          auto_add_new_properties: this.autoAddNewProperties,
-          delete_unmatched_rows: this.deleteUnmatchedRows,
-          two_way_sync: this.twoWayDataSync,
-        },
-        this.syncTableValue
-      )
+      this.v$.$touch()
+      if (this.v$.$invalid) {
+        return
+      }
+      const values = {
+        synced_properties: this.syncedProperties,
+        auto_add_new_properties: this.autoAddNewProperties,
+        delete_unmatched_rows: this.deleteUnmatchedRows,
+        two_way_sync: this.twoWayDataSync,
+      }
+      if (this.credentialRequired) {
+        values[this.extendingSyncCredential.name] = this.credential
+      }
+      const updated = await this.update(this.table, values, this.syncTableValue)
+      if (!updated) {
+        return
+      }
+      this.credential = ''
+      this.v$.$reset()
       if (!this.syncTableValue) {
         this.completed = true
       }

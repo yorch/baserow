@@ -47,7 +47,10 @@ class GitLabIssuesDataSyncType(DataSyncType):
     ]
     serializer_field_names = ["gitlab_url", "gitlab_project_id"]
     sensitive_fields = ["gitlab_access_token"]
-    secret_field_dependencies = {"gitlab_access_token": ["gitlab_url"]}
+    secret_field_dependencies = {
+        "gitlab_access_token": ["gitlab_url", "gitlab_project_id"]
+    }
+    extending_sync_requires_secrets = True
 
     def get_properties(self, instance) -> List[DataSyncProperty]:
         return [

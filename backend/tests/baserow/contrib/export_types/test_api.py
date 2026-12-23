@@ -301,6 +301,56 @@ def test_public_export_of_a_password_protected_view_requires_authorization(
 
 
 @pytest.mark.django_db
+def test_public_export_job_stops_after_password_or_slug_change(
+    data_fixture, api_client
+):
+    from baserow.contrib.database.export.handler import ExportHandler
+    from baserow.contrib.database.views.handler import ViewHandler
+
+    table = data_fixture.create_database_table()
+    data_fixture.create_text_field(table=table, primary=True)
+    view = data_fixture.create_grid_view(
+        table=table, public=True, allow_public_export=True
+    )
+    view.set_password("a password")
+    view.save()
+    token = ViewHandler().encode_public_view_token(view)
+
+    response = api_client.post(
+        public_export_url(view),
+        data={"exporter_type": "json"},
+        format="json",
+        HTTP_BASEROW_VIEW_AUTHORIZATION=f"JWT {token}",
+    )
+    assert response.status_code == HTTP_200_OK, response.json()
+    job = ExportJob.objects.get()
+    assert job.public_view_token_hash is not None
+    assert job.public_view_token_hash != token
+
+    # Changing the password fails the queued job when it runs.
+    view.set_password("a new password")
+    view.save()
+    ExportHandler().run_export_job(job)
+    job.refresh_from_db()
+    assert job.state == "failed"
+
+    # Changing the slug also fails a queued job.
+    response = api_client.post(
+        public_export_url(view),
+        data={"exporter_type": "json"},
+        format="json",
+        HTTP_BASEROW_VIEW_AUTHORIZATION=f"JWT {ViewHandler().encode_public_view_token(view)}",
+    )
+    assert response.status_code == HTTP_200_OK, response.json()
+    job = ExportJob.objects.exclude(id=job.id).get()
+    view.slug = "a-new-link"
+    view.save()
+    ExportHandler().run_export_job(job)
+    job.refresh_from_db()
+    assert job.state == "failed"
+
+
+@pytest.mark.django_db
 def test_public_export_job_endpoint_errors(data_fixture, api_client):
     # Tampered, malformed and unsigned ids.
     for job_id in ["garbage", "1", "abc.def.ghi"]:

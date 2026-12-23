@@ -17,7 +17,6 @@ from django.utils.translation import gettext as _
 from itsdangerous import BadSignature, URLSafeSerializer, URLSafeTimedSerializer
 from loguru import logger
 from opentelemetry import trace
-from rest_framework_simplejwt.settings import api_settings as jwt_settings
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.utils import datetime_from_epoch
 
@@ -56,6 +55,7 @@ from baserow.throttling.handler import consume_rate_limit
 from baserow.ws.tasks import broadcast_to_users
 
 from ..telemetry.utils import baserow_trace, baserow_trace_handler
+from .cache import mark_session_revoked
 from .emails import (
     AccountDeleted,
     AccountDeletionCanceled,
@@ -86,6 +86,7 @@ from .signals import user_password_changed
 from .utils import (
     SESSION_ID_CLAIM,
     get_refresh_token_session_hash,
+    get_refresh_token_session_id,
     normalize_email_address,
 )
 
@@ -998,7 +999,9 @@ class UserHandler:
     def blacklist_refresh_token(self, refresh_token: str, expires_at: datetime):
         """
         Blacklists the provided refresh token. This results in not being able to
-        generate access tokens anymore. The access does remain working until it expires.
+        generate access tokens anymore. The access tokens already generated keep
+        working until they expire, unless the session is revoked as well with
+        `revoke_refresh_token_session` or `revoke_session_access_tokens`.
 
         :param user: The user that owns the refresh token.
         :param refresh_token: The raw refresh token that must be blacklisted.
@@ -1038,10 +1041,21 @@ class UserHandler:
         hashed_token = generate_hash(refresh_token)
         return self.refresh_token_hash_is_blacklisted(hashed_token)
 
+    def revoke_session_access_tokens(self, refresh_token: RefreshToken):
+        """
+        Makes every access token issued for the same login as the provided refresh
+        token stop working.
+
+        :param refresh_token: A refresh token of the session whose access tokens
+            must be revoked.
+        """
+
+        mark_session_revoked(get_refresh_token_session_hash(refresh_token))
+
     def revoke_refresh_token_session(self, refresh_token: RefreshToken):
         """
         Revokes every refresh token rotated from the same login as the provided
-        refresh token.
+        refresh token, and every access token issued for that login.
 
         :param refresh_token: A refresh token of the session that must be revoked.
         """
@@ -1050,6 +1064,7 @@ class UserHandler:
             hashed_token=get_refresh_token_session_hash(refresh_token),
             defaults={"expires_at": datetime_from_epoch(refresh_token["exp"])},
         )
+        self.revoke_session_access_tokens(refresh_token)
 
     def refresh_token_session_is_revoked(self, refresh_token: RefreshToken) -> bool:
         """
@@ -1091,9 +1106,7 @@ class UserHandler:
             self.revoke_refresh_token_session(token)
             raise RefreshTokenAlreadyBlacklisted
 
-        token[SESSION_ID_CLAIM] = token.get(SESSION_ID_CLAIM) or token.get(
-            jwt_settings.JTI_CLAIM
-        )
+        token[SESSION_ID_CLAIM] = get_refresh_token_session_id(token)
         token.set_jti()
         return token
 

@@ -326,7 +326,32 @@ class DataSyncHandler:
                     "re-supplied."
                 )
 
-        kwargs = data_sync_type.prepare_values(user, dict(kwargs))
+        synced_keys = DataSyncSyncedProperty.objects.filter(
+            data_sync=data_sync
+        ).values_list("key", flat=True)
+        extends_sync = (
+            bool(set(synced_properties) - set(synced_keys))
+            or (
+                bool(kwargs.get("auto_add_new_properties"))
+                and not data_sync.auto_add_new_properties
+            )
+            or (bool(kwargs.get("two_way_sync")) and not data_sync.two_way_sync)
+        )
+        if (
+            extends_sync
+            and data_sync_type.extending_sync_requires_secrets
+            and any(
+                field not in kwargs
+                for field in data_sync_type.secret_field_dependencies
+            )
+        ):
+            raise DataSyncCredentialRequired(
+                "When syncing more columns or turning on two-way sync, the "
+                "credential must be re-supplied."
+            )
+        kwargs = data_sync_type.prepare_values(
+            user, dict(kwargs), instance=data_sync, extends_sync=extends_sync
+        )
         data_sync = set_allowed_attrs(kwargs, allowed_fields, data_sync)
         data_sync.save()
 

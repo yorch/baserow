@@ -23,6 +23,7 @@
 import { computed, ref, useAttrs } from 'vue'
 import { useNuxtApp } from '#app'
 import { useGenerateAIValues } from '@baserow/modules/ai_field/composables/useGenerateAIValues'
+import { canGenerateAIFieldValues } from '@baserow/modules/ai_field/utils/aiField'
 
 defineOptions({ inheritAttrs: false })
 
@@ -42,7 +43,7 @@ const props = defineProps({
   rowIsCreated: { type: Boolean, required: false, default: true },
 })
 
-const { $registry } = useNuxtApp()
+const { $registry, $hasPermission } = useNuxtApp()
 const output = ref(null)
 const attrs = useAttrs()
 
@@ -81,7 +82,16 @@ const forwarded = computed(() => ({
 
 // A row that isn't saved yet has nothing to generate a value for.
 const canGenerate = computed(
-  () => !props.readOnly && props.row?.id > 0 && props.rowIsCreated
+  () =>
+    !props.readOnly &&
+    props.row?.id > 0 &&
+    props.rowIsCreated &&
+    canGenerateAIFieldValues(
+      { $hasPermission, $registry },
+      props.field,
+      { id: props.field.table_id },
+      props.workspaceId
+    )
 )
 
 function generate() {

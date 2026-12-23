@@ -343,3 +343,21 @@ Historical context and design decisions for this fork. Keep this updated.
 - `site/` holds a zero-build static site (landing page plus `features.html`, `install.html`, `mcp.html`, `ci-cd.html`) with self-hosted OFL fonts (Instrument Serif, Instrument Sans, IBM Plex Mono) and screenshots copied from `docs/assets`.
 - `.github/workflows/pages.yml` uploads `site/` as the Pages artifact on pushes to `main` that touch `site/`, or on `workflow_dispatch`. Repository Pages source must be set to GitHub Actions.
 - The site lives at https://yorch.github.io/baserow/. The reveal animations are gated on a `js` class so the content stays visible without JavaScript.
+
+### Follow-up: remaining upstream security hardening ports (2026-12-23)
+
+PR #2 (merged) shipped the already-ported batch; the remaining conflicted upstream security hand-ports were ported in follow-up PR #5 on `upstream-security-followup` (#6920 was already implemented in the fork's rebuilt `contrib/sso` module on main and only needed verification):
+
+- #6951 revoke a login's access tokens on logout
+- #7156 validate the address of AI provider URLs (SSRF)
+- #7060 data sync change needs access to the new source/credential
+- #7188 stop queued public view exports after password/slug change (migration 0231 in the fork)
+- #7203 harden workflow action services returned by published applications
+- #7074 harden builder page and dispatch endpoints on published applications
+- #7199 MCP requests end quietly when the client hangs up
+- #6980 sign-out with an already invalid token doesn't error
+- #6920 SSO login with an unknown provider redirects to the sign-in error page (fork `sso` module)
+- #7171 realtime connection survives a row opened after a field type change
+- frontend `canGenerateAIFieldValues` gating for AI field generate actions
+
+Each port must stay MIT-only per the policy in `AGENTS.md` (only OSE MIT paths; never premium/enterprise code).

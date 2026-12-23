@@ -186,7 +186,7 @@ class BaserowMCPServer:
         """
 
         from starlette.applications import Starlette
-        from starlette.requests import Request
+        from starlette.requests import ClientDisconnect, Request
         from starlette.responses import JSONResponse, Response
         from starlette.routing import Mount, Route
 
@@ -312,7 +312,14 @@ class BaserowMCPServer:
                         await response(scope, receive, send)
                         return
 
-                    body = await request.body()
+                    try:
+                        body = await request.body()
+                    except ClientDisconnect:
+                        logger.debug(
+                            "MCP client disconnected before sending the full body."
+                        )
+                        return
+
                     body_sent = False
 
                     async def replay():

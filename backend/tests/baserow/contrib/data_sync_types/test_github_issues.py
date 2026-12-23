@@ -6,7 +6,10 @@ import responses
 from responses import matchers
 
 from baserow.contrib.data_sync_types.models import GitHubIssuesDataSync
-from baserow.contrib.database.data_sync.exceptions import SyncError
+from baserow.contrib.database.data_sync.exceptions import (
+    DataSyncCredentialRequired,
+    SyncError,
+)
 from baserow.contrib.database.data_sync.handler import DataSyncHandler
 from baserow.contrib.database.data_sync.models import DataSyncSyncedProperty
 from baserow.contrib.database.data_sync.registries import data_sync_type_registry
@@ -74,6 +77,40 @@ def _add_pages(pages, link=None):
             )
         ],
     )
+
+
+@pytest.mark.django_db
+def test_github_changing_source_or_extending_needs_token(data_fixture):
+    user, handler, data_sync = _create(data_fixture, ["id"])
+
+    with pytest.raises(DataSyncCredentialRequired):
+        handler.update_data_sync_table(
+            user=user,
+            data_sync=data_sync,
+            synced_properties=["id"],
+            github_issues_owner="other",
+        )
+    with pytest.raises(DataSyncCredentialRequired):
+        handler.update_data_sync_table(
+            user=user,
+            data_sync=data_sync,
+            synced_properties=["id"],
+            github_issues_repo="other",
+        )
+    with pytest.raises(DataSyncCredentialRequired):
+        handler.update_data_sync_table(
+            user=user,
+            data_sync=data_sync,
+            synced_properties=["id", "title"],
+        )
+
+    updated = handler.update_data_sync_table(
+        user=user,
+        data_sync=data_sync,
+        synced_properties=["id", "title"],
+        github_issues_api_token="new-token",
+    )
+    assert updated.github_issues_api_token == "new-token"
 
 
 @pytest.mark.django_db
