@@ -30,6 +30,7 @@
         :option="option"
         :stack-id="stackId"
         :can-create-row="canCreateRow"
+        :can-edit-stack="canEditStack"
         @create-row="$emit('create-row', stackId)"
         @edit="$emit('edit-stack', option)"
         @delete="$emit('delete-stack', option)"
@@ -72,6 +73,7 @@ const props = defineProps({
   draggingRowId: { type: Number, required: false, default: null },
   readOnly: { type: Boolean, required: false, default: false },
   canCreateRow: { type: Boolean, required: false, default: false },
+  canEditStack: { type: Boolean, required: false, default: true },
 })
 const emit = defineEmits([
   'stack-enter',

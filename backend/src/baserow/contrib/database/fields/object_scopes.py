@@ -3,6 +3,7 @@ from django.db.models import Q, QuerySet
 from baserow.contrib.database.models import Field
 from baserow.contrib.database.object_scopes import DatabaseObjectScopeType
 from baserow.contrib.database.table.object_scopes import DatabaseTableObjectScopeType
+from baserow.contrib.database.views.object_scopes import DatabaseViewObjectScopeType
 from baserow.core.object_scopes import (
     ApplicationObjectScopeType,
     WorkspaceObjectScopeType,
@@ -43,5 +44,10 @@ class FieldObjectScopeType(ObjectScopeType):
 
         if scope_type.type == DatabaseTableObjectScopeType.type:
             return Q(table__in=[s.id for s in scopes])
+
+        if scope_type.type == DatabaseViewObjectScopeType.type:
+            # A restricted view role applies to the fields of its table, so its
+            # editors can write the cells of the rows they edit in the view.
+            return Q(table__view__in=[s.id for s in scopes])
 
         raise TypeError("The given type is not handled.")

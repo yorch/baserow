@@ -19,8 +19,9 @@
         :decorations-by-place="decorationsByPlace"
         :workspace-id="database.workspace.id"
         :dragging-row-id="draggingRow ? draggingRow.id : null"
-        :read-only="readOnly || !canUpdateField"
+        :read-only="readOnly"
         :can-create-row="canCreateRow"
+        :can-edit-stack="canUpdateField"
         @stack-enter="stackEnter"
         @card-down="cardDown"
         @card-enter="cardEnter"
@@ -296,11 +297,16 @@ export default {
       }
       const canMove =
         !this.readOnly &&
-        this.$hasPermission(
+        (this.$hasPermission(
           'database.table.move_row',
           this.table,
           this.database.workspace.id
-        )
+        ) ||
+          this.$hasPermission(
+            'database.table.view.move_row',
+            this.view,
+            this.database.workspace.id
+          ))
       this.pointerDown = {
         row,
         x: event.clientX,

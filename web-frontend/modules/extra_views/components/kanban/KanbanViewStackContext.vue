@@ -7,13 +7,13 @@
           {{ $t('kanbanViewStackContext.createCard') }}
         </a>
       </li>
-      <li v-if="option" class="context__menu-item">
+      <li v-if="option && canEditStack" class="context__menu-item">
         <a class="context__menu-item-link" @click="emitAndHide('edit')">
           <i class="context__menu-item-icon iconoir-edit-pencil"></i>
           {{ $t('kanbanViewStackContext.editStack') }}
         </a>
       </li>
-      <li v-if="option" class="context__menu-item">
+      <li v-if="option && canEditStack" class="context__menu-item">
         <a
           class="context__menu-item-link context__menu-item-link--delete"
           @click="emitAndHide('delete')"
@@ -33,6 +33,7 @@ defineProps({
   option: { type: Object, required: false, default: null },
   stackId: { type: String, required: true },
   canCreateRow: { type: Boolean, required: false, default: false },
+  canEditStack: { type: Boolean, required: false, default: true },
 })
 const emit = defineEmits(['create-row', 'edit', 'delete'])
 

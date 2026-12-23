@@ -342,7 +342,7 @@ test.describe("Restricted view editors", () => {
     await expect(modal).toBeHidden();
     await kanban.expectStackCount("Done", 0);
     await expect(
-      page.locator(".kanban-view__stack-card:visible", { hasText: "Echo" })
+      page.locator(".kanban-view-stack__card:visible", { hasText: "Echo" })
     ).toHaveCount(0);
   });
 

@@ -14,14 +14,14 @@ export class KanbanPage {
 
   async goTo(database: Database, table: Table, view: View): Promise<void> {
     await openTableAs(this.page, this.user, database, table, view);
-    await expect(this.page.locator(".kanban-view__stack").first()).toBeVisible({
+    await expect(this.page.locator(".kanban-view-stack").first()).toBeVisible({
       timeout: 25_000,
     });
   }
 
   stack(option: string): Locator {
-    return this.page.locator(".kanban-view__stack", {
-      has: this.page.locator(".kanban-view__option", {
+    return this.page.locator(".kanban-view-stack", {
+      has: this.page.locator(".kanban-view-stack__title", {
         hasText: new RegExp(
           `^\\s*${option.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`,
         ),
@@ -31,7 +31,7 @@ export class KanbanPage {
 
   /** The cards shown in the stack; buffer slots without a row stay hidden. */
   cards(option: string): Locator {
-    return this.stack(option).locator(".kanban-view__stack-card:visible");
+    return this.stack(option).locator(".kanban-view-stack__card:visible");
   }
 
   card(option: string, text: string): Locator {
@@ -39,10 +39,11 @@ export class KanbanPage {
   }
 
   async expectStackCount(option: string, count: number): Promise<void> {
-    await expect(this.stack(option).locator(".kanban-view__count")).toHaveText(
-      new RegExp(`^\\s*${count}\\s*$`),
-      { timeout: 10_000 },
-    );
+    await expect(
+      this.stack(option).locator(".kanban-view-stack__count"),
+    ).toHaveText(new RegExp(`^\\s*${count}\\s*$`), {
+      timeout: 10_000,
+    });
     await expect(this.cards(option)).toHaveCount(count, { timeout: 10_000 });
   }
 
@@ -54,7 +55,7 @@ export class KanbanPage {
   ): Promise<void> {
     const cardBox = await this.card(fromOption, text).boundingBox();
     const targetBox = await this.stack(toOption)
-      .locator(".kanban-view__stack-cards")
+      .locator(".kanban-view-stack__cards")
       .boundingBox();
     if (cardBox === null || targetBox === null) {
       throw new Error(`Expected card "${text}" and stack "${toOption}".`);
@@ -72,9 +73,12 @@ export class KanbanPage {
     await this.page.mouse.up();
   }
 
-  /** Opens the create row modal from the "+" at the bottom of the stack. */
+  /** Opens the create row modal from the stack context menu. */
   async openCreateRowModal(option: string): Promise<Locator> {
-    await this.stack(option).locator(".kanban-view__stack-foot button").click();
+    await this.stack(option).locator(".kanban-view-stack__more").click();
+    await this.page
+      .locator(".context__menu-item-link", { hasText: "Create card" })
+      .click();
     const modal = this.page.locator(".modal__box", {
       has: this.page.locator(".row-modal__title"),
     });

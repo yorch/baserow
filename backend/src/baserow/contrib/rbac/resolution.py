@@ -594,6 +594,9 @@ def compute_operation_decision(
             entry_scope_type = object_scope_type_registry.get(entry.key[0])
             if not object_scope_type_registry.scope_type_includes_scope_type(
                 entry_scope_type, scope_type
+            ) and not (
+                # A restricted view role applies to the fields of its table.
+                key_type == "database_field" and entry.key[0] == "database_view"
             ):
                 continue
             object_ids = get_object_ids_in_scope(scope_type, entry, memo)
