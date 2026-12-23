@@ -12,6 +12,23 @@
     return
   }
 
+  /** Builds the inline SVG icons from the fixed markup, without innerHTML. */
+  var SVG_NS = 'http://www.w3.org/2000/svg'
+  function svgIcon(pathData, strokeWidth) {
+    var svg = document.createElementNS(SVG_NS, 'svg')
+    svg.setAttribute('viewBox', '0 0 24 24')
+    svg.setAttribute('fill', 'none')
+    svg.setAttribute('stroke', 'currentColor')
+    svg.setAttribute('stroke-width', strokeWidth)
+    svg.setAttribute('stroke-linecap', 'round')
+    svg.setAttribute('stroke-linejoin', 'round')
+    svg.setAttribute('aria-hidden', 'true')
+    var path = document.createElementNS(SVG_NS, 'path')
+    path.setAttribute('d', pathData)
+    svg.appendChild(path)
+    return svg
+  }
+
   function mount() {
     var host = document.createElement('div')
     host.id = config.id
@@ -65,20 +82,19 @@
     if (iconOnly) {
       button.setAttribute('aria-label', config.title)
     }
-    button.innerHTML =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
-      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-      '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>'
+    button.appendChild(
+      svgIcon(
+        'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z',
+        '2'
+      )
+    )
     if (!iconOnly) {
       var text = document.createElement('span')
       text.textContent = label
       button.appendChild(text)
       var chevron = document.createElement('span')
       chevron.className = 'chevron'
-      chevron.innerHTML =
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" ' +
-        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<path d="M6 15l6-6 6 6"/></svg>'
+      chevron.appendChild(svgIcon('M6 15l6-6 6 6', '2.5'))
       button.appendChild(chevron)
     }
 
