@@ -38,6 +38,14 @@ def get_legacy_model() -> AssistantModel | None:
     """
 
     value = (settings.BASEROW_ASSISTANT_LLM_MODEL or "").strip()
+    if not value:
+        return None
+    # The deprecated variable was also written `provider/model`; a slash before any
+    # colon is the separator, the rest of the value is the model identifier.
+    slash = value.find("/")
+    colon = value.find(":")
+    if slash != -1 and (colon == -1 or slash < colon):
+        value = value.replace("/", ":", 1)
     provider_type, separator, model_identifier = value.partition(":")
     if not separator or not provider_type or not model_identifier:
         return None
