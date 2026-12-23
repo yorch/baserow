@@ -48,8 +48,8 @@ class ServerLocalAddressValidator(advocate.AddrValidator):
         super().__init__(autodetect_local_addresses=False)
         self.port_whitelist = set()
 
-    def is_ip_allowed(self, addr_ip, _local_addresses=None):
-        return not is_server_local_address(ipaddress.ip_address(addr_ip))
+    def is_ip_allowed(self, ip, local_addresses=None):
+        return not is_server_local_address(ipaddress.ip_address(ip))
 
 
 class DataSyncHTTPAdapter(ValidatingHTTPAdapter):
