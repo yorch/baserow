@@ -235,7 +235,7 @@ test("a stop during a slow tool waits for the tool and keeps what it made", asyn
 
     await release(holdKey);
     await expect(kuma.lastRunOutcome()).toHaveText(
-      "You stopped Kuma. Any changes already saved are kept.",
+      "Halted. Whatever Kuma had already changed stays in place.",
       { timeout: 30_000 }
     );
     await kuma.expectIdle();

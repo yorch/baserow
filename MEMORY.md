@@ -322,3 +322,12 @@ Historical context and design decisions for this fork. Keep this updated.
 - New `.github/workflows/publish-images.yml` (`workflow_dispatch`) builds and pushes the four production images without waiting for the test jobs; `publish_rolling` moves `develop-latest`/`latest`.
 - Image naming aligned to `ghcr.io/yorch/baserow/<image>` in `justfile` (heroku/render/apache), `docs/development/building-and-running-production-images.md`, `docs/installation/ai-assistant.md`, `docs/installation/configuration.md` and `deploy/all-in-one/docker-compose.yml`; `docker-compose.no-caddy.yml` now uses `BASEROW_VERSION`.
 - Public builder serializer crashed with `The field 'password_field_id' was declared on serializer ... but has not been included in the 'fields' option`: `LocalBaserowPasswordAppAuthProviderType` and `SamlAppAuthProviderType` now set `public_serializer_field_overrides` (test in `test_app_auth_provider_types.py`). The other e2e failures predate this change: upstream specs against rebuilt features (closed shadow root widget, `.html-element__editor`, agent permissions UI, "Kuma AI" fixture entry).
+
+### CI on main: E2E shard 1 green-up (2026-12-23)
+
+- `test-e2e` hit the 60 minute job timeout once fewer tests failed fast; raised to 90.
+- Custom head HTML of published builder pages is now injected as the raw fragment in SSR (`builder_extras/server/plugins/builderHeadHtml.js`, `event.context.baserowBuilderHeadHtml`) instead of `useHead`, which reordered the tags and dropped the author's order.
+- HTML element in the editor gets `.html-element__editor` (the preview iframe ignores pointer events so clicks select the element) and measures the iframe body height, so short content shrinks again.
+- Website widget uses an open shadow root (upstream behaviour, still isolated; Playwright can reach it). Assistant sidebar item is "Kuma AI" and the panel shows the spec's status line (thinking/answering/stopping).
+- Participation rule labels follow the spec wording ("Who can approve tool calls", "Editors and higher", "Specific users or teams").
+- E2E adapted to the fork: agent trigger identity gets VIEWER (RBAC is always on, new identities default to NO_ACCESS), kuma panel selectors target the rebuilt assistant panel, and the conversation audience tests use the inline custom rule (people only) instead of the upstream modal and teams.

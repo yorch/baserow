@@ -2,6 +2,15 @@
   position: relative;
 }
 
+.html-element__editor {
+  position: relative;
+
+  // Clicks select the element in the editor instead of reaching the preview.
+  .html-element__iframe {
+    pointer-events: none;
+  }
+}
+
 .html-element__iframe {
   display: block;
   border: none;

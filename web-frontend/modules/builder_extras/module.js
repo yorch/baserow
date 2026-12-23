@@ -1,4 +1,9 @@
-import { defineNuxtModule, addPlugin, createResolver } from 'nuxt/kit'
+import {
+  defineNuxtModule,
+  addNitroPlugin,
+  addPlugin,
+  createResolver,
+} from 'nuxt/kit'
 import { locales } from '../../config/locales.js'
 
 export default defineNuxtModule({
@@ -10,6 +15,7 @@ export default defineNuxtModule({
     const { resolve } = createResolver(import.meta.url)
 
     addPlugin(resolve('./plugin.js'))
+    addNitroPlugin(resolve('./server/plugins/builderHeadHtml.js'))
 
     // The styles of the builder extras components, next to the ones of the other modules.
     nuxt.options.css.push(resolve('./assets/scss/default.scss'))

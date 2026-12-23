@@ -49,6 +49,7 @@
         :sending="sending"
         :running="running"
         :stopping="stopping"
+        :activity="activity"
         :error="error"
         :send-label="$t('assistantPanel.send')"
         :stop-label="$t('assistantPanel.stop')"
@@ -100,6 +101,15 @@ const uiLocation = computed(() => store.getters['assistant/uiLocation'])
 const hasChat = computed(() => messages.value.length > 0)
 const running = computed(() => !!follower.value)
 const stopping = computed(() => isStopping(follower.value))
+const activity = computed(() => {
+  if (!follower.value) return ''
+  if (stopping.value) return t('assistant.statusStopping')
+  const view = follower.value.view
+  if (view?.progress) return view.progress
+  return view?.text
+    ? t('assistant.statusAnswering')
+    : t('assistant.statusThinking')
+})
 const title = computed(() =>
   view.value === 'history'
     ? t('assistantPanel.history')

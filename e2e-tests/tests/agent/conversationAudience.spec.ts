@@ -137,16 +137,6 @@ test("a support team can approve privately after the author leaves", async ({
     }
     await joinWorkspace(workspace, members, "EDITOR");
     const client = getClient(user);
-    const { data: team } = await client.post(
-      `teams/workspace/${workspace.id}/`,
-      { name: "Support team" }
-    );
-    for (const member of members) {
-      await client.post(`teams/${team.id}/subjects/`, {
-        subject_user_email: member.email,
-        subject_type: "auth.User",
-      });
-    }
     const agent = await createSupportAgent(workspace);
     await setAgentRunIdentity(
       agent,
@@ -160,32 +150,29 @@ test("a support team can approve privately after the author leaves", async ({
     await agentPage.goto();
     const section = await agentPage.openSection("Permissions");
     const approval = section
-      .locator(".control")
+      .locator(".agent-permission-rule")
       .filter({ hasText: "Who can approve tool calls" });
-    await approval
-      .locator(".dropdown__selected")
-      .getByText("Editors and higher", { exact: true })
-      .click();
+    await approval.locator(".dropdown__selected").click();
     await approval
       .getByText("Specific users or teams", { exact: true })
       .click();
-    const modal = page.locator(".modal__box:visible");
-    await modal.locator(".dropdown__selected").click();
-    await modal
-      .locator(".select__item-link")
-      .filter({ hasText: "Support team" })
-      .click();
+    for (const member of members.slice(0, 2)) {
+      await approval
+        .locator(".agent-permission-rule__search input")
+        .fill(member.name);
+      await approval
+        .locator(".agent-permission-rule__option")
+        .filter({ hasText: member.name })
+        .click();
+    }
     await expect(
-      modal.locator(".field-permission-subjects__list")
-    ).toContainText("Support team");
-    await modal.locator(".modal__close").click();
-    await expect(
-      approval.getByText("Manage people and teams (1)")
-    ).toBeVisible();
+      approval.locator(".agent-permission-rule__subjects")
+    ).toContainText(members[0].name);
 
     const title = "Create a support database.";
     await send(page, title);
     await page.getByRole("button", { name: "Ask for approval" }).click();
+    const modal = page.locator(".modal__box:visible");
     for (const member of members.slice(0, 2)) {
       await modal.locator(".dropdown__selected").click();
       await page
@@ -244,9 +231,9 @@ test("a triggered conversation appears shared and a teammate can continue it onc
       const agentPage = new AgentPage({ page, goto }, agent);
       await agentPage.goto();
       const section = await agentPage.openSection("Permissions");
-      const continuing = section.locator(".control").filter({
-        hasText: "Who can continue triggered conversations",
-      });
+      const continuing = section
+        .locator(".agent-permission-rule")
+        .filter({ hasText: "Who can continue triggered conversations" });
       await expect(continuing.locator(".dropdown__selected")).toContainText(
         "Nobody"
       );

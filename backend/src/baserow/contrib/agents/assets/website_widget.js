@@ -15,7 +15,7 @@
   function mount() {
     var host = document.createElement('div')
     host.id = config.id
-    var root = host.attachShadow({ mode: 'closed' })
+    var root = host.attachShadow({ mode: 'open' })
     var side = config.position === 'bottom_left' ? 'left' : 'right'
     var label = config.text || ''
     var iconOnly = label === ''

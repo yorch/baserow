@@ -17,11 +17,7 @@ import {
   HTMLElementType,
 } from '@baserow/modules/builder_extras/elementTypes'
 import { CustomCodeBuilderSettingsType } from '@baserow/modules/builder_extras/builderSettingTypes'
-import {
-  HEAD_HTML_STATE_KEY,
-  fetchHeadHtml,
-  parseHeadHtml,
-} from '@baserow/modules/builder_extras/utils/headHtml'
+import { fetchHeadHtml } from '@baserow/modules/builder_extras/utils/headHtml'
 import { RowsEnterViewWebhookEventType } from '@baserow/modules/builder_extras/webhookEventTypes'
 
 export default defineNuxtPlugin({
@@ -62,14 +58,9 @@ export default defineNuxtPlugin({
       new RowsEnterViewWebhookEventType(context)
     )
 
-    // The custom head HTML must be part of the server rendered page. It's fetched
-    // while rendering, kept in the payload and added to the head on both sides.
-    const addHeadHtml = (html) => {
-      const entries = parseHeadHtml(html)
-      if (Object.keys(entries).length > 0) {
-        nuxtApp.runWithContext(() => useHead(entries))
-      }
-    }
+    // The custom head HTML must be part of the server rendered page, in the order
+    // it was written. It's fetched while rendering and the raw fragment is added
+    // to the head by the Nitro plugin (`server/plugins/builderHeadHtml.js`).
     if (import.meta.server) {
       nuxtApp.hook('builder:render', async ({ builder, mode }) => {
         // The head HTML can hold scripts, which must not run where they could act
@@ -90,13 +81,10 @@ export default defineNuxtPlugin({
           mode,
           headers,
         })
-        nuxtApp.runWithContext(() => {
-          useState(HEAD_HTML_STATE_KEY).value = html
-        })
-        addHeadHtml(html)
+        if (html) {
+          useRequestEvent().context.baserowBuilderHeadHtml = html
+        }
       })
-    } else {
-      addHeadHtml(nuxtApp.payload.state?.[`$s${HEAD_HTML_STATE_KEY}`])
     }
   },
 })

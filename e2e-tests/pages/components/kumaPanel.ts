@@ -7,7 +7,7 @@ export class KumaPanel {
 
   constructor(page: Page) {
     this.page = page;
-    this.panel = page.locator(".assistant");
+    this.panel = page.locator(".assistant-panel");
   }
 
   /** A new tab on `url`, whose panel opens by itself because another tab left it open. */
@@ -42,7 +42,7 @@ export class KumaPanel {
   }
 
   async send(message: string): Promise<void> {
-    const input = this.panel.locator(".assistant__input-textarea");
+    const input = this.panel.locator(".chat-composer textarea");
     await input.fill(message);
     await input.press("Enter");
   }
@@ -60,30 +60,28 @@ export class KumaPanel {
 
   async expectIdle(): Promise<void> {
     await expect(
-      this.panel.locator(".assistant__input-status")
-    ).not.toHaveClass(/is-running/, { timeout: 60_000 });
+      this.panel.locator(".chat-composer__button--stop")
+    ).toHaveCount(0, { timeout: 60_000 });
   }
 
   /** What the panel says Kuma is doing, above the input. */
   status(): Locator {
-    return this.panel.locator(".assistant__status-message");
+    return this.panel.locator(".chat-composer__activity-text");
   }
 
   async stop(): Promise<void> {
-    await this.panel.locator(".assistant__send-button--is-running").click();
+    await this.panel.locator(".chat-composer__button--stop").click();
   }
 
   /** The note under the last AI message when its run stopped or failed. */
   lastRunOutcome(): Locator {
     return this.panel
-      .locator(
-        ".chat-message:not(.chat-message--own) .assistant__message-run-outcome"
-      )
+      .locator(".chat-message:not(.chat-message--own) .chat-message__note")
       .last();
   }
 
   async openLatestChat(): Promise<void> {
-    await this.panel.getByTitle("Chat History").click();
-    await this.page.locator(".select__item-link:visible").first().click();
+    await this.panel.getByRole("button", { name: "Chat history" }).click();
+    await this.page.locator(".assistant-history__item").first().click();
   }
 }
