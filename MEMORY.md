@@ -366,3 +366,9 @@ Each port must stay MIT-only per the policy in `AGENTS.md` (only OSE MIT paths; 
 
 - Public branding is now "Baserow fork (unofficial)" / "unofficial MIT fork of Baserow": the site header badge, titles, descriptions and footer plus the README heading say unofficial fork and carry a "not affiliated with or endorsed by Baserow B.V.; Baserow is a trademark of Baserow B.V." disclaimer.
 - Code identifiers stay as they are (`baserow.*` packages, `BASEROW_*` env vars, `ghcr.io/yorch/baserow/*` images) because MIT covers the code but not the name, and renaming internals would be huge churn for no legal gain.
+
+### OpenBaserow name on the site and README (2026-12-23)
+
+- The site and README now brand the fork as **OpenBaserow** (unofficial MIT fork of Baserow): wordmark, titles, descriptions, hero/lede, footer and README heading/intro use OpenBaserow, while keeping "derived from Baserow, created by Baserow B.V." attribution and the trademark/affiliation disclaimer ("OpenBaserow is not affiliated with or endorsed by Baserow B.V. Baserow is a trademark of Baserow B.V.").
+- Code identifiers, repo name, packages, env vars and image paths (`ghcr.io/yorch/baserow/*`) are unchanged; the site and README say the repository/images still live under `yorch/baserow`.
+- Note: "OpenBaserow" still contains the upstream name, so the disclaimer stays.

@@ -1,6 +1,6 @@
-## Baserow fork (unofficial): the fully open-source no-code platform for your data, AI agents, and apps
+## OpenBaserow (unofficial MIT fork of Baserow): the fully open-source no-code platform for your data, AI agents, and apps
 
-Baserow is an open-source no-code platform where your team and AI agents work on the
+OpenBaserow is an open-source no-code platform where your team and AI agents work on the
 same data. Organize your data in a shared database, then build AI agents,
 automations, applications, and dashboards on top of it, all without writing code.
 Self-host it on your own infrastructure to keep full control of your data.
@@ -11,10 +11,10 @@ feature that is a paid premium or enterprise add-on upstream was rebuilt as orig
 MIT code and is **included and always on**: there are no editions, licence keys, seat
 limits or upsell screens, and **no telemetry**.
 
-This fork is not affiliated with or endorsed by Baserow B.V. Baserow is a trademark of
-Baserow B.V.
+OpenBaserow is the name this fork uses for the project. It is not affiliated with or
+endorsed by Baserow B.V.; Baserow is a trademark of Baserow B.V.
 
-The platform has five builders that work together:
+OpenBaserow has five builders that work together:
 
 - **Databases**: a spreadsheet-like database that combines ease of use with powerful
   data organization.
@@ -69,17 +69,17 @@ docker run -v baserow_data:/baserow/data -p 80:80 -p 443:443 ghcr.io/yorch/baser
 > [docs/installation/fresh-installs-only.md](docs/installation/fresh-installs-only.md)
 > for how to move your data.
 
-![Baserow database builder](docs/assets/screenshot.png "Baserow database builder screenshot")
+![OpenBaserow database builder](docs/assets/screenshot.png "OpenBaserow database builder screenshot")
 
-![Baserow Kuma AI assistant](docs/assets/screenshot_kuma.png "Baserow Kuma AI assistant screenshot")
+![OpenBaserow Kuma AI assistant](docs/assets/screenshot_kuma.png "OpenBaserow Kuma AI assistant screenshot")
 
-![Baserow agent builder](docs/assets/screenshot_agent_builder.png "Baserow agent builder screenshot")
+![OpenBaserow agent builder](docs/assets/screenshot_agent_builder.png "OpenBaserow agent builder screenshot")
 
-![Baserow automation builder](docs/assets/screenshot_automation_builder.png "Baserow automation builder screenshot")
+![OpenBaserow automation builder](docs/assets/screenshot_automation_builder.png "OpenBaserow automation builder screenshot")
 
-![Baserow application builder](docs/assets/screenshot_application_builder.png "Baserow application builder screenshot")
+![OpenBaserow application builder](docs/assets/screenshot_application_builder.png "OpenBaserow application builder screenshot")
 
-![Baserow dashboard builder](docs/assets/screenshot_dashboard_builder.png "Baserow dashboard builder screenshot")
+![OpenBaserow dashboard builder](docs/assets/screenshot_dashboard_builder.png "OpenBaserow dashboard builder screenshot")
 
 ## Get Involved
 
@@ -130,7 +130,7 @@ schema at `/api/schema.json`.
 
 ## Development environment
 
-If you want to contribute to Baserow you can setup a development environment like so:
+If you want to contribute to OpenBaserow you can setup a development environment like so:
 
 ```bash
 git clone https://github.com/yorch/baserow.git
@@ -140,23 +140,23 @@ just dc-dev build --parallel
 just dc-dev up -d
 ```
 
-The Baserow development environment is now running.
+The OpenBaserow development environment is now running.
 Visit [http://localhost:3000](http://localhost:3000) in your browser to see a working
 version in development mode with hot code reloading and other dev features enabled.
 
 More detailed instructions and more information about the development environment can be
 found at [docs/development/development-environment.md](./docs/development/development-environment.md).
 
-## Why Baserow?
+## Why OpenBaserow?
 
-Baserow is open source and can be self-hosted. That gives you **full data ownership**,
+OpenBaserow is open source and can be self-hosted. That gives you **full data ownership**,
 **no vendor lock-in**, and **room to scale**, which closed tools like Airtable can't
 offer. Start with your data in a simple spreadsheet-like interface, and build your
 AI agents, automations, apps, and dashboards from there.
 
 ## Licensing and upstream contributions
 
-This fork is distributed under the MIT license (see `LICENSE`) and is derived from
+OpenBaserow is distributed under the MIT license (see `LICENSE`) and is derived from
 [Baserow](https://github.com/baserow/baserow). Written content in `docs/` is CC BY-SA
 4.0 and third-party components keep their own licenses
 ([THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)).
@@ -172,7 +172,7 @@ policy.
 
 ## Meta
 
-Distributed under the MIT license, see `LICENSE`. This fork is derived from
+Distributed under the MIT license, see `LICENSE`. OpenBaserow is derived from
 [Baserow](https://github.com/baserow/baserow), created by Baserow B.V., and keeps its
 copyright notice. It is an independent, unofficial fork and is not affiliated with or
 endorsed by Baserow B.V.; Baserow is a trademark of Baserow B.V. Components under other
@@ -181,6 +181,6 @@ licenses (such as the Inter font and the documentation) are listed in
 
 Version: 3.0.0
 
-The repository of this fork can be found at https://github.com/yorch/baserow.
+The repository of OpenBaserow can be found at https://github.com/yorch/baserow.
 
 The changelog can be found [here](./changelog.md).
