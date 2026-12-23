@@ -55,7 +55,7 @@ async function openEditorGrid(page: Page, view: View): Promise<GridPage> {
 }
 
 async function openSecondEditorGrid(
-  browser: Browser,
+  browser: Browser
 ): Promise<{ context: BrowserContext; grid: GridPage }> {
   const context = await browser.newContext();
   try {
@@ -78,7 +78,7 @@ async function openEditorKanban(page: Page): Promise<KanbanPage> {
 async function expectToast(
   page: Page,
   title: string,
-  message: string,
+  message: string
 ): Promise<void> {
   const toast = page.locator(".toast", {
     has: page.locator(".toast__title", { hasText: title }),
@@ -89,12 +89,12 @@ async function expectToast(
 
 function rowsBatchResponse(
   page: Page,
-  method: "POST" | "PATCH",
+  method: "POST" | "PATCH"
 ): Promise<Response> {
   return page.waitForResponse(
     (response) =>
       response.url().includes(`/database/rows/table/${g.table.id}/batch/`) &&
-      response.request().method() === method,
+      response.request().method() === method
   );
 }
 
@@ -109,7 +109,7 @@ async function pasteSelectOptions(page: Page, labels: string[]): Promise<void> {
     const text = values.map((option) => option.value).join("\n");
     localStorage.setItem(
       "baserow.clipboardData",
-      JSON.stringify({ text, json: values.map((option) => [option]) }),
+      JSON.stringify({ text, json: values.map((option) => [option]) })
     );
     const data = new DataTransfer();
     data.setData("text/plain", text);
@@ -118,16 +118,12 @@ async function pasteSelectOptions(page: Page, labels: string[]): Promise<void> {
         bubbles: true,
         cancelable: true,
         clipboardData: data,
-      }),
+      })
     );
   }, options);
 }
 
-// The `restricted` ownership type is specified in
-// docs/reimplementation/specs/views_personal_survey_coloring.md but not implemented:
-// only `collaborative` and `personal` are registered in view_ownership_type_registry,
-// so `createRestrictedView` answers 400. Parked until the ownership type lands.
-test.describe.fixme("Restricted view editors", () => {
+test.describe("Restricted view editors", () => {
   // One worker in order: the tests share the table, the editor and the license.
   test.describe.configure({ mode: "default" });
 
@@ -162,7 +158,7 @@ test.describe.fixme("Restricted view editors", () => {
         view,
         g.fieldByName.Status,
         "single_select_not_equal",
-        doneOptionId,
+        doneOptionId
       );
     }
     northWithoutDefault = await createNorthView("North");
@@ -181,7 +177,7 @@ test.describe.fixme("Restricted view editors", () => {
           scopeType: "database_view" as const,
           scopeId: view.id,
           role: "EDITOR",
-        }),
+        })
       ),
     ]);
   });
@@ -238,7 +234,7 @@ test.describe.fixme("Restricted view editors", () => {
       await expectToast(
         page,
         "Row hidden",
-        "The row no longer matches the filters of this view",
+        "The row no longer matches the filters of this view"
       );
       await grid.expectPrimaryNotVisible("Alpha");
       await grid.expectRowCount(2);
@@ -258,7 +254,7 @@ test.describe.fixme("Restricted view editors", () => {
   }) => {
     test.skip(
       browserName !== "chromium",
-      "Playwright cannot deliver clipboard data to Firefox.",
+      "Playwright cannot deliver clipboard data to Firefox."
     );
     const grid = await openEditorGrid(page, openWork);
     const other = await openSecondEditorGrid(browser);
@@ -280,7 +276,7 @@ test.describe.fixme("Restricted view editors", () => {
       await expectToast(
         page,
         "Rows hidden",
-        "2 rows no longer match the filters of this view",
+        "2 rows no longer match the filters of this view"
       );
       await grid.expectRowCount(1);
       await grid.expectPrimaryText(0, "Bravo");
@@ -310,13 +306,13 @@ test.describe.fixme("Restricted view editors", () => {
     await kanban.dragCardToStack("Todo", "Alpha", "Done");
     const [item] = (await updated).request().postDataJSON().items;
     expect(item[`field_${g.fieldByName.Status.id}`]).toBe(
-      g.getOptionId("Status", "Done"),
+      g.getOptionId("Status", "Done")
     );
 
     await expectToast(
       page,
       "Row hidden",
-      "The row no longer matches the filters of this view",
+      "The row no longer matches the filters of this view"
     );
     await kanban.expectStackCount("Done", 0);
     await kanban.expectStackCount("Todo", 1);
@@ -341,12 +337,12 @@ test.describe.fixme("Restricted view editors", () => {
     await expectToast(
       page,
       "Row hidden",
-      "The new row doesn't match the filters of this view",
+      "The new row doesn't match the filters of this view"
     );
     await expect(modal).toBeHidden();
     await kanban.expectStackCount("Done", 0);
     await expect(
-      page.locator(".kanban-view__stack-card:visible", { hasText: "Echo" }),
+      page.locator(".kanban-view__stack-card:visible", { hasText: "Echo" })
     ).toHaveCount(0);
   });
 
@@ -363,7 +359,7 @@ test.describe.fixme("Restricted view editors", () => {
     await expectToast(
       page,
       "Row hidden",
-      "The row no longer matches the filters of this view",
+      "The row no longer matches the filters of this view"
     );
     await expect(grid.rowEditModal()).toHaveCount(0);
     await expect(page).not.toHaveURL(/\/row\/\d+/);
@@ -388,7 +384,7 @@ test.describe.fixme("Restricted view editors", () => {
       grid
         .rowEditModal()
         .locator(".row-modal__field-item", { hasText: "Status" })
-        .locator(".select-options__dropdown-selected"),
+        .locator(".select-options__dropdown-selected")
     ).toHaveText(/^\s*Done\s*$/);
     await expect(grid.rowEditModal()).toBeVisible();
 
@@ -396,7 +392,7 @@ test.describe.fixme("Restricted view editors", () => {
     await grid.expectPrimaryNotVisible("Alpha");
     await grid.expectRowCount(2);
     await expect(page.locator(".toast", { hasText: "Row hidden" })).toHaveCount(
-      0,
+      0
     );
   });
 
@@ -415,7 +411,7 @@ test.describe.fixme("Restricted view editors", () => {
     await expectToast(
       page,
       "Row hidden",
-      "The new row doesn't match the filters of this view",
+      "The new row doesn't match the filters of this view"
     );
     await grid.expectRowCount(4);
     await grid.expectFooterRowCount(4);
@@ -437,7 +433,7 @@ test.describe.fixme("Restricted view editors", () => {
     await grid.expectRowCount(5);
     await grid.expectFooterRowCount(5);
     await expect(page.locator(".toast", { hasText: "Row hidden" })).toHaveCount(
-      0,
+      0
     );
   });
 });

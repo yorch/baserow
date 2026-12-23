@@ -1,7 +1,9 @@
 {
   "viewOwnershipType": {
     "personal": "Personal",
-    "personalDescription": "Only you can see the view."
+    "personalDescription": "Only you can see the view.",
+    "restricted": "Restricted",
+    "restrictedDescription": "Editors only see the rows matching the filters of this view."
   },
   "viewDecoratorType": {
     "leftBorderColor": "Left border",
@@ -41,5 +43,8 @@
     "orderFields": "Order fields",
     "previousQuestion": "Previous question",
     "nextQuestion": "Next question"
+  },
+  "restrictedViewFilterContext": {
+    "filtersEnforced": "Users without permission to change the filters only see the rows matching them."
   }
 }

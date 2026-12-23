@@ -38,4 +38,7 @@ class DatabaseTableObjectScopeType(ObjectScopeType):
         ):
             return Q(database__in=[s.id for s in scopes])
 
+        if scope_type.type == "database_view":
+            return Q(view__in=[s.id for s in scopes])
+
         raise TypeError("The given type is not handled.")

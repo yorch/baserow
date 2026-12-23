@@ -1443,9 +1443,13 @@ class ViewHandler:
         ):
             try:
                 ownership_type = view_ownership_type_registry.get(new_ownership_type)
+                current_ownership_type = view_ownership_type_registry.get(
+                    original_ownership_type
+                )
             except ViewOwnershipTypeDoesNotExist:
                 raise PermissionDenied()
 
+            current_ownership_type.change_ownership_type(user, view)
             view = ownership_type.change_ownership_type(user, view)
             if ownership_type.default_values_authorized_when_configured:
                 self.check_can_read_linked_tables_of_default_values(user, view)

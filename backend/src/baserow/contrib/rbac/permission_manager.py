@@ -52,12 +52,20 @@ class RolePermissionManagerType(PermissionManagerType):
             chain_key = (type(context), getattr(context, "id", None))
             if chain_key not in chains:
                 chains[chain_key] = self._get_chain(context, workspace)
-            roles = workspace_roles.get_roles_for_chain(chains[chain_key])
+            chain = chains[chain_key]
+            if chain and chain[0][0] == "database_field":
+                role_sets = workspace_roles.get_roles_for_field_chain(chain)
+            else:
+                role_sets = [workspace_roles.get_roles_for_chain(chain)]
 
             operation_name = OPERATION_ALIASES.get(
                 check.operation_name, check.operation_name
             )
-            if any(operation_name in role.operations for role in roles):
+            if any(
+                operation_name in role.operations
+                for roles in role_sets
+                for role in roles
+            ):
                 result[check] = True
             else:
                 result[check] = PermissionDenied(check.actor)
