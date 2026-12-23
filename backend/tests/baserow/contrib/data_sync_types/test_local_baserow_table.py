@@ -325,8 +325,7 @@ def test_local_baserow_table_changing_source_needs_access(data_fixture):
         handler.update_data_sync_table(
             user=editor,
             data_sync=data_sync,
-            synced_properties=existing_properties
-            + [f"field_{source['select'].id}"],
+            synced_properties=existing_properties + [f"field_{source['select'].id}"],
         )
 
     # The owner can read the source and change it.

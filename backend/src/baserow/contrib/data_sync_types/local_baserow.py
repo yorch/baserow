@@ -252,13 +252,9 @@ class LocalBaserowTableDataSyncType(DataSyncType):
                 )
                 if view_id is not None:
                     try:
-                        ViewHandler().get_view_as_user(
-                            user, view_id, table_id=table.id
-                        )
+                        ViewHandler().get_view_as_user(user, view_id, table_id=table.id)
                     except (ViewDoesNotExist, PermissionException):
-                        raise SyncError(
-                            f"The view with id {view_id} does not exist."
-                        )
+                        raise SyncError(f"The view with id {view_id} does not exist.")
         return values
 
     def before_sync_table(self, user, instance):

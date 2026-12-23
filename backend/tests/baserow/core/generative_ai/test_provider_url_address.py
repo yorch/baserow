@@ -24,6 +24,7 @@ from baserow.core.ai_provider.constants import (
     AI_PROVIDER_TEST_STATUS_SUCCESS,
 )
 from baserow.core.ai_provider.models import AIProviderConfig, AIProviderModel
+from baserow.core.generative_ai.ai_file import AIFile
 from baserow.core.generative_ai.http import (
     UNSAFE_AI_PROVIDER_ADDRESS_MESSAGE,
     UNSAFE_AI_PROVIDER_URL_MESSAGE,
@@ -40,7 +41,6 @@ from baserow.core.services.exceptions import RuntimeDispatchException
 from baserow.core.services.handler import ServiceHandler
 from baserow.core.utils import get_all_ips
 from baserow.test_utils.pytest_conftest import FakeDispatchContext
-from baserow.core.generative_ai.ai_file import AIFile
 
 PUBLIC_HOSTNAME = "ai.example.com"
 PUBLIC_IP = "93.184.216.34"
