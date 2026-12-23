@@ -533,6 +533,18 @@ class TableModelTrashAndObjectsManager(models.Manager):
 
     def get_queryset(self):
         qs = TableModelQuerySet(self.model, using=self._db)
+        # Trashed fields stay on the model so inserts can fill their columns, but
+        # reads must not select them, because the trash cleanup drops those columns
+        # while other requests can still hold a model built before that.
+        trashed_names = {
+            field_object["name"]
+            for field_object in self.model._trashed_field_objects.values()
+        }
+        deferred = [
+            f.name for f in self.model._meta.concrete_fields if f.name in trashed_names
+        ]
+        if deferred:
+            qs = qs.defer(*deferred)
         return qs
 
 
@@ -1354,10 +1366,18 @@ class Table(
         # table.
         fields = list(fields) + [field for field in fields_query]
 
+        if filtered and add_dependencies:
+            from baserow.contrib.database.fields.dependencies.handler import (
+                FieldDependencyHandler,
+            )
+
+            fields += FieldDependencyHandler.get_same_table_dependencies(
+                fields, self.id
+            )
+
         # If there are duplicate field names we have to store them in a list so we
         # know later which ones are duplicate.
         duplicate_field_names = []
-        already_included_field_names = set([f.name for f in fields])
 
         # We will have to add each field to with the correct field name and model
         # field to the attribute list in order for the model to work.
@@ -1367,19 +1387,6 @@ class Table(
             field = field.specific
             field_type = field_type_registry.get_by_model(field)
             field_name = field.db_column
-
-            if filtered and add_dependencies:
-                from baserow.contrib.database.fields.dependencies.handler import (
-                    FieldDependencyHandler,
-                )
-
-                direct_dependencies = (
-                    FieldDependencyHandler.get_same_table_dependencies(field)
-                )
-                for f in direct_dependencies:
-                    if f.name not in already_included_field_names:
-                        fields.append(f)
-                        already_included_field_names.add(f.name)
 
             # If attribute_names is True we will not use 'field_{id}' as attribute
             # name, but we will rather use a name the user provided.
